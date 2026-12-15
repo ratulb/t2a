@@ -57,12 +57,16 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
+/* Type scale: the root size sets every rem-based size on the page, and the
+   body size is expressed in rem, so changing these two numbers scales the
+   whole book proportionally. 18px root / 1.125rem body is 12.5% up from the
+   browser default. */
+html { font-size: 18px; scroll-behavior: smooth; }
 body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 18px/1.6 var(--font-body);
+  font: 1.125rem/1.6 var(--font-body);
 }
 
 .wrap { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem; }

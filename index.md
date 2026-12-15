@@ -50,4 +50,5 @@ Sections get deepened one at a time. Add dated notes here.
 * 2026-12-14: **§2 RNN and LSTM** expanded: recurrence and BPTT, worked forgetting example, vanishing/exploding gradients with chart, sequential and bottleneck limits, LSTM gates with a numeric step, GRU and variants, side-by-side comparison with Transformers, runnable code.
 * 2026-12-14: **§7 Agents** expanded: workflow-vs-agent spectrum, the agent loop, tool calling and MCP, cost of the loop, memory and RAG, workflow patterns and multi-agent, compounding failures, prompt injection and the lethal trifecta, evaluation, runnable agent loop.
 * 2026-12-14: **§8 The Ops Landscape** expanded: one-problem-per-layer stack with a terminology caution, drift with a worked PSI, serving budget (weights, KV cache, decode speed), agent traces and metrics, cost per success, evaluation and release pipeline, production worked example, runnable code.
+* 2026-12-15: **§2 RNN and LSTM** expanded: `tanh` worked in full - formula and equivalent forms, squashing range, derivative `1 - h²`, and the per-step gradient factors in the tiny-RNN example, with every number reproducible by the section's code.
 

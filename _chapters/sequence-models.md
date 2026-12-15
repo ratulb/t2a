@@ -41,21 +41,62 @@ For language modeling, the model reads tokens 1 to *t* and predicts token *t+1*.
 
 ### A worked example: a tiny RNN forgets
 
-Use the smallest possible RNN: one number as state, with `h(t) = tanh(1.0 · x(t) + 0.5 · h(t-1))`.
+Use the smallest possible RNN: one number as state, with `h(t) = tanh(1.0 · x(t) + 0.5 · h(t-1))` and `h(0) = 0`.
 
-Feed it a strong signal at step 1, then nothing:
+Feed it a strong signal at step 1, then nothing. Every number below passes through `tanh`, so pin that function down first.
 
-| Step | Input x | State h |
-|---|---|---|
-| 1 | 2 | 0.9640 |
-| 2 | 0 | 0.4479 |
-| 3 | 0 | 0.2203 |
-| 4 | 0 | 0.1097 |
-| 5 | 0 | 0.0548 |
+**The squashing function, tanh.**
 
-The signal from step 1 is nearly gone by step 5. Nothing decided to forget. The arithmetic did: each step multiplies the old state by about one half, then squashes it.
+*Formula and equivalent forms.*
 
-Now the same thing in reverse. When the model learns, the error signal must travel *back* from step 5 to step 1. Each step it crosses multiplies it by `W_h × (1 - h²)`. Here those four factors are 0.400, 0.476, 0.494 and 0.498. Their product is **0.047**. The gradient reaching step 1 is under 5% of its original size.
+```
+tanh(x) = (e^x - e^-x) / (e^x + e^-x)
+        = (e^(2x) - 1) / (e^(2x) + 1)   multiply top and bottom by e^x
+        = sinh(x) / cosh(x)            hyperbolic sine over hyperbolic cosine
+```
+
+*Squashing.* Whatever goes in, the output is stuck in a fixed range:
+
+* **Bounded.** `-1 < tanh(x) < 1` for every finite `x`, and it never reaches either end. `tanh(0) = 0`, and it is odd: `tanh(-x) = -tanh(x)`.
+* **Monotonic.** Strictly increasing: a bigger input always gives a bigger output.
+* **Saturating.** The larger `|x|`, the closer to ±1 and the flatter the curve: `tanh(1) = 0.7616`, `tanh(2) = 0.9640`, `tanh(3) = 0.9951`.
+* **Near-linear at 0.** The slope at the origin is exactly 1, so small inputs pass through almost unchanged.
+
+That is what "squashing" means: the RNN state can never blow up, because each step rewrites it inside (-1, 1). The price is that it can never store more than a bounded amount either.
+
+*Derivative.* From the quotient rule on the formula above:
+
+```
+d/dx tanh(x) = 1 - tanh(x)^2 = sech(x)^2
+```
+
+Two readings matter later. The derivative is **at most 1**, reached at `x = 0`. On its own it can only shrink a gradient, never amplify it - any amplification has to come from the weight. And where `tanh` saturates, `h` is near ±1 and the derivative is near 0.
+
+**The numbers.** Start from `h(0) = 0`. Each step computes `z(t) = 1.0 · x(t) + 0.5 · h(t-1)`, then `h(t) = tanh(z(t))`:
+
+| Step | Input x | z = x + 0.5·h(t-1) | State h = tanh(z) | Derivative 1 - h² | Factor 0.5·(1 - h²) |
+|---|---|---|---|---|---|
+| 1 | 2 | 2.0000 | 0.9640 | 0.0707 | 0.0353 |
+| 2 | 0 | 0.4820 | 0.4479 | 0.7994 | 0.3997 |
+| 3 | 0 | 0.2239 | 0.2203 | 0.9515 | 0.4757 |
+| 4 | 0 | 0.1101 | 0.1097 | 0.9880 | 0.4940 |
+| 5 | 0 | 0.0548 | 0.0548 | 0.9970 | 0.4985 |
+
+Step 1 by hand, from the long form: `z = 1.0·2 + 0.5·0 = 2`, and `tanh(2) = (e² - e⁻²)/(e² + e⁻²) = (7.3891 - 0.1353)/(7.3891 + 0.1353) = 0.9640`.
+
+The signal from step 1 is nearly gone by step 5. Nothing decided to forget. The arithmetic did: each step multiplies the old state by one half, then squashes it.
+
+Now the same thing in reverse. When the model learns, the error signal must travel *back* from step 5 to step 1. Crossing one step multiplies it by that step's derivative times the weight, `W_h × (1 - h²)` - the last column. From step 5 to step 1 is four crossings, through the `tanh` of steps 5, 4, 3 and 2:
+
+```
+0.4985 × 0.4940 × 0.4757 × 0.3997 = 0.0468
+```
+
+The gradient reaching step 1 is under 5% of its original size. Step 1's own factor, 0.0353, is not in the product: it would apply only if the gradient kept travelling from step 1 to step 0.
+
+Notice why the factors sit near 0.5 and not near 1. After step 1 the state is small, so `tanh` is in its near-linear zone, `1 - h² ≈ 1`, and the weight 0.5 does the shrinking. Step 1 itself, saturated at 0.9640, has the smallest derivative of all - if the state stayed saturated, the product would collapse even faster.
+
+For a sequence of *k* steps the product is roughly `0.5^k`: `0.5^10 ≈ 0.001`. That single line is the vanishing gradient. And if `|W_h|` were greater than 1, the factors could exceed 1 and the same product would grow - the exploding gradient.
 
 ### Training and the vanishing gradient
 

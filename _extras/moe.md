@@ -2,7 +2,7 @@
 layout: extra
 title: "Mixture of Experts (MoE): A Primer"
 order: 8
-description: Sparse mixture of experts: more parameters without more compute per token.
+description: "Sparse mixture of experts: more parameters without more compute per token."
 ---
 
 # Mixture of Experts (MoE): A Primer

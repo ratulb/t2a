@@ -2,7 +2,7 @@
 layout: extra
 title: "The Evolution of Language Models: From n-grams to the Post-Scaling Frontier"
 order: 16
-description: Four generations of language models, from n-grams to the post-scaling frontier.
+description: "Four generations of language models, from n-grams to the post-scaling frontier."
 ---
 
 # The Evolution of Language Models: From n-grams to the Post-Scaling Frontier

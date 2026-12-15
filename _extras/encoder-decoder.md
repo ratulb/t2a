@@ -2,7 +2,7 @@
 layout: extra
 title: "Encoders and Decoders: The Evolution"
 order: 6
-description: The two halves of the original Transformer, and how the field evolved around them.
+description: "The two halves of the original Transformer, and how the field evolved around them."
 ---
 
 # Encoders and Decoders: The Evolution

@@ -2,7 +2,7 @@
 layout: extra
 title: "RLHF: From Reinforcement Learning to Human-Aligned Models"
 order: 19
-description: Aligning models to human preferences with reinforcement learning.
+description: "Aligning models to human preferences with reinforcement learning."
 ---
 
 # RLHF: From Reinforcement Learning to Human-Aligned Models

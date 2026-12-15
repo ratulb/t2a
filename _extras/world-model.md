@@ -2,7 +2,7 @@
 layout: extra
 title: "Yann LeCun's World Model: A Primer"
 order: 15
-description: LeCun's JEPA alternative to LLMs: predict in representation space, not token space.
+description: "LeCun's JEPA alternative to LLMs: predict in representation space, not token space."
 ---
 
 # Yann LeCun's World Model: A Primer

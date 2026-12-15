@@ -2,7 +2,7 @@
 layout: extra
 title: "Prompt Engineering: A Primer"
 order: 20
-description: Getting behavior out of a model without changing its weights.
+description: "Getting behavior out of a model without changing its weights."
 ---
 
 # Prompt Engineering: A Primer

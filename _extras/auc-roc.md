@@ -2,7 +2,7 @@
 layout: extra
 title: "ROC & AUC"
 order: 23
-description: Threshold-free evaluation: ROC curves and the AUC that summarizes them.
+description: "Threshold-free evaluation: ROC curves and the AUC that summarizes them."
 ---
 
 # ROC & AUC

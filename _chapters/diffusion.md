@@ -190,6 +190,19 @@ Compare with §6 and §9. A 300-token reply is 300 passes. But the passes are no
 
 Video adds time as a third dimension. The token count, and therefore §5's quadratic cost, grows with it.
 
+### Cutting the attention bill
+
+The `n²` in §5's cost is paid on every pass. For video, and for high-resolution images, that is the dominant bill: a few seconds of video is hundreds of thousands of patches, each attending to all others, at every denoising step. A body of recent work attacks exactly that term. The recurring finding is that **diffusion attention is very sparse and very structured**: most of each query's weight lands on a small set of key blocks, and which blocks depends on the head and barely changes between steps.
+
+* **Exploit sparsity without retraining.** Find the heavy blocks cheaply and compute attention only there. In video DiTs, heads split into *spatial* ones (looking within a frame) and *temporal* ones (looking across frames), so each head gets the pattern it actually uses. Sparse VideoGen does this and reports about 2.3× end-to-end speedup on video models with unchanged quality. The risk is the mismatch: the pattern is chosen after training, so at high sparsity the model is evaluated in a regime it never learned.
+* **Train the sparsity in.** The same idea, learned end to end. VSA trains the sparse pattern with the model and cuts training FLOPs by about 2.5× with no change in diffusion loss - the model adapts to the sparse view instead of being squeezed into it afterwards.
+* **Mix sparse with linear attention.** Attention weights are not uniformly important: a few are large and full-rank, most are small and nearly low-rank. Sparse-linear attention (SLA) computes the critical ones exactly at `O(n²)`, the marginal ones with linear attention at `O(n)`, and skips the negligible ones. After brief fine-tuning it reports about 20× less attention computation and roughly 2× end-to-end speedup on video generation.
+* **Select hierarchically.** Instead of one coarse top-K over blocks, run the selection coarse-to-fine, reusing the indices from one level at the next. This makes both the selection and the attention log-linear rather than quadratic, with large attention speedups at very long sequence lengths.
+
+Two rules of thumb fall out of the papers. Early denoising steps need full attention - that is where the structure is decided - and later steps can reuse a mask computed once. And the sparsity is largely a property of the head and the layer, with only minor variation across inputs, so patterns can be profiled once and reused.
+
+The text side has its own version of this. In masked diffusion, many positions stay fixed from step to step, so a KV cache *does* help, and combining it with parallel decoding (putting several confident tokens per pass) has been the main practical acceleration for diffusion language models.
+
 ### Diffusion versus autoregressive
 
 | | Autoregressive Transformer (§6) | Diffusion |

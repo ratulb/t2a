@@ -1,7 +1,7 @@
 ---
 layout: chapter
 title: "Diffusion Models"
-chapter: 6
+chapter: 7
 permalink: /diffusion/
 description: >
   A different generative paradigm: learn to denoise, from pure static back to an image.

@@ -1,7 +1,7 @@
 ---
 layout: chapter
 title: "Self-Check Exercises"
-chapter: 9
+chapter: 10
 permalink: /exercises/
 description: >
   Draw the Transformer block from memory, explain attention without jargon, and check yourself across the book.

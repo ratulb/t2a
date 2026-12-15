@@ -14,9 +14,9 @@ Neural networks do arithmetic. Text is not numbers. Something has to turn one in
 
 It sits in front of everything else, and it quietly sets numbers that later sections depend on:
 
-* How many tokens a text becomes: this is *n* in §4. Attention cost grows with *n*².
-* How many distinct tokens exist: this is *V* in §5. It sets the size of the embedding table and the output layer.
-* What each request costs in §8, because providers meter tokens.
+* How many tokens a text becomes: this is *n* in §5. Attention cost grows with *n*².
+* How many distinct tokens exist: this is *V* in §6. It sets the size of the embedding table and the output layer.
+* What each request costs in §9, because providers meter tokens.
 
 The unit also mattered in §2. A sequential RNN pays for every extra step, so shorter sequences were always worth chasing.
 
@@ -133,8 +133,8 @@ Unigram keeps probabilities, so one word can have several valid splits. It picks
 
 | | Small *V* | Large *V* |
 |---|---|---|
-| Tokens per text (*n*) | More. Attention cost grows as *n*² (§4) | Fewer. More text fits in the context window |
-| Embedding and output tables (§5) | Small | Large: *V* rows of *d* numbers each |
+| Tokens per text (*n*) | More. Attention cost grows as *n*² (§5) | Fewer. More text fits in the context window |
+| Embedding and output tables (§6) | Small | Large: *V* rows of *d* numbers each |
 | Rare tokens | Few | Many, each seen only a handful of times in training, so poorly learned |
 
 For English text, GPT-style tokenizers produce very roughly one token per 0.75 words. Languages and scripts that were thin in the tokenizer's corpus need many more tokens for the same meaning. That means higher cost and less usable context for those users.
@@ -152,7 +152,7 @@ ID 13 (low)  ->  E[13] = [ 0.31, -0.52, 0.08]
 ID 11 (est)  ->  E[11] = [-0.17,  0.44, 0.90]
 ```
 
-Stack the rows and you have **X**, a 2×3 matrix. This is exactly the input that §4 starts from. (These values are made up. In a real model they are learned during training.)
+Stack the rows and you have **X**, a 2×3 matrix. This is exactly the input that §5 starts from. (These values are made up. In a real model they are learned during training.)
 
 Notice the division of labor. The **tokenizer** is statistics, and it is fixed. The **embeddings** are learned, and they keep changing until training ends. You cannot swap in a different tokenizer later: every row of **E** was learned for a specific token.
 
@@ -179,11 +179,11 @@ Most strange model behavior around text has the tokenizer behind it.
 | Direction | Section | Link |
 |---|---|---|
 | ← | §2 RNN and LSTM | Sequential models pay for every step, so the choice of unit (characters vs words vs subwords) set how hard long sequences hurt |
-| → | §4 Attention | *n* is the number of tokens. A more efficient tokenizer shrinks the *n*² grid directly |
-| → | §5 The Transformer | The embedding table is the first layer. Vocabulary size sets it and the output layer. In GPT-2 small it is nearly a third of all parameters |
-| → | §6 Diffusion | Images get their own version of this step: pixels are cut into patches or compressed into latent codes before the model sees them |
-| → | §7 Agents | The context window is measured in tokens. Tool-call formats rest on special tokens and templates |
-| → | §8 Ops | Token counts drive cost and latency. The tokenizer version is part of the model artifact and must travel with it |
+| → | §5 Attention | *n* is the number of tokens. A more efficient tokenizer shrinks the *n*² grid directly |
+| → | §6 The Transformer | The embedding table is the first layer. Vocabulary size sets it and the output layer. In GPT-2 small it is nearly a third of all parameters |
+| → | §7 Diffusion | Images get their own version of this step: pixels are cut into patches or compressed into latent codes before the model sees them |
+| → | §8 Agents | The context window is measured in tokens. Tool-call formats rest on special tokens and templates |
+| → | §9 Ops | Token counts drive cost and latency. The tokenizer version is part of the model artifact and must travel with it |
 
 ### Try it, then check yourself
 

@@ -134,10 +134,10 @@ Each could become a section. They fit between §6 and §8.
 ### Where to start reading the sources
 
 * Hochreiter and Schmidhuber, *Long Short-Term Memory* (1997)
-* Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (2014)
-* Vaswani et al., [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017)
-* Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020)
-* Yao et al., [ReAct](https://arxiv.org/abs/2210.03629) (2022)
+* Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (2014) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#bahdanau2014)
+* Vaswani et al., [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#vaswani2017)
+* Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ho2020)
+* Yao et al., [ReAct](https://arxiv.org/abs/2210.03629) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#yao2022)
 * Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
 Each section lists its own further reading where it has one.
@@ -163,4 +163,5 @@ Sections get deepened one at a time. Add dated notes here.
 * 2026-12-15: **§7 Diffusion Models** replaced with the expanded version from the source notes: forward process and noise schedule, training by noise prediction, sampling, the denoiser, latent diffusion, classifier-free guidance, flow matching, cost counting, comparison with autoregressive models, limits, worked examples, further reading. Cross-references shifted to the new numbering.
 * 2026-12-15: **§7 Diffusion Models** expanded: a section on cutting the quadratic attention cost - training-free sparse attention (Sparse VideoGen), trainable sparsity (VSA), sparse-linear mixtures (SLA), hierarchical selection (LLSA), and KV caching plus parallel decoding for diffusion language models.
 * 2026-12-15: **§1 The Big Picture** rewritten from the source notes: story in one paragraph, the map figure, timeline, eight recurring ideas, numbers worth remembering, notation, how to read the guide, and not-covered-yet. Section references remapped to the current chapter order, with an Embeddings row added for §4.
+* 2026-12-15: **Paper Gists** added: one short gist per linked paper, with anchored sections; every chapter citation now links to its gist. Also fixed the word2vec further-reading citation: arXiv 1310.4546 is *Distributed Representations of Words and Phrases*, not *Linguistic Regularities*.
 

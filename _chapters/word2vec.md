@@ -29,7 +29,7 @@ word2vec (Mikolov et al., 2013) learns a dense vector for each word by training 
 
 **The training mechanism.** A shallow network with one hidden layer. The hidden layer's weights are the word vectors. The objective maximizes the probability of context words given a target word (or the reverse), with a softmax over the vocabulary. That softmax is expensive - one score per vocabulary entry per step - so the paper also uses two tricks that make it practical: a **hierarchical softmax** (a tree over the vocabulary, so the cost grows with the logarithm of its size) and **negative sampling** (train each true pair against a few random pairs instead of all alternatives).
 
-**The famous result.** Vector arithmetic captures semantic relations: `king - man + woman ≈ queen`. The demonstration comes from the follow-up paper on linguistic regularities (Mikolov et al., 2013b), not from the original. Relations become directions in the space: the man → woman direction also takes king → queen.
+**The famous result.** Vector arithmetic captures semantic relations: `king - man + woman ≈ queen`. The demonstration comes from the companion paper on linguistic regularities (Mikolov, Yih and Zweig, 2013), not from the original word2vec paper. Relations become directions in the space: the man → woman direction also takes king → queen.
 
 **The limitations.**
 
@@ -144,5 +144,5 @@ The random vectors become useful because the training signal repeatedly tells th
 
 ### Further reading
 
-* Mikolov, Chen, Corrado and Dean, [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781) (2013) - the word2vec paper: CBOW, skip-gram and the training tricks.
-* Mikolov, Sutskever, Chen, Corrado and Dean, [Linguistic Regularities in Continuous Space Word Representations](https://arxiv.org/abs/1310.4546) (2013) - where `king - man + woman ≈ queen` comes from.
+* Mikolov, Chen, Corrado and Dean, [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781) (2013) - the word2vec paper: CBOW, skip-gram and the training tricks. [Gist →]({{ '/extras/paper-gists/' | relative_url }}#mikolov2013a)
+* Mikolov, Sutskever, Chen, Corrado and Dean, [Distributed Representations of Words and Phrases and their Compositionality](https://arxiv.org/abs/1310.4546) (2013) - negative sampling, frequent-word subsampling and phrase vectors. [Gist →]({{ '/extras/paper-gists/' | relative_url }}#mikolov2013b)

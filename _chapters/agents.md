@@ -292,7 +292,7 @@ Then answer without looking back:
 
 * Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 * Anthropic, [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system)
-* Yao et al., [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+* Yao et al., [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#yao2022)
 * Simon Willison, [The lethal trifecta for AI agents](https://simonwillison.net/2025/jun/16/the-lethal-trifecta/)
 * [Model Context Protocol](https://modelcontextprotocol.io), now under the Agentic AI Foundation at the Linux Foundation
 

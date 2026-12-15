@@ -4,130 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% if page.title and page.title != site.title %}{{ page.title }} | {% endif %}{{ site.title }}</title>
-<meta name="description" content="{{ site.description | escape }}">
-<style>
-:root{--bg:#fff;--fg:#1f2328;--muted:#59636e;--line:#d1d9e0;--accent:#0b6bcb;--code:#f3f5f7;--side:#f7f8fa}
-@media (prefers-color-scheme:dark){:root{--bg:#0f1317;--fg:#e6e9ec;--muted:#9aa5b1;--line:#2a323a;--accent:#6cb2ff;--code:#1a2128;--side:#141a20}}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
-.shell{display:grid;grid-template-columns:270px minmax(0,1fr);max-width:1400px;margin:0 auto}
-.side{position:sticky;top:0;align-self:start;height:100vh;overflow-y:auto;padding:28px 18px;border-right:1px solid var(--line);background:var(--side)}
-.brand{display:block;font-size:1.25rem;font-weight:700;color:var(--fg);text-decoration:none;line-height:1.25}
-.tagline{color:var(--muted);font-size:.9rem;margin:.5rem 0 1.25rem}
-summary{cursor:pointer;font-weight:600;font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:.5rem}
-#toc-nav ul{list-style:none;margin:0;padding:0}
-#toc-nav a{display:block;padding:4px 8px;border-left:2px solid transparent;color:var(--fg);text-decoration:none;font-size:.9rem;line-height:1.35;border-radius:0 4px 4px 0}
-#toc-nav li.sub a{padding-left:20px;font-size:.84rem;color:var(--muted)}
-#toc-nav a:hover{background:var(--code)}
-#toc-nav a.active{border-left-color:var(--accent);color:var(--accent);font-weight:600;background:var(--code)}
-.repo{display:inline-block;margin-top:1.25rem;font-size:.85rem;color:var(--accent)}
-.content{padding:36px 48px 80px;max-width:980px;min-width:0}
-.content h2,.content h3{scroll-margin-top:16px;line-height:1.3}
-.content h2{margin:2.4rem 0 1rem;padding-bottom:.35rem;border-bottom:1px solid var(--line);font-size:1.6rem}
-.content h3{margin:1.8rem 0 .6rem;font-size:1.2rem}
-.content a{color:var(--accent)}
-.content hr{border:0;border-top:1px solid var(--line);margin:2rem 0}
-.content code{background:var(--code);padding:.12em .4em;border-radius:4px;font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.content pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto}
-.content pre code{background:none;padding:0}
-.content blockquote{margin:1rem 0;padding:.2rem 1rem;border-left:3px solid var(--accent);color:var(--muted)}
-.content li{margin:.25rem 0}
-.table-wrap{overflow-x:auto;margin:1rem 0}
-.content table{border-collapse:collapse;width:100%;font-size:.93rem}
-.content th,.content td{border:1px solid var(--line);padding:8px 12px;text-align:left;vertical-align:top}
-.content th{background:var(--code)}
-.fig{margin:1.5rem 0;text-align:center}
-.fig svg{max-width:100%;height:auto}
-.figcap{color:var(--muted);font-size:.88rem;margin-top:.5rem}
-.d-box{fill:var(--code);stroke:var(--line);stroke-width:1.5}
-.d-hi{fill:var(--accent);fill-opacity:.16;stroke:var(--accent);stroke-width:1.5}
-.d-t{fill:var(--fg);font-size:14px}
-.d-ts{fill:var(--muted);font-size:12px}
-.d-h{fill:var(--fg);font-size:13px;font-weight:700}
-.d-line{stroke:var(--muted);stroke-width:1.6;fill:none}
-.d-acc{stroke:var(--accent);stroke-width:2;fill:none}
-.d-att{stroke:var(--accent);stroke-width:1.6;fill:none;stroke-opacity:.75}
-.d-head{fill:var(--muted)}
-.d-head-acc{fill:var(--accent)}
-.d-cell{fill:var(--code);stroke:var(--line);stroke-width:1.5}
-.d-fill{fill:var(--accent)}
-.d-dash{fill:none;stroke:var(--line);stroke-width:1.5;stroke-dasharray:6 4}
-.d-dashl{stroke:var(--line);stroke-width:1.2;stroke-dasharray:4 4}
-.d-dot{fill:var(--accent)}
-.d-curve{fill:none;stroke:var(--accent);stroke-width:1.8}
-.d-axis{stroke:var(--line);stroke-width:1}
-.d-ex{fill:var(--fg);font-size:12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-.d-bar{fill:var(--accent);fill-opacity:.55}
-.d-mid{fill:none;stroke:var(--muted);stroke-width:1.8;stroke-dasharray:5 4}
-.d-warn{fill:none;stroke:#d9822b;stroke-width:2}
-.d-seg2{fill:#d9822b;fill-opacity:.6}
-@media (max-width:900px){
-  .shell{grid-template-columns:1fr}
-  .side{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line)}
-  .content{padding:24px 18px 60px}
-}
-</style>
+<meta name="description" content="{{ page.description | default: site.description | strip | escape }}">
+<link rel="stylesheet" href="{{ '/assets/style.css' | relative_url }}">
 </head>
 <body>
-<div class="shell">
-  <aside class="side">
-    <a class="brand" href="{{ '/' | relative_url }}">{{ site.title }}</a>
-    <p class="tagline">{{ site.description }}</p>
-    <details id="toc" open>
-      <summary>Contents</summary>
-      <nav id="toc-nav" aria-label="Contents"></nav>
-    </details>
-    {% if site.github.repository_url %}<a class="repo" href="{{ site.github.repository_url }}">View on GitHub</a>{% endif %}
-  </aside>
-  <main class="content">
-    {{ content }}
-  </main>
-</div>
-<script>
-(function () {
-  var content = document.querySelector('.content');
-  var nav = document.getElementById('toc-nav');
-  var heads = content.querySelectorAll('h2[id], h3[id]');
-  var list = document.createElement('ul');
-  var links = {};
-  heads.forEach(function (h) {
-    var li = document.createElement('li');
-    li.className = h.tagName === 'H3' ? 'sub' : 'top';
-    var a = document.createElement('a');
-    a.href = '#' + h.id;
-    a.textContent = h.textContent;
-    li.appendChild(a);
-    list.appendChild(li);
-    links[h.id] = a;
-  });
-  nav.appendChild(list);
-
-  content.querySelectorAll('table').forEach(function (t) {
-    var w = document.createElement('div');
-    w.className = 'table-wrap';
-    t.parentNode.insertBefore(w, t);
-    w.appendChild(t);
-  });
-
-  if (window.matchMedia('(max-width: 900px)').matches) {
-    document.getElementById('toc').removeAttribute('open');
-  }
-
-  if ('IntersectionObserver' in window) {
-    var current = null;
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (e) {
-        if (e.isIntersecting) {
-          if (current) current.classList.remove('active');
-          current = links[e.target.id];
-          if (current) current.classList.add('active');
-        }
-      });
-    }, { rootMargin: '0px 0px -75% 0px' });
-    heads.forEach(function (h) { io.observe(h); });
-  }
-})();
-</script>
+<header class="site-header">
+  <div class="wrap">
+    <a class="wordmark" href="{{ '/' | relative_url }}">{{ site.title }}</a>
+    <nav><a href="{{ '/' | relative_url }}">Contents</a></nav>
+  </div>
+</header>
+<main class="wrap content">
+  {{ content }}
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p>{{ site.title }} - an evolving guide to modern AI systems.
+    <a href="{{ site.github.repository_url }}">View on GitHub</a></p>
+  </div>
+</footer>
 </body>
 </html>

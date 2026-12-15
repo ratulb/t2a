@@ -66,7 +66,7 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--fg);
-  font: 1.125rem/1.6 var(--font-body);
+  font: 1.225rem/1.6 var(--font-body);
 }
 
 .wrap { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem; }

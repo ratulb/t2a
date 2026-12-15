@@ -57,4 +57,5 @@ Sections get deepened one at a time. Add dated notes here.
 * 2026-12-15: **Appendix** added: the 24 standalone primers moved into an ordered `extras` collection with its own landing page and prev/next chain, linked from the cover and from the last chapter.
 * 2026-12-15: **§4 From word2vec to Contextual Embeddings** added: word2vec's gist and limits, tokenizer vs embedding layer, where the influence lives, how random embedding rows are trained, and why random init works. Later sections renumbered (§5-§10) and every cross-reference updated.
 * 2026-12-15: **§5 Attention** expanded: real-code pointers - verbatim chargpt excerpts for the embedding lookup and the multi-head causal forward pass, mapped onto the five steps, plus a link to tenmo's reusable SelfAttention.
+* 2026-12-15: **§7 Diffusion Models** replaced with the expanded version from the source notes: forward process and noise schedule, training by noise prediction, sampling, the denoiser, latent diffusion, classifier-free guidance, flow matching, cost counting, comparison with autoregressive models, limits, worked examples, further reading. Cross-references shifted to the new numbering.
 

@@ -123,6 +123,8 @@ Two consequences:
 * **Vanishing gradients.** Early tokens stop influencing learning. The model cannot connect a word to something 50 steps earlier.
 * **Exploding gradients.** Updates become huge and training diverges. The standard fix is **gradient clipping**: cap the gradient's size.
 
+How far back a step needs to look decides how bad this gets. "The clouds are in the ___" needs only the last few tokens. "I grew up in France ... I speak fluent ___" needs a token from far back: recent context narrows it to a language, but only France picks French. In theory the state can carry that; in practice, as the gap grows, the gradient shrinks and the model fails to learn the connection (Olah, 2015).
+
 Clipping solves exploding. Nothing so cheap solves vanishing. That needed a new architecture.
 
 A common workaround is **truncated BPTT**: backpropagate through only the last *K* steps. It is cheap, and it caps how far back learning can reach.
@@ -184,6 +186,12 @@ This additive path is the same idea as a **residual connection** in §5: `output
 * **Stacked RNNs.** Feed one layer's outputs into the next layer, for depth.
 * **Bidirectional RNNs.** One pass left-to-right, one right-to-left, then combine. This suits understanding tasks such as tagging, where the whole sentence is available. It cannot be used for generation, because generation has no future to read.
 
+### What a trained RNN actually learns
+
+None of this structure is hardcoded. Train a character-level LSTM on a big text and it discovers structure nobody labeled: Karpathy's models, trained on Shakespeare, Wikipedia markdown and the Linux source, keep quotes balanced, close brackets in the correct nested order, indent code and close XML tags properly. Individual hidden units become readable - one fires inside quotes, one inside URLs, one counts depth inside a `[[ ... ]]` link. Nobody designed the quote detector; training found that tracking it improved next-character prediction. Samples evolve in a telling order: word boundaries first, then short words, then long words, then themes that span many words (Karpathy, 2015).
+
+Why the state is unavoidable: in "hello", the first `l` is followed by `l`, the second by `o`. The same input needs different answers, so the model cannot decide from the character alone - it must know where it is.
+
 ### RNN, LSTM and Transformer side by side
 
 | | RNN | LSTM | Transformer |
@@ -239,3 +247,8 @@ Then answer without looking back:
 * In the encoder-decoder setup, what breaks when the source sentence is 100 words long, and what did attention add?
 * Name a situation where a fixed-size recurrent state beats a growing KV cache.
 
+
+### Further reading
+
+* Chris Olah, [Understanding LSTM Networks](https://colah.github.io/posts/2015-08-Understanding-LSTMs/) (2015): the clearest walkthrough of the gates, the conveyor-belt cell state, and why long-term dependencies are hard.
+* Andrej Karpathy, [The Unreasonable Effectiveness of Recurrent Neural Networks](https://karpathy.github.io/2015/05/21/rnn-effectiveness/) (2015): character-level RNNs on real data, and what their hidden units learn.

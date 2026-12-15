@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "Quantization, LoRA, and the Current Efficiency Frontier"
+order: 13
+description: Shrinking weights with quantization and adapting them cheaply with LoRA.
+---
+
 # Quantization, LoRA, and the Current Efficiency Frontier
 
 ## The Short Answer

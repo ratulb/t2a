@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "Precision & Recall"
+order: 22
+description: The confusion matrix behind precision and recall, and when each matters.
+---
+
 # Precision & Recall
 
 The one-line anchor:

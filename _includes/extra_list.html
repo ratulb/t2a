@@ -1,0 +1,11 @@
+{% assign extras = site.extras | sort: 'order' %}
+<ol class="chapter-list">
+{% for e in extras %}
+  {% if e.order > 0 %}
+  <li>
+    <a href="{{ e.url | relative_url }}">{{ e.title }}</a>
+    {% if e.description %}<p>{{ e.description | escape }}</p>{% endif %}
+  </li>
+  {% endif %}
+{% endfor %}
+</ol>

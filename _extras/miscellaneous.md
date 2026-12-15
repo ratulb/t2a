@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "Miscellaneous Topics: A Companion Primer"
+order: 24
+description: Ten adjacent notes: post-transformer architectures, the agent stack, evaluation traps and more.
+---
+
 # Miscellaneous Topics: A Companion Primer
 
 These ten notes collect topics adjacent to the core primer: architectural alternatives to attention, the agent deployment stack, evaluation problems, agent abstractions, data integrity, the late-2026 model landscape, the world-model debate, AI-native development, and a closing checklist.

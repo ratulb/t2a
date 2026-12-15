@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "FlashAttention: The IO-Aware Attention Algorithm"
+order: 2
+description: Exact attention that is faster because it counts memory traffic, not just FLOPs.
+---
+
 # FlashAttention: The IO-Aware Attention Algorithm
 
 ## The Short Answer

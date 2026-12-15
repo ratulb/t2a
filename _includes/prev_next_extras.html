@@ -1,0 +1,28 @@
+{% assign extras = site.extras | sort: 'order' %}
+{% assign idx = nil %}
+{% for e in extras %}
+  {% if e.url == page.url %}{% assign idx = forloop.index0 %}{% endif %}
+{% endfor %}
+{% if idx != nil %}
+<nav class="prev-next" aria-label="Appendix navigation">
+  <div class="pn-prev">
+    {% if idx > 0 %}
+      {% assign pi = idx | minus: 1 %}
+      {% assign p = extras[pi] %}
+      <a href="{{ p.url | relative_url }}"><span>← Previous</span>{{ p.title }}</a>
+    {% else %}
+      {% assign last_ch = site.chapters | sort: 'chapter' | last %}
+      <a href="{{ last_ch.url | relative_url }}"><span>← Previous</span>Chapter {{ last_ch.chapter }} · {{ last_ch.title }}</a>
+    {% endif %}
+  </div>
+  <div class="pn-next">
+    {% assign n = idx | plus: 1 %}
+    {% if n < extras.size %}
+      {% assign q = extras[n] %}
+      <a href="{{ q.url | relative_url }}"><span>Next →</span>{{ q.title }}</a>
+    {% else %}
+      <span class="soon"><span>Next →</span>More topics coming soon</span>
+    {% endif %}
+  </div>
+</nav>
+{% endif %}

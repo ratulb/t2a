@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "Why Does AI Hallucinate?"
+order: 21
+description: Why models produce plausible text that is not true, and what can be done about it.
+---
+
 # Why Does AI Hallucinate?
 
 > Short answer: because it was trained to produce plausible text, not true text, and nothing in the training forces those two to be the same thing. Everything below unpacks that.

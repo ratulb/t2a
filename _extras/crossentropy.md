@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "Cross-Entropy Loss: A Primer"
+order: 9
+description: The standard loss for classification and language modeling, from intuition to mechanics.
+---
+
 # Cross-Entropy Loss: A Primer
 
 Cross-entropy is the standard loss for classification and language modeling. This primer moves from intuition to mechanics to the deeper justification behind the loss.

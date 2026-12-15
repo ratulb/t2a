@@ -20,7 +20,12 @@
       {% assign q = chapters[n] %}
       <a href="{{ q.url | relative_url }}"><span>Next →</span>Chapter {{ q.chapter }} · {{ q.title }}</a>
     {% else %}
-      <span class="soon"><span>Next →</span>More chapters coming soon</span>
+      {% assign first_extra = site.extras | sort: 'order' | first %}
+      {% if first_extra %}
+        <a href="{{ first_extra.url | relative_url }}"><span>Next →</span>Appendix · {{ first_extra.title }}</a>
+      {% else %}
+        <span class="soon"><span>Next →</span>More chapters coming soon</span>
+      {% endif %}
     {% endif %}
   </div>
 </nav>

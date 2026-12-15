@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "How CNNs and Transformers Are Being Merged: The Hybrid Architecture Landscape"
+order: 5
+description: Hybrid architectures that merge the local strength of CNNs with the global reach of Transformers.
+---
+
 # How CNNs and Transformers Are Being Merged: The Hybrid Architecture Landscape
 
 ## The Short Answer

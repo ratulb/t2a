@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "Diffusion Models: A Primer"
+order: 14
+description: The other generative paradigm: learn to reverse a noise process instead of predicting tokens.
+---
+
 # Diffusion Models: A Primer
 
 ## The Short Answer

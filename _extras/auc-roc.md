@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "ROC & AUC"
+order: 23
+description: Threshold-free evaluation: ROC curves and the AUC that summarizes them.
+---
+
 # ROC & AUC
 
 ROC/AUC is a different lens on the same confusion matrix used by precision and recall. It is worth building from zero.

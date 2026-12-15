@@ -124,6 +124,54 @@ The mechanism is fixed. What changes is where Q, K and V come from.
 * **Quadratic cost.** The score grid is *n×n*. Double the context length and the grid grows 4×. A 1,000-token input means a million scores per head per layer. A 100,000-token input means ten billion. Implementations such as FlashAttention avoid storing the grid, but the compute still grows quadratically.
 * **Weights are not explanations.** A high weight shows where information flowed. It does not prove why the model made a decision.
 
+### The mechanism in real code
+
+The pieces above are not a toy. Two companion sources implement exactly this. The excerpts are cut verbatim - elisions marked `...` - with links to the exact lines.
+
+**The embedding lookup**, from [`chargpt.mojo`, `CharGPT.__call__`, lines 550-561](https://github.com/ratulb/chargpt/blob/main/chargpt.mojo#L550-L561). It is the §3 lookup, plus a learned vector per position:
+
+```mojo
+# Look up token and absolute position embeddings, then add (broadcasts).
+var token_embeddings = self.token_embedding_table(
+    indices.to_dtype[INT64]()
+)  # (B, T, n_embd)
+var position_embeddings = self.position_embedding_table(
+    Tensor[INT64].arange(Int64(token_count))
+)  # (T, n_embd) broadcasts to (B, T, n_embd)
+var x = token_embeddings + position_embeddings
+```
+
+**The forward pass, multi-head and causal**, from [`chargpt.mojo`, `MultiHeadAttention.__call__`, lines 227-267](https://github.com/ratulb/chargpt/blob/main/chargpt.mojo#L227-L267). Read it against the five steps above:
+
+```mojo
+# Fused QKV projection, then split along feature axis.
+var qkv = self.c_attn(x)  # (B, T, 3*C)
+var q = qkv.slice(0, C, axis=2)  # (B, T, C)
+...
+# (B, T, C) -> (B, T, n_head, head_dim) -> (B, n_head, T, head_dim)
+q = q.reshape(B, T, self.n_head, self.head_dim).permute([0, 2, 1, 3])
+...
+var scaled_attn_scores = (
+    q.matmul(k) * self.inv_scale
+)  # (B, n_head, T, T)
+# The mask goes in before softmax: every "future" cell (j > i) is set
+...
+var masked_scores = scaled_attn_scores.masked_fill(
+    self.tril[:T, :T] == 0, neg_inf[F32]()
+)
+var attn_weights = masked_scores.softmax(axes=[-1])
+...
+var weighted_values = attenuated_attn.matmul(
+    v
+)  # (B, n_head, T, head_dim)
+...
+return self.c_proj(values)
+```
+
+Every line maps onto the steps: `c_attn` builds Q, K and V (step 1); `q.matmul(k)` is the score grid (step 2); `inv_scale` is the 1/√d_k (step 3); the mask hides the future and softmax turns each row into weights (step 4); `matmul(v)` is the weighted mix (step 5). `c_proj` is the piece §6 adds: one more linear layer that mixes the heads back together.
+
+**The reusable version.** tenmo ships the same attention as a library layer, with a runtime `causal` flag that switches between GPT-style causal and BERT-style bidirectional attention: [`tenmo/attention.mojo`, `SelfAttention._forward`](https://github.com/ratulb/tenmo/blob/main/tenmo/attention.mojo#L218). Same math - fused QKV, reshape into heads, masked softmax, concatenate, output projection - written for reuse rather than for reading.
+
 ### Connecting the dots
 
 | Direction | Section | Link |

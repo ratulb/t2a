@@ -1,0 +1,298 @@
+---
+layout: chapter
+title: "Agents"
+chapter: 7
+permalink: /agents/
+description: >
+  From model to agent: the loop, tools and MCP, memory and retrieval, failure modes, prompt injection and evaluation.
+---
+
+
+### Where this fits
+
+Everything so far builds one thing: a model that reads text and writes the next token (§5). On its own, that is a talker. It cannot look anything up, run code or change anything in the world.
+
+An **agent** is what you get when you place that model inside a program that lets it act, and loops until a job is done.
+
+Anthropic's guide *Building effective agents* draws the line this way. A **workflow** is a system where LLMs and tools are orchestrated through predefined code paths. An **agent** is a system where the LLM dynamically directs its own process and tool use. This section follows that definition.
+
+The LLM is the CPU. Memory and tools are the RAM and the peripherals.
+
+### From model to agent
+
+There is a spectrum, and most useful systems sit in the middle.
+
+| | Single call | Workflow | Agent |
+|---|---|---|---|
+| **Who decides the steps** | You: there is one step | Your code | The model |
+| **Predictability** | High | High | Lower |
+| **Cost and latency** | Lowest | Moderate, bounded | Highest, and variable |
+| **Use it when** | One prompt can do it, perhaps with retrieval or examples | The steps are known in advance | The steps cannot be predicted and flexibility matters |
+
+The practical rule from the same guide: find the simplest solution that works, and add autonomy only when you need it. Agents buy flexibility and pay for it in cost, latency and risk.
+
+### The loop
+
+<div class="fig"><svg viewBox="0 0 820 262" role="img" aria-label="The agent loop: context, LLM call, decision, tool run, observation, final answer"><defs><marker id="f71a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="f71r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker></defs><g transform="translate(0,-60)"><text x="570" y="92" text-anchor="middle" class="d-ts">The model never runs anything. The surrounding program does.</text><rect x="10" y="130" width="110" height="56" rx="8" class="d-box"/><text x="65.0" y="155.0" text-anchor="middle" class="d-t">Goal</text><text x="65.0" y="172.0" text-anchor="middle" class="d-ts">+ tool list</text><rect x="170" y="130" width="130" height="56" rx="8" class="d-box"/><text x="235.0" y="155.0" text-anchor="middle" class="d-t">Context</text><text x="235.0" y="172.0" text-anchor="middle" class="d-ts">the transcript so far</text><rect x="350" y="130" width="120" height="56" rx="8" class="d-hi"/><text x="410.0" y="155.0" text-anchor="middle" class="d-t">LLM call</text><text x="410.0" y="172.0" text-anchor="middle" class="d-ts">inner loop of §5</text><line x1="122" y1="158" x2="167" y2="158" class="d-line" marker-end="url(#f71a)"/><line x1="302" y1="158" x2="347" y2="158" class="d-line" marker-end="url(#f71a)"/><line x1="472" y1="158" x2="497" y2="158" class="d-line" marker-end="url(#f71a)"/><polygon points="570,108 640,158 570,208 500,158" class="d-box"/><text x="570" y="155" text-anchor="middle" class="d-t">tool call</text><text x="570" y="171" text-anchor="middle" class="d-ts">or answer?</text><line x1="642" y1="158" x2="688" y2="158" class="d-line" marker-end="url(#f71a)"/><text x="665" y="148" text-anchor="middle" class="d-ts">answer</text><rect x="690" y="130" width="120" height="56" rx="8" class="d-hi"/><text x="750.0" y="155.0" text-anchor="middle" class="d-t">Final answer</text><text x="750.0" y="172.0" text-anchor="middle" class="d-ts">to the user</text><line x1="570" y1="210" x2="570" y2="248" class="d-line" marker-end="url(#f71a)"/><text x="580" y="234" text-anchor="start" class="d-ts">tool call</text><rect x="515" y="250" width="110" height="44" rx="8" class="d-box"/><text x="570.0" y="269.0" text-anchor="middle" class="d-t">Run the tool</text><text x="570.0" y="286.0" text-anchor="middle" class="d-ts">by the harness</text><path d="M513 272 H235 V188" class="d-acc" marker-end="url(#f71r)"/><text x="374" y="264" text-anchor="middle" class="d-ts">observation appended to the context</text><text x="410" y="314" text-anchor="middle" class="d-ts">repeat until the model answers, or a step budget runs out</text></g></svg><div class="figcap">Figure 7.1: The agent loop. The language model is one box in a program. The program runs the tools and feeds the results back.</div></div>
+
+Read the figure as a program, not a model:
+
+1. The **context** holds the goal, the tool list, and everything that has happened so far.
+2. The model is called. It does its own token-by-token loop from §5 and returns either a **tool call** or a **final answer**.
+3. If it is a tool call, the surrounding program (the **harness**) runs it. The result, called an **observation**, is appended to the context.
+4. Go back to step 2. Stop when the model answers, or when a step budget runs out.
+
+Compare this with §2. An RNN carried a hidden state from step to step. An agent loop does the same at the level of the whole system. The state passed forward is the transcript so far. The difference is that this state is readable text, and it grows.
+
+### Tools
+
+**How a tool call actually works.** The model sees tool definitions as text: a name, a description, and a schema for the arguments.
+
+```json
+{
+  "name": "search",
+  "description": "Look up a fact on the web. Returns a short text snippet.",
+  "input_schema": {
+    "type": "object",
+    "properties": { "query": { "type": "string" } },
+    "required": ["query"]
+  }
+}
+```
+
+To use a tool, the model writes a structured block instead of prose, marked by special tokens (§3). The harness spots the block, checks the arguments, runs the function and returns the result as a new message. **The model only ever produces text.** Everything else is ordinary code.
+
+Tools can be anything with an interface: a search engine, a calculator, a database, a code interpreter, another model. An image generator (§6) is just another tool to an agent.
+
+**A worked trace.** Goal: *How many years separate the Statue of Liberty's dedication from the Eiffel Tower's completion?*
+
+| Step | The model outputs | The tool returns |
+|---|---|---|
+| 1 | `search("Eiffel Tower completion year")` | 1889 |
+| 2 | `search("Statue of Liberty dedication year")` | 1886 |
+| 3 | `subtract(1889, 1886)` | 3 |
+| 4 | Final answer: "3 years" | |
+
+The old format for this was called **ReAct** (Yao et al., 2022): the model alternates a short *thought* with an *action*, then reads the *observation*. Modern APIs make the action a structured call, but the shape is the same.
+
+**What the loop costs.** Every step re-sends the whole history. Suppose a run starts with 2,000 tokens and each step adds 500 tokens of observation.
+
+| Step | Tokens read in this step | Total read so far |
+|---|---|---|
+| 1 | 2,000 | 2,000 |
+| 5 | 4,000 | 15,000 |
+| 10 | 6,500 | 42,500 |
+
+The final context is 6,500 tokens. The run read 42,500 in total, about 6.5 times more. Cost grows roughly with the *square* of the number of steps, the same shape as attention in §4. Many providers cache the repeated prefix at a lower price, which softens this. It does not remove it.
+
+**Connecting to tools without custom code: MCP.** Every agent needs adapters for every tool. With *N* agent applications and *M* tools, that is *N × M* integrations: 5 applications and 20 tools means 100 adapters.
+
+The **Model Context Protocol (MCP)** is an open standard that fixes this. A tool is wrapped once as an MCP *server*. Any MCP-capable application, the *client*, can use it. Now it is *N + M*: 25 adapters. MCP servers expose tools, data resources and prompt templates.
+
+MCP began at Anthropic in 2024. In December 2025 it was donated to the Agentic AI Foundation, a fund under the Linux Foundation, alongside Block's goose and OpenAI's AGENTS.md. Details of the ecosystem move quickly, so treat the protocol's governance as the durable fact and check the current spec before building.
+
+### Memory and retrieval
+
+Memory takes several forms.
+
+| Kind | Lives in | Lasts | Example |
+|---|---|---|---|
+| **Working** | The context window | One run | The transcript so far |
+| **Retrieved long-term** | A vector store or database | Permanent | Documents, past conversations |
+| **Instructions** | Files and the system prompt | Permanent | Project rules, tool guidance, an AGENTS.md file |
+| **Notes** | Files the agent writes itself | Across context resets | A plan, a progress log |
+
+Recall §2: an RNN's memory was a hidden state. It was fixed in size and unreadable. An agent's memory is **text**, so it can be read, searched, edited and audited.
+
+**RAG: retrieval-augmented generation.**
+
+<div class="fig"><svg viewBox="0 0 820 300" role="img" aria-label="Retrieval-augmented generation: an offline indexing lane and an online question lane"><defs><marker id="f72a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="f72d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker></defs><text x="20" y="26" text-anchor="start" class="d-h">Offline: build the index once</text><rect x="20" y="40" width="120" height="50" rx="8" class="d-box"/><text x="80.0" y="62.0" text-anchor="middle" class="d-t">Documents</text><text x="80.0" y="79.0" text-anchor="middle" class="d-ts">files, pages</text><line x1="142" y1="65" x2="187" y2="65" class="d-line" marker-end="url(#f72a)"/><rect x="190" y="40" width="120" height="50" rx="8" class="d-box"/><text x="250.0" y="62.0" text-anchor="middle" class="d-t">Chunk</text><text x="250.0" y="79.0" text-anchor="middle" class="d-ts">split into passages</text><line x1="312" y1="65" x2="357" y2="65" class="d-line" marker-end="url(#f72a)"/><rect x="360" y="40" width="120" height="50" rx="8" class="d-box"/><text x="420.0" y="62.0" text-anchor="middle" class="d-t">Embed</text><text x="420.0" y="79.0" text-anchor="middle" class="d-ts">text → vector</text><line x1="482" y1="65" x2="527" y2="65" class="d-line" marker-end="url(#f72a)"/><rect x="530" y="40" width="120" height="50" rx="8" class="d-hi"/><text x="590.0" y="62.0" text-anchor="middle" class="d-t">Vector store</text><text x="590.0" y="79.0" text-anchor="middle" class="d-ts">vectors + text</text><text x="20" y="176" text-anchor="start" class="d-h">Online: every question</text><rect x="20" y="190" width="120" height="50" rx="8" class="d-box"/><text x="80.0" y="212.0" text-anchor="middle" class="d-t">Question</text><text x="80.0" y="229.0" text-anchor="middle" class="d-ts">from user or agent</text><line x1="142" y1="215" x2="177" y2="215" class="d-line" marker-end="url(#f72a)"/><rect x="180" y="190" width="120" height="50" rx="8" class="d-box"/><text x="240.0" y="212.0" text-anchor="middle" class="d-t">Embed</text><text x="240.0" y="229.0" text-anchor="middle" class="d-ts">same model</text><line x1="302" y1="215" x2="337" y2="215" class="d-line" marker-end="url(#f72a)"/><rect x="340" y="190" width="120" height="50" rx="8" class="d-box"/><text x="400.0" y="212.0" text-anchor="middle" class="d-t">Search</text><text x="400.0" y="229.0" text-anchor="middle" class="d-ts">top-k nearest</text><line x1="462" y1="215" x2="497" y2="215" class="d-line" marker-end="url(#f72a)"/><rect x="500" y="190" width="120" height="50" rx="8" class="d-box"/><text x="560.0" y="212.0" text-anchor="middle" class="d-t">Prompt</text><text x="560.0" y="229.0" text-anchor="middle" class="d-ts">question + passages</text><line x1="622" y1="215" x2="657" y2="215" class="d-line" marker-end="url(#f72a)"/><rect x="660" y="190" width="120" height="50" rx="8" class="d-hi"/><text x="720.0" y="212.0" text-anchor="middle" class="d-t">LLM</text><text x="720.0" y="229.0" text-anchor="middle" class="d-ts">answers from them</text><path d="M590 92 V140 H400 V188" class="d-dashl" fill="none" marker-end="url(#f72d)"/><text x="500" y="132" text-anchor="middle" class="d-ts">nearest vectors</text><text x="410" y="284" text-anchor="middle" class="d-ts">The model answers from passages retrieved and placed in its context.</text></svg><div class="figcap">Figure 7.2: Retrieval-augmented generation. Build the index once, then search it for every question.</div></div>
+
+The offline half turns documents into vectors using an embedding model. The idea is the one from §3, applied to whole passages. The online half embeds the question the same way and finds the nearest passages.
+
+**Worked example: scoring by similarity.** "Nearest" usually means **cosine similarity**: the angle between two vectors, from 1 (same direction) to 0 (unrelated). Toy vectors:
+
+| | Vector | Cosine with the query |
+|---|---|---|
+| Query: "how do I reset my password" | [0.9, 0.1] | |
+| A: Password reset steps | [0.8, 0.2] | **0.99** |
+| B: Quarterly revenue report | [0.1, 0.9] | 0.22 |
+| C: Account security tips | [0.6, 0.5] | 0.83 |
+
+With *k* = 2, passages A and C go into the prompt. B stays out.
+
+RAG has real limits. Chunks cut meaning in the wrong places. The nearest vector is not always the best answer. And a fixed retrieve-once step cannot follow a lead. **Agentic retrieval** lets the model search, read, and search again, which is what a research agent does.
+
+**Managing the context window.** The window is the agent's working memory, and attention's n² cost (§4) makes it expensive. Common techniques:
+
+* **Compaction.** Summarize the history and continue from the summary.
+* **Notes.** Write the plan and progress to a file, so a reset loses nothing.
+* **Subagents.** Hand a side task to a fresh agent with its own window. It returns only a short summary.
+* **Just-in-time retrieval.** Fetch a document when it is needed, not up front.
+* **Trimming.** Drop old tool outputs that no longer matter.
+
+### Planning, workflows and multiple agents
+
+The same guide describes five workflow patterns. Each is a fixed shape that you control.
+
+| Pattern | Idea | Use it when |
+|---|---|---|
+| **Prompt chaining** | A fixed sequence of calls. Each feeds the next | The task splits cleanly into steps |
+| **Routing** | Classify the input, then send it down a specialist path | There are distinct categories |
+| **Parallelization** | Run independent subtasks or several attempts at once, then combine | Subtasks are independent, or you want a vote |
+| **Orchestrator-workers** | A lead model splits the task as it goes and delegates | You cannot predict the subtasks |
+| **Evaluator-optimizer** | One call produces, another critiques, repeat | Quality criteria are clear and revision helps |
+
+A true agent goes further: the model itself chooses the next step. Two common behaviors inside the loop:
+
+* **Plan, then execute.** Write a plan first. Revise it when a step fails.
+* **Reflect.** Check the last result against the goal before moving on. Retry or change course if it falls short.
+
+**Multiple agents.** An orchestrator can create subagents that work in parallel, each with its own context window. Anthropic reported that this beat a single agent on its internal research evaluation. It also reported the cost: agents used about 4 times the tokens of a chat, and multi-agent systems about 15 times. Its own explanation is that these systems work largely by spending enough tokens on the problem.
+
+That makes them a good fit for broad, parallel tasks such as research. They fit poorly where agents must share one context or depend closely on each other, which includes much coding work.
+
+### How agents fail
+
+Agent runs are long chains of steps, and long chains fail in specific ways.
+
+<div class="fig"><svg viewBox="0 0 830 335" role="img" aria-label="Chance an agent finishes a task correctly versus number of steps, for three per-step reliabilities"><line x1="80" y1="270.0" x2="600" y2="270.0" class="d-axis"/><text x="70" y="274" text-anchor="end" class="d-ts">0%</text><line x1="80" y1="210.0" x2="600" y2="210.0" class="d-axis"/><text x="70" y="214.0" text-anchor="end" class="d-ts">25%</text><line x1="80" y1="150.0" x2="600" y2="150.0" class="d-axis"/><text x="70" y="154.0" text-anchor="end" class="d-ts">50%</text><line x1="80" y1="90.0" x2="600" y2="90.0" class="d-axis"/><text x="70" y="94.0" text-anchor="end" class="d-ts">75%</text><line x1="80" y1="30.0" x2="600" y2="30.0" class="d-axis"/><text x="70" y="34.0" text-anchor="end" class="d-ts">100%</text><text x="80.0" y="290" text-anchor="middle" class="d-ts">1</text><text x="241.3793103448276" y="290" text-anchor="middle" class="d-ts">10</text><text x="420.6896551724138" y="290" text-anchor="middle" class="d-ts">20</text><text x="600.0" y="290" text-anchor="middle" class="d-ts">30</text><text x="340.0" y="312" text-anchor="middle" class="d-t">steps in the task</text><text x="18" y="150.0" text-anchor="middle" class="d-t" transform="rotate(-90 18 150.0)">chance every step is right</text><polyline points="80.0,32.4 97.9,34.8 115.9,37.1 133.8,39.5 151.7,41.8 169.7,44.0 187.6,46.3 205.5,48.5 223.4,50.8 241.4,52.9 259.3,55.1 277.2,57.3 295.2,59.4 313.1,61.5 331.0,63.6 349.0,65.7 366.9,67.7 384.8,69.7 402.8,71.7 420.7,73.7 438.6,75.7 456.6,77.6 474.5,79.5 492.4,81.4 510.3,83.3 528.3,85.2 546.2,87.0 564.1,88.9 582.1,90.7 600.0,92.5" class="d-curve"/><polyline points="80.0,42.0 97.9,53.4 115.9,64.2 133.8,74.5 151.7,84.3 169.7,93.6 187.6,102.4 205.5,110.8 223.4,118.7 241.4,126.3 259.3,133.5 277.2,140.3 295.2,146.8 313.1,153.0 331.0,158.8 349.0,164.4 366.9,169.7 384.8,174.7 402.8,179.4 420.7,184.0 438.6,188.3 456.6,192.4 474.5,196.2 492.4,199.9 510.3,203.4 528.3,206.8 546.2,209.9 564.1,212.9 582.1,215.8 600.0,218.5" class="d-mid"/><polyline points="80.0,54.0 97.9,75.6 115.9,95.0 133.8,112.5 151.7,128.3 169.7,142.5 187.6,155.2 205.5,166.7 223.4,177.0 241.4,186.3 259.3,194.7 277.2,202.2 295.2,209.0 313.1,215.1 331.0,220.6 349.0,225.5 366.9,230.0 384.8,234.0 402.8,237.6 420.7,240.8 438.6,243.7 456.6,246.4 474.5,248.7 492.4,250.9 510.3,252.8 528.3,254.5 546.2,256.0 564.1,257.4 582.1,258.7 600.0,259.8" class="d-warn"/><text x="610" y="96.47191038681274" text-anchor="start" class="d-t">99% per step: 74% at step 30</text><text x="610" y="222.48669665369505" text-anchor="start" class="d-t">95% per step: 21% at step 30</text><text x="610" y="263.8261220139481" text-anchor="start" class="d-t">90% per step: 4% at step 30</text></svg><div class="figcap">Figure 7.3: If each step has a fixed chance of being right, the chance that every step is right falls fast as the task gets longer.</div></div>
+
+If each step succeeds with probability *p*, and a task needs *n* steps that all succeed, the chance of full success is *p* to the power *n*.
+
+| Per-step reliability | 10 steps | 20 steps | 30 steps |
+|---|---|---|---|
+| 99% | 90% | 82% | 74% |
+| 95% | 60% | 36% | 21% |
+| 90% | 35% | 12% | 4% |
+
+This is a simplification. It assumes independent steps and no recovery, and a good agent notices and repairs mistakes. But the direction is right: **reliability must be engineered, because it does not come for free.** This is the same repeated-multiplication shape as Figure 2.2.
+
+| Failure | What happens | Defense |
+|---|---|---|
+| **Invalid tool call** | A tool that does not exist, or bad arguments | Strict schemas, validation before running, clear error messages so the model can retry |
+| **Endless loop** | The same action repeats | Step budget, loop detection, timeouts |
+| **Compounding errors** | An early mistake poisons later steps | Verification steps, tests, checkpoints, human review at key points |
+| **Context clutter** | The window fills, details drop out or distract | Compaction, notes, subagents, trimming |
+| **Runaway cost** | Many steps, each re-reading the history | Token and spend budgets, caching, cheaper models for easy steps |
+| **Overreach** | Actions nobody asked for | Least-privilege permissions, confirmation before anything irreversible |
+| **Prompt injection** | Untrusted text acts as instructions | See the next section |
+
+An agent's failure is not a bad prediction. It is a bad plan, carried out.
+
+### Security: prompt injection
+
+This one deserves its own section because it is structural.
+
+To the model, everything in the context is the same kind of thing: tokens. The attention mechanism (§4) has no built-in notion of "trusted instructions" versus "data". A sentence in a web page, an email or a document can read like an instruction, and the model may follow it. This is **prompt injection**, named after SQL injection because it has the same root cause: mixing trusted and untrusted text in one channel.
+
+Simon Willison's **lethal trifecta** names the three capabilities that make it dangerous when they are combined:
+
+1. Access to **private data**.
+2. Exposure to **untrusted content**.
+3. The ability to **communicate externally**.
+
+If an agent has all three, an attacker can plant instructions in content the agent will read, and have it send private data out. An email-reading agent is a clean example: anyone can email it.
+
+Defenses, in rough order of strength:
+
+* **Remove a leg.** An agent that cannot send anything out cannot leak what it reads. A related rule of thumb says an agent should have at most two of: processing untrusted input, accessing sensitive systems, and changing state externally.
+* **Least privilege.** Give each agent only the tools and data the task needs.
+* **Human approval** for irreversible or sensitive actions.
+* **Sandboxing.** Run code and browsers in isolated environments.
+* **Treat tool output as untrusted.** Filters and classifiers help, but adaptive attacks have repeatedly bypassed them. No complete fix is known, so design assuming some injections will land.
+
+### Evaluating agents
+
+Agents are non-deterministic, so one successful run proves little.
+
+* **Outcome.** Did the task get done? Where possible, check automatically, as coding benchmarks do by running tests.
+* **Trajectory.** How many steps, which tools, how many errors, how much cost?
+* **Repeat.** Run each task many times. Reliability is a rate, not a yes or no.
+* **Regression suite.** Keep a set of tasks and re-run it after every change to the prompt, the tools or the model.
+
+**A build checklist.**
+
+1. Define the task and a way to check success.
+2. Try a single call first. Then a workflow. Use an agent only if those fall short.
+3. Give it few, clearly described tools. Tool descriptions are prompts too.
+4. Decide what lives in memory, and what is retrieved.
+5. Set limits: step budget, spend budget, permissions.
+6. Log every step and tool call (§8).
+7. Evaluate on many runs before trusting it.
+
+### Connecting the dots
+
+| Direction | Section | Link |
+|---|---|---|
+| ← | §2 RNN and LSTM | The agent loop is recurrence at system level, with readable text as the state. Explicit external memory replaces the unreadable hidden state |
+| ← | §3 Tokenization | Tool calls use special tokens and structured output. Everything is metered in tokens |
+| ← | §4 Attention | The context window is all attention can see. The n² cost explains why long histories hurt. Attention has no trusted/untrusted split, which is why injection works |
+| ← | §5 The Transformer | The decoder-only model and its generation loop are the inner loop. Prefix caching and the KV cache make repeated re-reading affordable |
+| ← | §6 Diffusion | A generative model can be a tool the agent calls |
+| → | §8 Ops | Traces, evaluation, cost budgets and guardrails are what AgentOps exists to provide |
+
+### Try it, then check yourself
+
+This is a complete agent loop. A scripted stand-in plays the model so it runs offline. Swap the stand-in for a real model call to see the real thing.
+
+```python
+import json
+
+def search(query):
+    facts = {"eiffel tower completion year": "1889",
+             "statue of liberty dedication year": "1886"}
+    return facts.get(query.lower(), "no result")
+
+def subtract(a, b):
+    return a - b
+
+TOOLS = {"search": search, "subtract": subtract}
+
+def run_agent(llm, goal, max_steps=8):
+    messages = [{"role": "user", "content": goal}]
+    for _ in range(max_steps):
+        reply = llm(messages)            # {"tool", "args"} or {"final"}
+        messages.append({"role": "assistant", "content": json.dumps(reply)})
+        if "final" in reply:
+            return reply["final"], messages
+        try:
+            result = TOOLS[reply["tool"]](**reply["args"])
+        except Exception as e:           # tell the model what went wrong
+            result = f"error: {e}"
+        messages.append({"role": "tool", "content": str(result)})
+    return "stopped: step budget used up", messages
+
+script = iter([
+    {"tool": "search", "args": {"query": "Eiffel Tower completion year"}},
+    {"tool": "search", "args": {"query": "Statue of Liberty dedication year"}},
+    {"tool": "subtract", "args": {"a": 1889, "b": 1886}},
+    {"final": "3 years."},
+])
+goal = ("How many years separate the Statue of Liberty's dedication "
+        "from the Eiffel Tower's completion?")
+answer, transcript = run_agent(lambda messages: next(script), goal)
+
+print(answer)
+for m in transcript:
+    print(m["role"], "->", m["content"])
+```
+
+Then answer without looking back:
+
+* What is the difference between a workflow and an agent? Name a task where a workflow is the better choice.
+* Why does the model never actually run a tool? Who does?
+* A run starts with 3,000 tokens and each step adds 1,000. How many tokens are read in total after 6 steps, and what does that show about cost?
+* Per-step reliability is 97%. About how likely is a 20-step task to succeed with no recovery?
+* Why can an instruction hidden in a web page steer an agent, in terms of how attention treats the context?
+* Which leg of the lethal trifecta would you remove from an agent that triages your email, and what does that cost you?
+* With 8 agent applications and 30 tools, how many adapters are needed with and without MCP?
+
+### Further reading
+
+* Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents)
+* Anthropic, [How we built our multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system)
+* Yao et al., [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+* Simon Willison, [The lethal trifecta for AI agents](https://simonwillison.net/2025/jun/16/the-lethal-trifecta/)
+* [Model Context Protocol](https://modelcontextprotocol.io), now under the Agentic AI Foundation at the Linux Foundation
+

@@ -1,2 +1,13 @@
 title: From Tokens to Agents
 description: An evolving guide to modern AI systems
+url: https://ratulb.github.io
+baseurl: /t2a
+
+collections:
+  chapters:
+    output: true
+    permalink: /:name/
+
+markdown: kramdown
+kramdown:
+  input: GFM

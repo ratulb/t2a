@@ -121,7 +121,7 @@ CT-Det (2026) addresses the efficiency-accuracy trade-off for real-time detectio
 Design choices:
 
 - **Asymmetric backbone:** a lightweight CNN as the main body, with Transformer modules inserted only in key feature layers (P4, 1/16 scale).
-- **Axial attention:** reduces complexity from $O(N^2)$ to $O(N^{3/2})$ while maintaining global modeling. Axial attention applies attention along rows and columns separately rather than over all pairs, which for a 2D grid of $N$ positions costs $O(N\sqrt{N})$.
+- **Axial attention:** reduces complexity from $$O(N^2)$$ to $$O(N^{3/2})$$ while maintaining global modeling. Axial attention applies attention along rows and columns separately rather than over all pairs, which for a 2D grid of $$N$$ positions costs $$O(N\sqrt{N})$$.
 - **Attention-guided adaptive fusion:** dynamically balances local and global features.
 
 Why this matters: pure Transformer detectors (DETR) have quadratic complexity that "severely limits their real-time applications in resource-constrained environments." CT-Det shows that selective, not pervasive, Transformer insertion is the pragmatic path.

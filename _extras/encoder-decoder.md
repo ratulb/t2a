@@ -70,7 +70,7 @@ $$
 
 **The breakthrough:** instead of mapping an input to a single point in latent space, map it to a probability distribution (typically Gaussian).
 
-**The mechanism:** the encoder outputs the parameters of a distribution $q(z \mid x)$. A sample $z$ is drawn from this distribution and passed to the decoder. Because sampling is not differentiable, the reparameterization trick rewrites $z = \mu + \sigma \odot \epsilon$ with $\epsilon \sim \mathcal{N}(0, I)$, moving the randomness outside the learned parameters. The loss is the ELBO (Evidence Lower Bound):
+**The mechanism:** the encoder outputs the parameters of a distribution $$q(z \mid x)$$. A sample $$z$$ is drawn from this distribution and passed to the decoder. Because sampling is not differentiable, the reparameterization trick rewrites $$z = \mu + \sigma \odot \epsilon$$ with $$\epsilon \sim \mathcal{N}(0, I)$$, moving the randomness outside the learned parameters. The loss is the ELBO (Evidence Lower Bound):
 
 $$
 \mathcal{L}
@@ -80,7 +80,7 @@ $$
 
 which balances reconstruction quality against closeness to a prior (standard Gaussian).
 
-**Why it matters:** VAEs are generative. A random $z$ can be sampled from the prior and decoded into a novel image.
+**Why it matters:** VAEs are generative. A random $$z$$ can be sampled from the prior and decoded into a novel image.
 
 **The trade-off:** VAEs are no longer state of the art for image quality (diffusion models overtook them), but they are computationally efficient and have well-structured, interpretable latent spaces that support continuous interpolation. They remain the standard compression backbone for latent diffusion.
 

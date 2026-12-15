@@ -29,7 +29,7 @@ $$
 y(t) = C h(t) + D x(t)
 $$
 
-where $h(t)$ is the hidden state, $x(t)$ is the input, $y(t)$ is the output, and $A, B, C, D$ are parameters. $A$ governs how the state evolves on its own, $B$ how input enters the state, $C$ how the state is read out, and $D$ is a skip connection from input to output.
+where $$h(t)$$ is the hidden state, $$x(t)$$ is the input, $$y(t)$$ is the output, and $$A, B, C, D$$ are parameters. $$A$$ governs how the state evolves on its own, $$B$$ how input enters the state, $$C$$ how the state is read out, and $$D$$ is a skip connection from input to output.
 
 Discretized for real data, this becomes a linear RNN:
 
@@ -41,7 +41,7 @@ $$
 y_i = \bar{C} h_i
 $$
 
-The bars denote discretized parameters. With step size $\Delta$, the standard zero-order hold gives $\bar{A} = \exp(\Delta A)$ and $\bar{B} = (\Delta A)^{-1}(\exp(\Delta A) - I)\,\Delta B$. The step size sets the timescale at which the continuous system is sampled.
+The bars denote discretized parameters. With step size $$\Delta$$, the standard zero-order hold gives $$\bar{A} = \exp(\Delta A)$$ and $$\bar{B} = (\Delta A)^{-1}(\exp(\Delta A) - I)\,\Delta B$$. The step size sets the timescale at which the continuous system is sampled.
 
 This is the recurrent representation: at inference time only a fixed-size hidden state is needed, with no KV cache growing with sequence length.
 
@@ -51,12 +51,12 @@ SSMs have two equivalent computational forms:
 
 | Representation | Form | When used | Cost |
 |---|---|---|---|
-| Recurrent | $h_i = \bar{A} h_{i-1} + \bar{B} x_i$ | Inference (generation) | $O(1)$ per token, fixed memory |
-| Convolutional | $y = \bar{K} * x$ (global convolution) | Training | Parallelizable across sequence |
+| Recurrent | $$h_i = \bar{A} h_{i-1} + \bar{B} x_i$$ | Inference (generation) | $$O(1)$$ per token, fixed memory |
+| Convolutional | $$y = \bar{K} * x$$ (global convolution) | Training | Parallelizable across sequence |
 
-The convolutional kernel is $\bar{K} = (C\bar{B},\, C\bar{A}\bar{B},\, C\bar{A}^2\bar{B},\, \ldots)$, so the whole sequence can be computed as one convolution when the parameters do not depend on the input. This is the key property: training uses the parallel convolutional form (fast, like a Transformer), while generation uses the recurrent form (fast, like an RNN, with constant memory).
+The convolutional kernel is $$\bar{K} = (C\bar{B},\, C\bar{A}\bar{B},\, C\bar{A}^2\bar{B},\, \ldots)$$, so the whole sequence can be computed as one convolution when the parameters do not depend on the input. This is the key property: training uses the parallel convolutional form (fast, like a Transformer), while generation uses the recurrent form (fast, like an RNN, with constant memory).
 
-The "structured" in Structured SSMs refers to the parameterization of $A$, typically diagonal or diagonal-plus-low-rank, which makes the convolution kernel computable efficiently.
+The "structured" in Structured SSMs refers to the parameterization of $$A$$, typically diagonal or diagonal-plus-low-rank, which makes the convolution kernel computable efficiently.
 
 ### 1.3 The lineage (S4 → Mamba)
 
@@ -64,10 +64,10 @@ The "structured" in Structured SSMs refers to the parameterization of $A$, typic
 |---|---|---|
 | S4 | HiPPO initialization for long-range memory | Made the state-space operator computationally tractable |
 | S4D / DSS / S5 | Diagonal formulations | Showed much of S4's machinery could be simplified; S5 restored parallel execution through scan-based computation |
-| Mamba | Selectivity: $(\Delta, A, B, C)$ become input-dependent | Content-dependent filtering of what to remember and forget |
+| Mamba | Selectivity: $$(\Delta, A, B, C)$$ become input-dependent | Content-dependent filtering of what to remember and forget |
 | Mamba-2 | Structured State Space Duality (SSD) | Matmul-dominated core; 2–8× faster than Mamba's fused scan; supports much larger state sizes |
 
-S4's parameters were time-invariant: the same $A, B, C$ for every token. Mamba's selectivity fixed S4's expressivity limitations on content-based reasoning. Mamba-2's SSD framework shows that SSMs and attention are two views of the same structured-matrix computation: the recurrence is a semiseparable matrix, which can be decomposed into blocks. Diagonal blocks are computed attention-style with matmuls, off-diagonal blocks with a shorter recurrence.
+S4's parameters were time-invariant: the same $$A, B, C$$ for every token. Mamba's selectivity fixed S4's expressivity limitations on content-based reasoning. Mamba-2's SSD framework shows that SSMs and attention are two views of the same structured-matrix computation: the recurrence is a semiseparable matrix, which can be decomposed into blocks. Diagonal blocks are computed attention-style with matmuls, off-diagonal blocks with a shorter recurrence.
 
 ### 1.4 What SSMs gain
 
@@ -78,7 +78,7 @@ S4's parameters were time-invariant: the same $A, B, C$ for every token. Mamba's
 
 ### 1.5 What SSMs lose (the structural failure modes)
 
-- **No exact retrieval.** Everything a state-space layer passes from an earlier position to a later one goes through a fixed-width state of width $N$. This imposes a rank bound: it cannot copy or retrieve arbitrary tokens from the past. This is a theorem, not an engineering shortfall: with a state of bounded size, the error on a uniform copy task stays high unless the state grows with sequence length (Jelassi et al., 2024), and constant-size RNNs cannot solve associative recall, index lookup, or counting for long contexts (Arora et al., 2024).
+- **No exact retrieval.** Everything a state-space layer passes from an earlier position to a later one goes through a fixed-width state of width $$N$$. This imposes a rank bound: it cannot copy or retrieve arbitrary tokens from the past. This is a theorem, not an engineering shortfall: with a state of bounded size, the error on a uniform copy task stays high unless the state grows with sequence length (Jelassi et al., 2024), and constant-size RNNs cannot solve associative recall, index lookup, or counting for long contexts (Arora et al., 2024).
 - **Associative recall failure.** SSMs struggle to form induction heads, the mechanisms shown to be important for language modeling. Mechanistic studies find that Transformers store key-value associations at the value token via induction, whereas SSMs such as Mamba perform direct retrieval at the final state; Mamba's short convolution component is what makes it the strongest SSM at associative recall.
 - **Content-based reasoning weakness.** Early SSMs (S4) had limited expressive power on content-based reasoning tasks. Mamba's selectivity helps, but the fixed-state bottleneck remains.
 - **Vision gap.** SSMs "often fall short of the performance gap with state-of-the-art transformers in certain data modalities, notably in vision tasks."
@@ -106,9 +106,9 @@ $$
 B_i = \text{Linear}(x_i), \qquad C_i = \text{Linear}(x_i)
 $$
 
-The state transition $\bar{A}_i$ is derived from $A$ and $\Delta_i$. The selection mechanism "adds back input-dependent dynamics" that prior SSMs lacked due to their time-invariance.
+The state transition $$\bar{A}_i$$ is derived from $$A$$ and $$\Delta_i$$. The selection mechanism "adds back input-dependent dynamics" that prior SSMs lacked due to their time-invariance.
 
-What this buys: the model can learn to selectively remember or ignore information based on content. This is what S4 could not do. A token that looks like the end of a clause can drive $\Delta$ up (fast forgetting), while a token that opens a quote can drive it down (long memory).
+What this buys: the model can learn to selectively remember or ignore information based on content. This is what S4 could not do. A token that looks like the end of a clause can drive $$\Delta$$ up (fast forgetting), while a token that opens a quote can drive it down (long memory).
 
 ### 2.2 The architecture
 

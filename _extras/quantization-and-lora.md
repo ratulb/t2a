@@ -29,7 +29,7 @@ q = \operatorname{round}\!\left(\frac{x}{s}\right) + z,
 \hat{x} = s\,(q - z)
 $$
 
-where $s$ is a scale, $z$ a zero-point, $q$ the stored low-bit integer, and $\hat{x}$ the dequantized approximation. The error $\hat{x} - x$ is the quantization error.
+where $$s$$ is a scale, $$z$$ a zero-point, $$q$$ the stored low-bit integer, and $$\hat{x}$$ the dequantized approximation. The error $$\hat{x} - x$$ is the quantization error.
 
 The QLoRA paper's tutorial gives a clean example of a non-standard 2-bit type:
 
@@ -75,7 +75,7 @@ The main lines of attack:
 - **Mixed precision:** keep outlier channels at higher bits. LLM.int8() detects outlier feature dimensions at runtime and runs them through a small FP16 matmul while the rest go through INT8.
 - **Equivalent transformation:** rotate or scale weights to spread outliers. SmoothQuant migrates quantization difficulty from activations into weights with a per-channel scaling that folds into the preceding normalization layer.
 - **Protecting salient channels:** AWQ uses activation statistics to identify the small fraction of weight channels that matter and rescales them before quantization.
-- **Hadamard transforms:** regularize activation distributions into more Gaussian-like forms before quantization (BitNet v2's H-BitLinear). The transform is orthogonal and costs $O(n \log n)$ via the fast Hadamard transform.
+- **Hadamard transforms:** regularize activation distributions into more Gaussian-like forms before quantization (BitNet v2's H-BitLinear). The transform is orthogonal and costs $$O(n \log n)$$ via the fast Hadamard transform.
 - **Second-order error compensation:** GPTQ quantizes weights layer by layer while using the inverse Hessian of the layer's output error to push rounding error into not-yet-quantized columns.
 
 ## Part 2: Is LoRA a Quantization Technique?
@@ -86,13 +86,13 @@ No. LoRA and quantization are orthogonal techniques that solve different problem
 
 LoRA is a parameter-efficient fine-tuning method. The core hypothesis: the weight update induced by fine-tuning has low intrinsic rank.
 
-Instead of learning a full update matrix $\Delta W$, LoRA parameterizes it as the product of two thin matrices:
+Instead of learning a full update matrix $$\Delta W$$, LoRA parameterizes it as the product of two thin matrices:
 
 $$
 \Delta W = W_{\text{up}} W_{\text{dw}}
 $$
 
-where $W_{\text{up}} \in \mathbb{R}^{m \times r}$ and $W_{\text{dw}} \in \mathbb{R}^{r \times n}$, with rank $r \ll \min(m, n)$.
+where $$W_{\text{up}} \in \mathbb{R}^{m \times r}$$ and $$W_{\text{dw}} \in \mathbb{R}^{r \times n}$$, with rank $$r \ll \min(m, n)$$.
 
 Only these two matrices are trained. The base weights stay frozen. The number of trainable parameters drops by three to four orders of magnitude. In the forward pass the adapter is applied as:
 
@@ -100,7 +100,7 @@ $$
 y = W x + \frac{\alpha}{r}\, W_{\text{up}} W_{\text{dw}} x
 $$
 
-where $\alpha$ is a scaling constant and the rank $r$ controls adapter capacity. At inference, the adapter can be merged into the base weight, so there is no latency penalty.
+where $$\alpha$$ is a scaling constant and the rank $$r$$ controls adapter capacity. At inference, the adapter can be merged into the base weight, so there is no latency penalty.
 
 ### 2.2 Why LoRA is not quantization
 
@@ -148,7 +148,7 @@ The survey literature documents a growing family:
 
 ### 3.1 Extreme low-bit: 1-bit and 1.58-bit models
 
-BitNet b1.58 demonstrated that 1.58-bit LLMs (weights in $\{-1, 0, 1\}$) can match full-precision performance while drastically reducing inference costs. The name comes from $\log_2 3 \approx 1.58$ bits per weight. Weights are quantized by an absmean rule, and the matmul becomes mostly additions and sign operations, so energy and memory bandwidth drop sharply.
+BitNet b1.58 demonstrated that 1.58-bit LLMs (weights in $$\{-1, 0, 1\}$$) can match full-precision performance while drastically reducing inference costs. The name comes from $$\log_2 3 \approx 1.58$$ bits per weight. Weights are quantized by an absmean rule, and the matmul becomes mostly additions and sign operations, so energy and memory bandwidth drop sharply.
 
 BitNet v2 (2026) pushes further: it introduces H-BitLinear, which applies an online Hadamard transform before quantization to regularize activation distributions. It achieves performance comparable to BitNet b1.58 with fully 4-bit activations, reducing computational overhead during batched inference.
 

@@ -19,7 +19,7 @@ The defining tension of 2026: MoE is now the default architecture for frontier m
 
 A standard Transformer block contains two operations: attention and a feed-forward network (FFN). In contemporary models, most parameters live in the FFNs, since the FFN typically widens each token's vector by a factor of several before projecting back. MoE replaces the single FFN with multiple expert FFNs plus a router.
 
-For a token with hidden state $h(x)$:
+For a token with hidden state $$h(x)$$:
 
 1. **The router computes a score for each expert:**
 
@@ -27,7 +27,7 @@ $$
 s_i(x) = W_g^{\top} h(x) + b_i
 $$
 
-2. **Select the top-$k$ experts** (typically $k=1$ or $k=2$, but modern fine-grained models use $k=8$ out of 128).
+2. **Select the top-$$k$$ experts** (typically $$k=1$$ or $$k=2$$, but modern fine-grained models use $$k=8$$ out of 128).
 
 3. **Combine expert outputs, weighted by router probabilities:**
 
@@ -35,9 +35,9 @@ $$
 y = \sum_{i \in \mathcal{T}} p_i(x)\, E_i(x)
 $$
 
-where $\mathcal{T}$ is the set of selected experts, $p_i$ their normalized gate weights, and $E_i(x)$ the output of expert $i$.
+where $$\mathcal{T}$$ is the set of selected experts, $$p_i$$ their normalized gate weights, and $$E_i(x)$$ the output of expert $$i$$.
 
-The router itself is a small learned network. Its job is to decide which experts should process each token. Because only $k$ of $E$ experts run for a given token, the compute per token scales with $k$, while the parameter count scales with $E$.
+The router itself is a small learned network. Its job is to decide which experts should process each token. Because only $$k$$ of $$E$$ experts run for a given token, the compute per token scales with $$k$$, while the parameter count scales with $$E$$.
 
 ### 1.2 The numbers that define modern MoE
 
@@ -85,7 +85,7 @@ The conclusion: experts are not topic specialists. They are computation speciali
 
 **Load balancing.** If the router sends most tokens to a few experts, those experts saturate (token dropping: each expert has a bounded buffer, so overflow tokens are discarded) while others idle (wasted capacity). The classic fix is an auxiliary load-balancing loss that encourages uniform routing. But the Switch Transformer paper's own analysis shows the claimed loss does not actually guarantee uniformity: the minimal value can be achieved by non-uniform distributions. Modern models (DeepSeek-V3) use aux-loss-free routing to avoid this tension.
 
-**Expert collapse.** If $k=1$ (Switch routing), some experts may never activate, a condition called routing collapse. This is why $k=2$ (GShard) provides redundancy at the cost of doubling expert computation.
+**Expert collapse.** If $$k=1$$ (Switch routing), some experts may never activate, a condition called routing collapse. This is why $$k=2$$ (GShard) provides redundancy at the cost of doubling expert computation.
 
 ## Part 3: The Frontier Models (Late 2026)
 
@@ -103,13 +103,13 @@ The conclusion: experts are not topic specialists. They are computation speciali
 
 **Grove MoE (EMNLP 2026): heterogeneous experts.** Inspired by big.LITTLE CPU architecture, Grove MoE uses experts of varying sizes with adjugate experts and dynamic activation. Instead of activating a fixed number of parameters per token, it activates 3.14–3.28B parameters dynamically based on token complexity. Built by upcycling Qwen3-30B-A3B (turning a dense model into an MoE by replicating its FFN into multiple experts), it matches state-of-the-art open-source models of similar or larger size.
 
-**AnyExperts (IEEE 2026): on-demand allocation for multimodal.** Replaces rigid top-$k$ routing with importance-driven expert allocation: semantically rich tokens get more real experts, while redundant tokens use "virtual experts." On general image/video tasks it achieves comparable accuracy with 40% fewer real expert activations; on text-dense tasks it maintains performance with 10% fewer real experts.
+**AnyExperts (IEEE 2026): on-demand allocation for multimodal.** Replaces rigid top-$$k$$ routing with importance-driven expert allocation: semantically rich tokens get more real experts, while redundant tokens use "virtual experts." On general image/video tasks it achieves comparable accuracy with 40% fewer real expert activations; on text-dense tasks it maintains performance with 10% fewer real experts.
 
 **MobileMoE (NeurIPS 2026): on-device MoE.** Sub-billion active parameters (0.3–0.9B active, 1.3–5.3B total). It establishes a Pareto frontier for on-device LLMs: matches or exceeds leading on-device dense LLMs with 2–4× fewer inference FLOPs, and matches the state-of-the-art MoE OLMoE-1B-7B with up to 60% fewer parameters.
 
 **MC# (IEEE 2026): aggressive compression.** Combines static quantization (Pre-Loading Mixed-Precision Quantization) with dynamic expert pruning (Online Top-any Pruning). On DeepSeek-VL2 it achieves 6.2× weight reduction at an average of 2.57 bits with only a 1.7% accuracy drop. OTP further reduces expert activation by 20% with less than 1% performance loss.
 
-**DynMoE / XMoE / AdapMoE: dynamic activation.** Rather than fixed top-$k$, these methods let each token dynamically select how many experts to activate based on complexity. DynMoE achieves 1.37× speedup with 9% sparsity; XMoE uses smaller, more numerous experts with threshold-based activation.
+**DynMoE / XMoE / AdapMoE: dynamic activation.** Rather than fixed top-$$k$$, these methods let each token dynamically select how many experts to activate based on complexity. DynMoE achieves 1.37× speedup with 9% sparsity; XMoE uses smaller, more numerous experts with threshold-based activation.
 
 ### 3.3 The serving revolution
 

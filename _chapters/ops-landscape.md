@@ -146,7 +146,7 @@ A warning: a trace contains prompts, user data and tool results. **Treat traces 
 42,500 x $3 / 1M  +  2,000 x $15 / 1M  =  $0.1275 + $0.030  =  $0.1575 per run
 ```
 
-If only 60% of runs succeed, the cost of one *successful* result is $0.1575 / 0.6 = **$0.2625**. Track cost per success, not cost per run. Raising reliability lowers it, just as cutting tokens does.
+If only 60% of runs succeed, the cost of one *successful* result is $$0.1575 / 0.6 = **$$0.2625**. Track cost per success, not cost per run. Raising reliability lowers it, just as cutting tokens does.
 
 ### Evaluation and release as a pipeline
 

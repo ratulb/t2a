@@ -13,6 +13,8 @@ The goal is the narrative that connects the pieces. Each idea exists because the
 {:.cta}
 [Start reading → Chapter 2]({{ '/sequence-models/' | relative_url }})
 
+Appendix: [Companion primers]({{ '/appendix/' | relative_url }}) - deeper dives on BERT, MoE, SSMs, training, RLHF and more.
+
 ---
 
 ## 1. The Big Picture
@@ -52,4 +54,5 @@ Sections get deepened one at a time. Add dated notes here.
 * 2026-12-14: **§8 The Ops Landscape** expanded: one-problem-per-layer stack with a terminology caution, drift with a worked PSI, serving budget (weights, KV cache, decode speed), agent traces and metrics, cost per success, evaluation and release pipeline, production worked example, runnable code.
 * 2026-12-15: **§2 RNN and LSTM** expanded: `tanh` worked in full - formula and equivalent forms, squashing range, derivative `1 - h²`, and the per-step gradient factors in the tiny-RNN example, with every number reproducible by the section's code.
 * 2026-12-15: **§2 RNN and LSTM** enriched from Olah and Karpathy: the long-term dependency gap with worked sentences, what trained RNNs learn (balanced quotes, nested brackets, interpretable units), a further-reading list, and CMU Serif as the site's body font.
+* 2026-12-15: **Appendix** added: the 24 standalone primers moved into an ordered `extras` collection with its own landing page and prev/next chain, linked from the cover and from the last chapter.
 

@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "Cross-Entropy Loss in LLM Training"
+order: 10
+description: Cross-entropy followed through a real LLM training step, including the numerics.
+---
+
 # Cross-Entropy Loss in LLM Training
 
 A language model is trained by one repeated act: show it text, score every possible next token, and penalize the score given to the token that actually came next. The penalty is cross-entropy. This primer follows it from the definition through the Mojo code that computes it and back through the model that depends on it. The code is drawn from three repositories: [mbpe](https://github.com/ratulb/mbpe) (the byte-pair tokenizer), [chargpt](https://github.com/ratulb/chargpt) (a GPT trained on TinyShakespeare), and [tenmo](https://github.com/ratulb/tenmo) (the tensor library providing cross-entropy, autograd, and AdamW).

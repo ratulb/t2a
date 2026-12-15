@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "Overfitting and Underfitting: A Primer"
+order: 12
+description: The two classic failure modes, and how to read them off train and validation curves.
+---
+
 # Overfitting and Underfitting: A Primer
 
 ## The Short Answer

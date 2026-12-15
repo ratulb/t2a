@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "Convolutional Neural Networks (CNNs): A Primer"
+order: 4
+description: Convolutions and parameter sharing - the architecture attention grew out of.
+---
+
 # Convolutional Neural Networks (CNNs): A Primer
 
 ## The Short Answer

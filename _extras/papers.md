@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "Seminal Papers That Built Modern AI: A Chronological Primer"
+order: 17
+description: The chronological shortlist of papers that built modern AI.
+---
+
 # Seminal Papers That Built Modern AI: A Chronological Primer
 
 ## The Short Answer

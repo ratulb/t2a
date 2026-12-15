@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "A Primer on LLM Training: What the Field Does in 2026"
+order: 11
+description: The 2026 training stack: pretraining, post-training and evaluation as one feedback loop.
+---
+
 # A Primer on LLM Training: What the Field Does in 2026
 
 ## The Short Answer

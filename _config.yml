@@ -7,6 +7,9 @@ collections:
   chapters:
     output: true
     permalink: /:name/
+  extras:
+    output: true
+    permalink: /extras/:name/
 
 markdown: kramdown
 kramdown:

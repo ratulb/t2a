@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "SFT Primer: What It Is, How It Works, and Whether It Is the Same as Instruction Tuning"
+order: 18
+description: Supervised fine-tuning: what it is and how it relates to instruction tuning.
+---
+
 # SFT Primer: What It Is, How It Works, and Whether It Is the Same as Instruction Tuning
 
 ## The Short Answer

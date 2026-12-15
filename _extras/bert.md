@@ -1,3 +1,10 @@
+---
+layout: extra
+title: "BERT: The Bidirectional Encoder That Changed NLP"
+order: 7
+description: Encoder-only pre-training with masked language modeling - understanding versus generation.
+---
+
 # BERT: The Bidirectional Encoder That Changed NLP
 
 ## The Short Answer

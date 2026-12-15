@@ -3,7 +3,7 @@ layout: extra
 title: Companion Primers
 order: 0
 permalink: /appendix/
-description: Deeper dives on the topics the chapters touch.
+description: "Deeper dives on the topics the chapters touch."
 ---
 
 # Companion Primers

@@ -2,7 +2,7 @@
 layout: extra
 title: "State Space Models & Mamba: A Primer"
 order: 1
-description: Linear-time sequence models with a fixed-size state - the recurrence revived.
+description: "Linear-time sequence models with a fixed-size state - the recurrence revived."
 ---
 
 # State Space Models & Mamba: A Primer

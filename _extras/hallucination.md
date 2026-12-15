@@ -2,7 +2,7 @@
 layout: extra
 title: "Why Does AI Hallucinate?"
 order: 21
-description: Why models produce plausible text that is not true, and what can be done about it.
+description: "Why models produce plausible text that is not true, and what can be done about it."
 ---
 
 # Why Does AI Hallucinate?

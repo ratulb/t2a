@@ -2,7 +2,7 @@
 layout: extra
 title: "Cross-Entropy Loss: A Primer"
 order: 9
-description: The standard loss for classification and language modeling, from intuition to mechanics.
+description: "The standard loss for classification and language modeling, from intuition to mechanics."
 ---
 
 # Cross-Entropy Loss: A Primer

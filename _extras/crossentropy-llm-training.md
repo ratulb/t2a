@@ -2,7 +2,7 @@
 layout: extra
 title: "Cross-Entropy Loss in LLM Training"
 order: 10
-description: Cross-entropy followed through a real LLM training step, including the numerics.
+description: "Cross-entropy followed through a real LLM training step, including the numerics."
 ---
 
 # Cross-Entropy Loss in LLM Training

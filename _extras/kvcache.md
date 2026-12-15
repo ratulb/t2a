@@ -2,7 +2,7 @@
 layout: extra
 title: "KV Cache: The Memory That Makes LLM Inference Possible (and Expensive)"
 order: 3
-description: Why generation stores keys and values, and why that memory is what makes inference expensive.
+description: "Why generation stores keys and values, and why that memory is what makes inference expensive."
 ---
 
 # KV Cache: The Memory That Makes LLM Inference Possible (and Expensive)

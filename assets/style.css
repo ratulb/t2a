@@ -240,6 +240,7 @@ th { background: var(--code); }
 .d-mid { fill: none; stroke: var(--muted); stroke-width: 1.8; stroke-dasharray: 5 4; }
 .d-warn { fill: none; stroke: #d9822b; stroke-width: 2; }
 .d-seg2 { fill: #d9822b; fill-opacity: .6; }
+.d-wall { fill: #d9822b; font-size: 12px; }
 
 /* Footer */
 .site-footer {

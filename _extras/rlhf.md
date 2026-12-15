@@ -17,17 +17,17 @@ The reason it exists: pretraining minimizes next-token prediction error, which o
 
 ### The MDP
 
-RL formalizes sequential decision-making as a Markov Decision Process, a tuple $(S, A, P, R, \gamma)$ of states, actions, transitions, rewards, and a discount factor. The RLHF instantiation is:
+RL formalizes sequential decision-making as a Markov Decision Process, a tuple $$(S, A, P, R, \gamma)$$ of states, actions, transitions, rewards, and a discount factor. The RLHF instantiation is:
 
 | Component | In RL | In RLHF (LLM) |
 |---|---|---|
-| State $s$ | Where the agent is | The prompt plus the tokens generated so far |
-| Action $a$ | What the agent does | The next token (or the full response) |
-| Reward $r$ | Immediate feedback | The reward model's score for the response |
-| Policy $\pi$ | Strategy: state → action | The LLM itself: context → next-token distribution |
-| Transition $P$ | What happens next | The environment appends the token and returns the new context |
+| State $$s$$ | Where the agent is | The prompt plus the tokens generated so far |
+| Action $$a$$ | What the agent does | The next token (or the full response) |
+| Reward $$r$$ | Immediate feedback | The reward model's score for the response |
+| Policy $$\pi$$ | Strategy: state → action | The LLM itself: context → next-token distribution |
+| Transition $$P$$ | What happens next | The environment appends the token and returns the new context |
 
-The goal is to find a policy $\pi$ that maximizes expected cumulative reward, the return:
+The goal is to find a policy $$\pi$$ that maximizes expected cumulative reward, the return:
 
 $$
 J(\theta) = \mathbb{E}_{\tau \sim \pi_\theta}\left[\sum_t \gamma^t r_t\right]
@@ -68,13 +68,13 @@ RLHF is "the de facto standard implementation for aligning LLMs with human prefe
 | GPT-3 | "Explain the theory of gravity to a 6-year-old. Explain the theory of relativity to a 6-year-old…" (ignores the instruction, generates more prompts) |
 | InstructGPT | "People went to the Moon on a giant rocket. They walked around, took pictures…" (follows the instruction, age-appropriate) |
 
-SFT gives the model the format of instruction-following. It produces the initial policy $\pi_{\mathrm{SFT}}$.
+SFT gives the model the format of instruction-following. It produces the initial policy $$\pi_{\mathrm{SFT}}$$.
 
 **Limitation:** SFT only imitates. It cannot learn from comparisons ("A is better than B"), only from absolute demonstrations, and demonstrations are expensive.
 
 ### Stage 2: Reward Modeling
 
-**What it does:** train a separate model $R_\phi(x, y)$ that takes a prompt $x$ and a response $y$ and outputs a scalar score predicting how much humans would prefer that response.
+**What it does:** train a separate model $$R_\phi(x, y)$$ that takes a prompt $$x$$ and a response $$y$$ and outputs a scalar score predicting how much humans would prefer that response.
 
 **How it is trained:** humans are shown two responses to the same prompt and asked which is better. The reward model learns to assign higher scores to the preferred response. The preference probability is modeled with the Bradley-Terry model:
 
@@ -85,7 +85,7 @@ P(\sigma_1 \succ \sigma_2)
 = \sigma\!\left(R(\sigma_1) - R(\sigma_2)\right)
 $$
 
-where the last $\sigma$ is the logistic function. Equivalently, with winner $y_w$ and loser $y_l$ for prompt $x$, the reward model is trained by minimizing:
+where the last $$\sigma$$ is the logistic function. Equivalently, with winner $$y_w$$ and loser $$y_l$$ for prompt $$x$$, the reward model is trained by minimizing:
 
 $$
 \mathcal{L}_{\mathrm{RM}}(\phi)
@@ -101,7 +101,7 @@ Only score differences matter, so the reward is defined up to an additive consta
 
 ### Stage 3: RL Fine-Tuning
 
-**What it does:** optimize the LLM policy $\pi$ to maximize the reward model's score while staying close to the SFT policy.
+**What it does:** optimize the LLM policy $$\pi$$ to maximize the reward model's score while staying close to the SFT policy.
 
 The RLHF objective:
 
@@ -116,8 +116,8 @@ $$
 
 Two terms:
 
-- $R_\phi(x, y)$: maximize the learned reward (be helpful, harmless, etc.).
-- $-\beta \cdot D_{\mathrm{KL}}$: penalize divergence from the SFT policy (do not drift too far, do not degenerate).
+- $$R_\phi(x, y)$$: maximize the learned reward (be helpful, harmless, etc.).
+- $$-\beta \cdot D_{\mathrm{KL}}$$: penalize divergence from the SFT policy (do not drift too far, do not degenerate).
 
 **Why the KL penalty?** Without it, the policy will find adversarial responses that score high on the reward model but are nonsensical or harmful. The KL term keeps the model anchored to sensible language and to the region where the reward model's training data lived, so its scores remain meaningful. It is regularization against reward hacking.
 
@@ -133,7 +133,7 @@ L_{\text{clip}}(\theta)
 \right]
 $$
 
-where $\text{ratio}_t(\theta) = \pi_\theta(a_t \mid s_t) / \pi_{\text{old}}(a_t \mid s_t)$ and $\hat{A}_t$ is the advantage (how much better the action was than expected). The clipping removes the incentive to push the new policy far from the old one.
+where $$\text{ratio}_t(\theta) = \pi_\theta(a_t \mid s_t) / \pi_{\text{old}}(a_t \mid s_t)$$ and $$\hat{A}_t$$ is the advantage (how much better the action was than expected). The clipping removes the incentive to push the new policy far from the old one.
 
 **The cost:** PPO needs a critic (value function) to estimate advantages. That is a second model of comparable size to the policy, which makes memory and compute heavy.
 
@@ -157,7 +157,7 @@ R(x, y) = \beta \log \frac{\pi^*(y \mid x)}{\pi_{\mathrm{SFT}}(y \mid x)}
           + \beta \log Z(x)
 $$
 
-Substituting this into the Bradley-Terry model cancels the partition function $Z(x)$, leaving a preference probability that depends only on the policy:
+Substituting this into the Bradley-Terry model cancels the partition function $$Z(x)$$, leaving a preference probability that depends only on the policy:
 
 $$
 P(y_w \succ y_l \mid x)
@@ -192,7 +192,7 @@ $$
 
 **The insight:** PPO needs a critic to estimate the baseline for advantages. Instead, use the average reward of a group of sampled responses as the baseline.
 
-**What it does:** for each prompt, sample a group of responses (e.g., 8). Compute each response's reward. Use the group mean as the baseline. The advantage of response $i$ is its reward minus the group mean:
+**What it does:** for each prompt, sample a group of responses (e.g., 8). Compute each response's reward. Use the group mean as the baseline. The advantage of response $$i$$ is its reward minus the group mean:
 
 $$
 \hat{A}_i = r_i - \operatorname{mean}(r_1, \ldots, r_G)

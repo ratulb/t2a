@@ -15,14 +15,14 @@ The field is broader than SSMs and Mamba. A 2026 survey identifies four major al
 
 | Alternative | Core mechanism | Why it matters |
 |---|---|---|
-| Selective SSMs (Mamba) | Linear-time recurrence with content-aware transitions | $O(n)$ scaling, lower compute |
-| Implicit convolutional models | Hierarchical gated convolutions, $O(n \log n)$ | Efficient for audio/video/long text |
+| Selective SSMs (Mamba) | Linear-time recurrence with content-aware transitions | $$O(n)$$ scaling, lower compute |
+| Implicit convolutional models | Hierarchical gated convolutions, $$O(n \log n)$$ | Efficient for audio/video/long text |
 | Large concept models (LCMs) | Reason over semantic units (sentences, ideas) instead of tokens | Language-independent, cross-modal |
 | Fractal/hierarchical systems | Multi-scale abstraction, gradients at high levels influence global coherence | Faster convergence, lower memory |
 
-**Selective SSMs (Mamba).** The state evolves as $h_t = \bar{A}_t h _{t-1} + \bar{B}_t x_t$, where the transition and input matrices depend on the content of $x_t$. A parallel scan makes training efficient, while inference keeps a fixed-size state and needs no KV cache. The result is linear-time sequence mixing with lower compute and memory than attention. The trade-off is the fixed-width state: exact retrieval of arbitrary past tokens is not possible, which is why hybrids keep some attention layers.
+**Selective SSMs (Mamba).** The state evolves as $$h_t = \bar{A}_t h _{t-1} + \bar{B}_t x_t$$, where the transition and input matrices depend on the content of $$x_t$$. A parallel scan makes training efficient, while inference keeps a fixed-size state and needs no KV cache. The result is linear-time sequence mixing with lower compute and memory than attention. The trade-off is the fixed-width state: exact retrieval of arbitrary past tokens is not possible, which is why hybrids keep some attention layers.
 
-**Implicit convolutional models.** Instead of explicit kernels, these models stack long convolutions computed implicitly in the frequency domain, interleaved with gating and pointwise operations. A convolution of length $n$ costs $O(n \log n)$ via the FFT, and stacking a few such layers gives a global receptive field with subquadratic cost. They are efficient for audio, video, and long text. Because the kernel is largely input-independent, content-based selection is weaker than in attention or selective SSMs.
+**Implicit convolutional models.** Instead of explicit kernels, these models stack long convolutions computed implicitly in the frequency domain, interleaved with gating and pointwise operations. A convolution of length $$n$$ costs $$O(n \log n)$$ via the FFT, and stacking a few such layers gives a global receptive field with subquadratic cost. They are efficient for audio, video, and long text. Because the kernel is largely input-independent, content-based selection is weaker than in attention or selective SSMs.
 
 **Large concept models (LCMs).** These reason over semantic units rather than tokens. Text is encoded into sentence- or concept-level embeddings (for example with a SONAR-style encoder), the model predicts the next concept in that space, and a decoder turns concepts back into text. Because concepts are language-agnostic, one model can span languages and modalities. The costs are concept segmentation, loss of fine-grained detail, and a harder decoding problem.
 
@@ -195,7 +195,7 @@ The counter-argument:
 - World models are a strict generalization of LLMs, not a replacement.
 - There is a continuous spectrum from next-token prediction to JEPA, with intermediate stations already populated.
 
-**Making the degenerate-case argument precise.** A world model predicts future states given the current state and an action: $\hat{s}_{t+1} = f(s_t, a_t)$. For an LLM, the state is the token history, the action is "append token $v$," and the transition function is the next-token distribution. The model is a perfectly valid world model of the text-generating process. What it lacks is any guarantee that the text world's structure matches the physical world's: its state does not include objects, positions, or forces, and its actions do not move anything.
+**Making the degenerate-case argument precise.** A world model predicts future states given the current state and an action: $$\hat{s}_{t+1} = f(s_t, a_t)$$. For an LLM, the state is the token history, the action is "append token $$v$$," and the transition function is the next-token distribution. The model is a perfectly valid world model of the text-generating process. What it lacks is any guarantee that the text world's structure matches the physical world's: its state does not include objects, positions, or forces, and its actions do not move anything.
 
 **The spectrum.** Next-token prediction is one end. Moving along it: multi-token prediction (predict several future tokens), future-summary prediction (predict a representation of the future), next-latent prediction (predict in an embedding space), and JEPA (predict abstract representations of the future under actions). Each step keeps more of the predictive target's structure and discards more surface detail.
 

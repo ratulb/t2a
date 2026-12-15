@@ -19,27 +19,27 @@ The core intuition: it is easier to learn how to remove noise than to learn how 
 
 The forward process is the corruption step. It is not learned; it is a fixed mathematical schedule.
 
-Starting from a clean image $x_0$ (say, a forest), at each timestep $t = 1, 2, \ldots, T$ (typically $T = 1000$), a small amount of Gaussian noise is added:
+Starting from a clean image $$x_0$$ (say, a forest), at each timestep $$t = 1, 2, \ldots, T$$ (typically $$T = 1000$$), a small amount of Gaussian noise is added:
 
 $$
 x_t = \sqrt{1-\beta_t}\cdot x_{t-1} + \sqrt{\beta_t}\cdot \epsilon
 $$
 
-where $\epsilon \sim \mathcal{N}(0, I)$ is fresh random noise and $\beta_t$ is a small number that increases over time.
+where $$\epsilon \sim \mathcal{N}(0, I)$$ is fresh random noise and $$\beta_t$$ is a small number that increases over time.
 
 What happens:
 
-- At $t = 0$: the original clean image.
-- At $t = 500$: a noisy, recognizable mess.
-- At $t = 1000$: pure Gaussian noise, with no trace of the original image remaining.
+- At $$t = 0$$: the original clean image.
+- At $$t = 500$$: a noisy, recognizable mess.
+- At $$t = 1000$$: pure Gaussian noise, with no trace of the original image remaining.
 
-A useful property is that any $x_t$ can be sampled directly, without iterating: with $\alpha_t = 1-\beta_t$ and $\bar{\alpha}_t = \prod_{s=1}^{t}\alpha_s$,
+A useful property is that any $$x_t$$ can be sampled directly, without iterating: with $$\alpha_t = 1-\beta_t$$ and $$\bar{\alpha}_t = \prod_{s=1}^{t}\alpha_s$$,
 
 $$
 q(x_t \mid x_0) = \mathcal{N}\!\left(\sqrt{\bar{\alpha}_t}\, x_0,\; (1-\bar{\alpha}_t) I\right)
 $$
 
-so $x_t = \sqrt{\bar{\alpha}_t}\, x_0 + \sqrt{1-\bar{\alpha}_t}\, \epsilon$. This closed form is what makes training cheap: a random timestep and a random noise sample give a valid training pair in one line.
+so $$x_t = \sqrt{\bar{\alpha}_t}\, x_0 + \sqrt{1-\bar{\alpha}_t}\, \epsilon$$. This closed form is what makes training cheap: a random timestep and a random noise sample give a valid training pair in one line.
 
 The forward process is fixed. No neural network is involved, just a predetermined schedule of adding noise.
 
@@ -47,7 +47,7 @@ The forward process is fixed. No neural network is involved, just a predetermine
 
 The reverse process is the denoising step. A neural network learns to predict and remove the noise that was added at each timestep.
 
-The network's job: given a noisy image $x_t$ and the timestep $t$, predict the noise $\epsilon$ that was added, or equivalently predict the clean image $x_0$ or the mean of the reverse distribution. If the network predicts $\epsilon_\theta(x_t, t)$, the reverse mean is:
+The network's job: given a noisy image $$x_t$$ and the timestep $$t$$, predict the noise $$\epsilon$$ that was added, or equivalently predict the clean image $$x_0$$ or the mean of the reverse distribution. If the network predicts $$\epsilon_\theta(x_t, t)$$, the reverse mean is:
 
 $$
 \mu_\theta(x_t, t)
@@ -58,7 +58,7 @@ $$
 
 Training: take a clean image, add a known amount of noise to it using the forward process, and train the network to predict that exact noise. The loss is the difference between the predicted noise and the actual noise added.
 
-Generation: start with pure Gaussian noise $x_T$. Run the network to predict the noise, subtract it, and obtain a slightly cleaner $x_{T-1}$. Repeat 1000 times. The end result is a novel image $x_0$.
+Generation: start with pure Gaussian noise $$x_T$$. Run the network to predict the noise, subtract it, and obtain a slightly cleaner $$x_{T-1}$$. Repeat 1000 times. The end result is a novel image $$x_0$$.
 
 The key insight: the network never sees the "big picture" of generating an image. It only learns the local task of removing noise from a noisy image. Composing 1000 of these small denoising steps produces coherent, high-fidelity images.
 
@@ -95,7 +95,7 @@ for t = T, ..., 1:
     x_{t-1} = (1/√α_t) · (x_t - (β_t/√(1-ᾱ_t)) · ε̂) + σ_t · z
 ```
 
-where $z \sim \mathcal{N}(0, I)$ on all but the last step. The random term is what makes the original process stochastic; setting it to zero gives a deterministic sampler.
+where $$z \sim \mathcal{N}(0, I)$$ on all but the last step. The random term is what makes the original process stochastic; setting it to zero gives a deterministic sampler.
 
 ## Part 2: Why This Works
 
@@ -103,7 +103,7 @@ where $z \sim \mathcal{N}(0, I)$ on all but the last step. The random term is wh
 
 Generating a photorealistic image from scratch is an extremely hard problem. The space of possible images is vast, and the model must simultaneously get every pixel right: texture, lighting, geometry, semantics.
 
-Diffusion decomposes this into many easy problems. At timestep $t = 999$, the image is almost pure noise, so the network only needs to make it slightly less noisy, a tiny local adjustment. At $t = 500$, the image is half-formed and the network removes a bit more noise. At $t = 10$, the image is almost clean and the network makes final refinements.
+Diffusion decomposes this into many easy problems. At timestep $$t = 999$$, the image is almost pure noise, so the network only needs to make it slightly less noisy, a tiny local adjustment. At $$t = 500$$, the image is half-formed and the network removes a bit more noise. At $$t = 10$$, the image is almost clean and the network makes final refinements.
 
 Each step is easy. The composition of many easy steps is powerful. This is why diffusion training is stable, unlike GANs, which must simultaneously train two competing networks, and why diffusion produces high-fidelity outputs.
 
@@ -115,17 +115,17 @@ A deeper mathematical view: diffusion models learn the score function, the gradi
 
 ### 3.1 DDPM (Denoising Diffusion Probabilistic Models)
 
-The original formulation (Ho et al., 2020): $T = 1000$ steps, a U-Net backbone, and noise prediction. It works, but it is slow, requiring 1000 network evaluations per image.
+The original formulation (Ho et al., 2020): $$T = 1000$$ steps, a U-Net backbone, and noise prediction. It works, but it is slow, requiring 1000 network evaluations per image.
 
 ### 3.2 DDIM (Denoising Diffusion Implicit Models)
 
-A faster sampler. The DDPM objective depends only on the marginal distributions $q(x_t \mid x_0)$, not on the particular Markov chain that produced them. DDIM exploits this: it defines a family of non-Markovian forward processes with the same marginals and a corresponding family of samplers. The stochasticity is a free parameter. Setting it to zero gives a deterministic, non-Markovian process that can skip steps.
+A faster sampler. The DDPM objective depends only on the marginal distributions $$q(x_t \mid x_0)$$, not on the particular Markov chain that produced them. DDIM exploits this: it defines a family of non-Markovian forward processes with the same marginals and a corresponding family of samplers. The stochasticity is a free parameter. Setting it to zero gives a deterministic, non-Markovian process that can skip steps.
 
 Generation can use 20–50 steps instead of 1000 with minimal quality loss, a 10–50× speedup, and the model does not need retraining.
 
 ### 3.3 Latent Diffusion Models (LDMs)
 
-The efficiency breakthrough. Instead of diffusing in pixel space (e.g., $512 \times 512 \times 3 = 786{,}432$ dimensions), an image is compressed into a latent space with a pretrained autoencoder (e.g., $64 \times 64 \times 4 = 16{,}384$ dimensions), diffusion runs there, and the result is decoded back to pixels.
+The efficiency breakthrough. Instead of diffusing in pixel space (e.g., $$512 \times 512 \times 3 = 786{,}432$$ dimensions), an image is compressed into a latent space with a pretrained autoencoder (e.g., $$64 \times 64 \times 4 = 16{,}384$$ dimensions), diffusion runs there, and the result is decoded back to pixels.
 
 The autoencoder is trained with a combination of perceptual and adversarial losses so that reconstructions stay on the image manifold and do not become blurry. Text conditioning enters through cross-attention layers in the denoising backbone, with the prompt encoded by a separate text encoder.
 
@@ -145,7 +145,7 @@ $$
 \frac{dx}{dt} = v_\theta(x, t), \qquad t \in [0, 1]
 $$
 
-For the simplest straight path, $x_t = (1-t)\,x_0 + t\,x_1$ with $x_0 \sim \text{noise}$ and $x_1 \sim \text{data}$, the target velocity is just $x_1 - x_0$, and training regresses:
+For the simplest straight path, $$x_t = (1-t)\,x_0 + t\,x_1$$ with $$x_0 \sim \text{noise}$$ and $$x_1 \sim \text{data}$$, the target velocity is just $$x_1 - x_0$$, and training regresses:
 
 $$
 L_{\text{FM}}(\theta)
@@ -177,9 +177,9 @@ $$
 + w \cdot \left(\epsilon_{\text{cond}} - \epsilon_{\text{uncond}}\right)
 $$
 
-where $w > 1$ is the guidance scale.
+where $$w > 1$$ is the guidance scale.
 
-What this buys: stronger adherence to the prompt. Higher $w$ means more "literal" generation; lower $w$ means more diverse and creative output. This is the knob behind "guidance scale" in Stable Diffusion.
+What this buys: stronger adherence to the prompt. Higher $$w$$ means more "literal" generation; lower $$w$$ means more diverse and creative output. This is the knob behind "guidance scale" in Stable Diffusion.
 
 ## Part 5: What Diffusion Is Used For Now (Late 2026)
 
@@ -217,4 +217,4 @@ A 2026 survey covers RL-driven diffusion models: using reinforcement learning as
 
 ## The One-Paragraph Summary
 
-A diffusion model learns to generate data by reversing a fixed noise process. The forward process gradually corrupts a clean image into pure Gaussian noise over $T$ steps (typically 1000). The reverse process, a neural network trained to predict and remove the noise at each step, generates new data by starting from pure noise and denoising iteratively. The key insight: decomposing the hard problem of generation into many easy denoising steps makes training stable and outputs high-fidelity. Key variants: DDPM (original, 1000 steps), DDIM (faster sampling), Latent Diffusion (diffuse in compressed latent space, the architecture behind Stable Diffusion), Diffusion Transformers (Transformer backbone replacing U-Net, now standard for video), and Flow Matching (learns a velocity field, converges faster with fewer steps, the current frontier). Classifier-Free Guidance controls generation by amplifying the difference between conditional and unconditional predictions. Diffusion is now dominant for image generation, the state of the art for video, and emerging in scientific discovery (molecules, proteins), time series, and RL-driven refinement. The persistent limitations: slow inference, training-sampling mismatch, computational cost, and imperfect structural control.
+A diffusion model learns to generate data by reversing a fixed noise process. The forward process gradually corrupts a clean image into pure Gaussian noise over $$T$$ steps (typically 1000). The reverse process, a neural network trained to predict and remove the noise at each step, generates new data by starting from pure noise and denoising iteratively. The key insight: decomposing the hard problem of generation into many easy denoising steps makes training stable and outputs high-fidelity. Key variants: DDPM (original, 1000 steps), DDIM (faster sampling), Latent Diffusion (diffuse in compressed latent space, the architecture behind Stable Diffusion), Diffusion Transformers (Transformer backbone replacing U-Net, now standard for video), and Flow Matching (learns a velocity field, converges faster with fewer steps, the current frontier). Classifier-Free Guidance controls generation by amplifying the difference between conditional and unconditional predictions. Diffusion is now dominant for image generation, the state of the art for video, and emerging in scientific discovery (molecules, proteins), time series, and RL-driven refinement. The persistent limitations: slow inference, training-sampling mismatch, computational cost, and imperfect structural control.

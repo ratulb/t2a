@@ -26,7 +26,7 @@ L_{\mathrm{SFT}}
 = -\sum_t \log \pi_\theta\!\left(y_t \mid x, y_{\lt t}\right)
 $$
 
-where $x$ is the prompt, $y$ is the target response, and $y_{\lt t}$ is the prefix of the response before position $t$. Nothing exotic: supervised learning applied to sequences.
+where $$x$$ is the prompt, $$y$$ is the target response, and $$y_{\lt t}$$ is the prefix of the response before position $$t$$. Nothing exotic: supervised learning applied to sequences.
 
 The form is identical to pretraining; what differs is the data distribution and, often, a mask. When the prompt is long and only the answer is worth learning, the sum is restricted to response tokens:
 

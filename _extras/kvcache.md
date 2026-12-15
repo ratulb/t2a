@@ -17,25 +17,25 @@ The problem it solves is redundant computation. The cost it introduces is memory
 
 ### 1.1 Autoregressive generation without a cache
 
-A decoder-only Transformer generates text one token at a time. To generate token $t+1$, it must compute attention over all $t$ previous tokens. Without caching, the model would recompute the Key and Value projections for every prior token at every step.
+A decoder-only Transformer generates text one token at a time. To generate token $$t+1$$, it must compute attention over all $$t$$ previous tokens. Without caching, the model would recompute the Key and Value projections for every prior token at every step.
 
-Over a generation of $n$ tokens, this produces $O(n^3)$ total computation. The cubic term comes from attention: at step $t$, every one of the $t$ tokens attends to every other, costing $O(t^2)$ for a fixed head dimension, and summing $t^2$ over $t = 1 \ldots n$ gives $O(n^3)$. The repeated projections add another large term on top.
+Over a generation of $$n$$ tokens, this produces $$O(n^3)$$ total computation. The cubic term comes from attention: at step $$t$$, every one of the $$t$$ tokens attends to every other, costing $$O(t^2)$$ for a fixed head dimension, and summing $$t^2$$ over $$t = 1 \ldots n$$ gives $$O(n^3)$$. The repeated projections add another large term on top.
 
 ### 1.2 The causal insight
 
-In a decoder-only architecture with causal masking, the Key and Value projections for token $i$ do not change when generating token $j > i$. They depend only on the token itself and its position, never on future tokens.
+In a decoder-only architecture with causal masking, the Key and Value projections for token $$i$$ do not change when generating token $$j > i$$. They depend only on the token itself and its position, never on future tokens.
 
-This is the entire justification for caching: once computed, $K$ and $V$ can be reused forever. The Query is not cached, because it is consumed at the step it is computed and never referenced again. Two tensors survive per token per layer, which is where the factor of 2 in every KV size formula comes from.
+This is the entire justification for caching: once computed, $$K$$ and $$V$$ can be reused forever. The Query is not cached, because it is consumed at the step it is computed and never referenced again. Two tensors survive per token per layer, which is where the factor of 2 in every KV size formula comes from.
 
 ### 1.3 What the cache does
 
-With the KV cache, generating token $t+1$ requires only:
+With the KV cache, generating token $$t+1$$ requires only:
 
-1. Computing $Q_{t+1}, K_{t+1}, V_{t+1}$ from the new token (linear in dimension).
-2. Appending $K_{t+1}, V_{t+1}$ to the cache.
-3. Computing attention: $Q_{t+1}$ against all cached $K_{1..t+1}$.
+1. Computing $$Q_{t+1}, K_{t+1}, V_{t+1}$$ from the new token (linear in dimension).
+2. Appending $$K_{t+1}, V_{t+1}$$ to the cache.
+3. Computing attention: $$Q_{t+1}$$ against all cached $$K_{1..t+1}$$.
 
-Total generation cost drops from $O(n^3)$ to $O(n^2)$: quadratic, but with a much smaller constant factor because redundant projections are eliminated.
+Total generation cost drops from $$O(n^3)$$ to $$O(n^2)$$: quadratic, but with a much smaller constant factor because redundant projections are eliminated.
 
 The cache also splits inference into two phases. **Prefill** processes the prompt in parallel and fills the cache; **decode** generates one token at a time and appends to it. Prefill is compute-bound, while decode is memory-bandwidth-bound, because every generated token must read the entire cache.
 
@@ -50,13 +50,13 @@ $$
 
 where 2 accounts for K and V, and precision is the bytes per element (2 for BF16, 1 for FP8, and so on).
 
-More precisely, with $h_{kv}$ Key/Value heads of width $d_h$:
+More precisely, with $$h_{kv}$$ Key/Value heads of width $$d_h$$:
 
 $$
 S_{\text{KV}} = 2 \cdot b \cdot B \cdot L \cdot T \cdot h_{kv} \cdot d_h \quad \text{bytes}
 $$
 
-The hidden-size version is the multi-head case, where $h_{kv} \cdot d_h = s_{\text{hidden}}$. Grouped-query attention reduces $h_{kv}$, which is exactly why it shrinks the cache.
+The hidden-size version is the multi-head case, where $$h_{kv} \cdot d_h = s_{\text{hidden}}$$. Grouped-query attention reduces $$h_{kv}$$, which is exactly why it shrinks the cache.
 
 A concrete anchor: Llama-3-70B in BF16 stores 320 KiB per token, so one 128K sequence is about 40 GB. For a 70B model serving 32 concurrent 128K-context requests, cache memory alone would require ~1.37 TB, far exceeding any single GPU.
 
@@ -68,7 +68,7 @@ This is the memory wall: the KV cache becomes the dominant bottleneck in long-co
 
 **The idea:** share a single Key and Value head across all Query heads.
 
-**The gain:** dramatic reduction in KV cache size, from $n_h$ heads to 1.
+**The gain:** dramatic reduction in KV cache size, from $$n_h$$ heads to 1.
 
 **The cost:** significant quality degradation in some settings. MQA is a blunt instrument.
 
@@ -86,7 +86,7 @@ This is the memory wall: the KV cache becomes the dominant bottleneck in long-co
 
 **The idea:** instead of reducing the number of heads, compress the K and V tensors into a low-rank latent vector.
 
-**The mechanism:** the hidden state is projected into a compressed latent coordinate $c_t^{KV}$ of dimension 512, plus a decoupled RoPE key of dimension 64. Total per-token persistent state: 576 scalars per layer:
+**The mechanism:** the hidden state is projected into a compressed latent coordinate $$c_t^{KV}$$ of dimension 512, plus a decoupled RoPE key of dimension 64. Total per-token persistent state: 576 scalars per layer:
 
 $$
 c_t^{KV} = W^{DKV} h_t, \qquad
@@ -100,7 +100,7 @@ The decoupled RoPE key exists because rotary position embeddings are position-se
 
 **The memory impact:** 128K-context serving (batch size 8) collapses from 960 GB to 67.5 GB, fitting within a single 80 GB H100.
 
-**The decoding trick:** during autoregressive decoding, the projection matrices $W^{UK}$ and $W^{UV}$ can be absorbed directly into the active Query and Output projections, eliminating runtime latent decompression.
+**The decoding trick:** during autoregressive decoding, the projection matrices $$W^{UK}$$ and $$W^{UV}$$ can be absorbed directly into the active Query and Output projections, eliminating runtime latent decompression.
 
 **The catch:** MLA is incompatible with MQA/GQA-style head reduction; it is a different architectural family.
 
@@ -182,7 +182,7 @@ The decoupled RoPE key exists because rotary position embeddings are position-se
 
 **HqeKV (ACL 2026):** combines quantization and eviction into a single optimizer that selects the best compression action for each cached element. It uses a joint K–V importance metric for more accurate assessment, and supports flexible conversion across multiple quantization precision levels.
 
-**VerKV (2026):** provides $(\epsilon, \delta)$ guarantees for approximating attention on any given query. It maintains a compact set of query-agnostic pivotal tokens on GPU plus a token-level sketch of the full cache, with the complete cache in CPU memory. At inference, it estimates the relative error; if within tolerance, it proceeds without host memory access. Otherwise, it performs query-aware retrieval to fetch additional tokens.
+**VerKV (2026):** provides $$(\epsilon, \delta)$$ guarantees for approximating attention on any given query. It maintains a compact set of query-agnostic pivotal tokens on GPU plus a token-level sketch of the full cache, with the complete cache in CPU memory. At inference, it estimates the relative error; if within tolerance, it proceeds without host memory access. Otherwise, it performs query-aware retrieval to fetch additional tokens.
 
 **The result:** near-dense performance (90–100% of dense quality at 32K context) while reducing GPU memory footprint by 8–32× and keeping CPU-to-GPU fetches within 2–23% of the cache per generated token.
 
@@ -217,4 +217,4 @@ The decoupled RoPE key exists because rotary position embeddings are position-se
 
 ## The One-Paragraph Summary
 
-The KV cache stores Key and Value vectors for every processed token so that autoregressive generation does not recompute attention over the full history at every step. It reduces generation cost from $O(n^3)$ to $O(n^2)$, but introduces a memory cost that grows linearly with context length and batch size: over 40 GB for a 70B model at 128K context. The architectural solutions are MQA (share one KV head), GQA (share KV heads within groups, <1% quality loss), and MLA (compress KV into a low-rank latent, 92.97% reduction, used in DeepSeek). The memory management revolution is PagedAttention (vLLM), which applies OS paging concepts to eliminate 40–60% fragmentation waste and enable 2–8× higher batch sizes. The 2026 compression frontier combines quantization (INT4 KIVI keeps 30/30 needles at under a third of the bytes), eviction (question-aware SnapKV retrieves 30/30 vs. 6/30 for a sliding window), hybrid methods (HqeKV, VerKV with bounded-error guarantees), architectural pruning (Universal Attention, 10× compression at 16K), lossy compression (PackKV, 153–179% higher reduction), and offloading (GroupKV, 3.73× speedup for diffusion LLMs). The persistent tension: quantization error accumulates at long context, eviction rules can silently break deployments, and the layout of the cache matters more than the bit width.
+The KV cache stores Key and Value vectors for every processed token so that autoregressive generation does not recompute attention over the full history at every step. It reduces generation cost from $$O(n^3)$$ to $$O(n^2)$$, but introduces a memory cost that grows linearly with context length and batch size: over 40 GB for a 70B model at 128K context. The architectural solutions are MQA (share one KV head), GQA (share KV heads within groups, <1% quality loss), and MLA (compress KV into a low-rank latent, 92.97% reduction, used in DeepSeek). The memory management revolution is PagedAttention (vLLM), which applies OS paging concepts to eliminate 40–60% fragmentation waste and enable 2–8× higher batch sizes. The 2026 compression frontier combines quantization (INT4 KIVI keeps 30/30 needles at under a third of the bytes), eviction (question-aware SnapKV retrieves 30/30 vs. 6/30 for a sliding window), hybrid methods (HqeKV, VerKV with bounded-error guarantees), architectural pruning (Universal Attention, 10× compression at 16K), lossy compression (PackKV, 153–179% higher reduction), and offloading (GroupKV, 3.73× speedup for diffusion LLMs). The persistent tension: quantization error accumulates at long context, eviction rules can silently break deployments, and the layout of the cache matters more than the bit width.

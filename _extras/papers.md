@@ -41,13 +41,13 @@ The generator learns to fool the discriminator; the discriminator learns to catc
 
 **Paper:** *Deep Residual Learning for Image Recognition* (He, Zhang, Ren, Sun).
 
-**The contribution:** residual connections, reformulating layers to learn $F(x) = H(x) - x$ instead of $H(x)$ directly, with shortcut connections that add the input back:
+**The contribution:** residual connections, reformulating layers to learn $$F(x) = H(x) - x$$ instead of $$H(x)$$ directly, with shortcut connections that add the input back:
 
 $$
 y = F(x) + x
 $$
 
-This solved the "degradation problem": deeper plain networks had higher training error than shallower ones, not because of overfitting but because optimization failed. The identity shortcut gives the optimizer an easy default: if a deeper layer is unnecessary, it can drive $F$ toward zero.
+This solved the "degradation problem": deeper plain networks had higher training error than shallower ones, not because of overfitting but because optimization failed. The identity shortcut gives the optimizer an easy default: if a deeper layer is unnecessary, it can drive $$F$$ toward zero.
 
 **The result:** 152-layer networks trained successfully, achieving 3.57% error on ImageNet (an ensemble; a single 152-layer model reached 4.49% top-5) and winning ILSVRC 2015.
 

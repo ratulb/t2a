@@ -81,7 +81,7 @@ context x ──► context encoder ──┐
 target y  ──► target encoder  ──┘
 ```
 
-The loss is a distance between two vectors in representation space, not a pixel reconstruction error. The predictor may also be conditioned on a latent variable $z$ that carries information about the target that is not present in the context.
+The loss is a distance between two vectors in representation space, not a pixel reconstruction error. The predictor may also be conditioned on a latent variable $$z$$ that carries information about the target that is not present in the context.
 
 For video (V-JEPA), the model masks large portions of a frame sequence and trains the network to predict the representation of the unobserved parts rather than filling in the missing pixels.
 

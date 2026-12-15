@@ -73,9 +73,9 @@ $$
 L = -\log(p_y)
 $$
 
-where $p_y$ is the probability assigned to the correct answer.
+where $$p_y$$ is the probability assigned to the correct answer.
 
-| Model says $P(\text{cat})$ | Loss $= -\log(P)$ |
+| Model says $$P(\text{cat})$$ | Loss $$= -\log(P)$$ |
 |---------------------------|-------------------|
 | 0.99  | 0.01  |
 | 0.90  | 0.105 |
@@ -84,19 +84,19 @@ where $p_y$ is the probability assigned to the correct answer.
 | 0.01  | 4.605 |
 | 0.001 | 6.908 |
 
-The loss is always non-negative, is zero only at $P = 1$, and grows without bound as $P \to 0$. A model that is confident and wrong pays far more than a model that is unsure. That asymmetry is what makes the loss a useful training signal.
+The loss is always non-negative, is zero only at $$P = 1$$, and grows without bound as $$P \to 0$$. A model that is confident and wrong pays far more than a model that is unsure. That asymmetry is what makes the loss a useful training signal.
 
 ### 2.2 The general form and where it comes from
 
-For a target distribution $y$ over classes:
+For a target distribution $$y$$ over classes:
 
 $$
 L = -\sum_i y_i \log(p_i)
 $$
 
-With a one-hot target, every term is zero except the correct class, so the sum collapses to $-\log(p_{\text{correct}})$.
+With a one-hot target, every term is zero except the correct class, so the sum collapses to $$-\log(p_{\text{correct}})$$.
 
-The form is not arbitrary. A language model defines a categorical distribution over the vocabulary, $p_\theta(\text{token} \mid \text{context})$. Maximum likelihood estimation picks the parameters that maximize the probability of the observed data:
+The form is not arbitrary. A language model defines a categorical distribution over the vocabulary, $$p_\theta(\text{token} \mid \text{context})$$. Maximum likelihood estimation picks the parameters that maximize the probability of the observed data:
 
 $$
 \prod_t p_\theta(y_t \mid x_{\lt t})
@@ -112,38 +112,38 @@ That is exactly the cross-entropy of the data under the model, averaged or summe
 
 ### 2.3 Logits, softmax, and log-softmax
 
-The network does not output probabilities. It outputs logits $z$, one unbounded score per class. Softmax turns them into a distribution:
+The network does not output probabilities. It outputs logits $$z$$, one unbounded score per class. Softmax turns them into a distribution:
 
 $$
 p_i = \frac{e^{z_i}}{\sum_j e^{z_j}}
 $$
 
-The loss needs $\log p_y$, so:
+The loss needs $$\log p_y$$, so:
 
 $$
 \log p_y = z_y - \log \sum_j e^{z_j}
 $$
 
-The second term is the log-sum-exp of all logits. The quantity $z_i - \log \sum_j e^{z_j}$ is the log-softmax. Cross-entropy is the negative of the log-softmax at the target index.
+The second term is the log-sum-exp of all logits. The quantity $$z_i - \log \sum_j e^{z_j}$$ is the log-softmax. Cross-entropy is the negative of the log-softmax at the target index.
 
 ### 2.4 The gradient is the error
 
-Differentiate $L = -\log p_y$ with respect to a logit $z_i$:
+Differentiate $$L = -\log p_y$$ with respect to a logit $$z_i$$:
 
 $$
 \frac{\partial L}{\partial z_i} = p_i - \mathbf{1}[i = y]
 $$
 
-In words: the gradient for each class is its predicted probability minus one if it is the correct class. For the correct class this is $p_y - 1$, which is negative, so gradient descent raises its logit. For every other class it is $p_i$, which is positive, so they are pushed down. The softmax Jacobian and the logarithm cancel exactly; no extra factor remains.
+In words: the gradient for each class is its predicted probability minus one if it is the correct class. For the correct class this is $$p_y - 1$$, which is negative, so gradient descent raises its logit. For every other class it is $$p_i$$, which is positive, so they are pushed down. The softmax Jacobian and the logarithm cancel exactly; no extra factor remains.
 
-This is the signal that flows backward through the whole network. Its cleanliness is the reason cross-entropy, and not a squared error on probabilities, is the standard loss for classification: with MSE the gradient is multiplied by $p_i(1-p_i)$, which shrinks to zero exactly when the model is confidently wrong.
+This is the signal that flows backward through the whole network. Its cleanliness is the reason cross-entropy, and not a squared error on probabilities, is the standard loss for classification: with MSE the gradient is multiplied by $$p_i(1-p_i)$$, which shrinks to zero exactly when the model is confidently wrong.
 
 ### 2.5 Numerical stability
 
-Computing $e^{z_i}$ directly overflows for large logits and underflows to zero for very negative ones, and $\log(0)$ is negative infinity. Two steps prevent both:
+Computing $$e^{z_i}$$ directly overflows for large logits and underflows to zero for very negative ones, and $$\log(0)$$ is negative infinity. Two steps prevent both:
 
 1. Subtract the row maximum before exponentiating. The softmax is unchanged because the same factor cancels in numerator and denominator, and the largest exponent becomes 0.
-2. Clamp the sum before taking its log, so an all-underflowed row cannot produce $\log(0)$.
+2. Clamp the sum before taking its log, so an all-underflowed row cannot produce $$\log(0)$$.
 
 $$
 \log \text{softmax}(z)_i = z_i - m - \log \sum_j e^{z_j - m},
@@ -158,12 +158,12 @@ A batch produces one loss per prediction. How those are combined is part of the 
 
 - **Reduction.** `mean` averages over predictions, `sum` adds them, `none` returns the per-prediction vector. Mean is the default because the loss then does not depend on batch size.
 - **Masking.** Padding and ignored positions should not contribute. A sentinel target (`ignore_index`, `-100` by default) marks them; their loss is set to zero and their gradient is masked out, and the mean divides by the number of valid predictions only.
-- **Label smoothing.** Instead of a one-hot target, use $y' = (1-\epsilon)y + \epsilon/K$. This caps how confident the model is pushed to become. Cross-entropy against $y'$ equals $(1-\epsilon)(-\log p_y) - \epsilon \cdot \frac{1}{K}\sum_i \log p_i$, which is precisely how tenmo's code computes it.
-- **Perplexity.** $e^{L}$ when $L$ is the mean per-token loss. It is the effective number of equally likely tokens the model is choosing among. A uniform model over $V$ tokens has loss $\ln V$ and perplexity $V$.
+- **Label smoothing.** Instead of a one-hot target, use $$y' = (1-\epsilon)y + \epsilon/K$$. This caps how confident the model is pushed to become. Cross-entropy against $$y'$$ equals $$(1-\epsilon)(-\log p_y) - \epsilon \cdot \frac{1}{K}\sum_i \log p_i$$, which is precisely how tenmo's code computes it.
+- **Perplexity.** $$e^{L}$$ when $$L$$ is the mean per-token loss. It is the effective number of equally likely tokens the model is choosing among. A uniform model over $$V$$ tokens has loss $$\ln V$$ and perplexity $$V$$.
 
 ### 2.7 Why not mean squared error
 
-MSE on probabilities compares $p$ with $y$ directly and produces the gradient $(p-y)\cdot p(1-p)$ through the softmax. The extra $p(1-p)$ is largest at $p=0.5$ and vanishes at the extremes. A model that is 99% sure of the wrong answer has a tiny gradient and learns slowly, which is the opposite of what is needed. Cross-entropy has no such factor: the gradient magnitude is the error itself.
+MSE on probabilities compares $$p$$ with $$y$$ directly and produces the gradient $$(p-y)\cdot p(1-p)$$ through the softmax. The extra $$p(1-p)$$ is largest at $$p=0.5$$ and vanishes at the extremes. A model that is 99% sure of the wrong answer has a tiny gradient and learns slowly, which is the opposite of what is needed. Cross-entropy has no such factor: the gradient magnitude is the error itself.
 
 ## 3. The input side: text becomes token IDs (mbpe)
 
@@ -193,11 +193,11 @@ tokenizer.train(corpus, 300)
 var vocab_size = len(tokenizer)
 ```
 
-The requested size is 300, but the base vocabulary is the 256 byte values, and `len(tokenizer)` reports 256, as chargpt's own comment notes. That number is not a detail: it is $V$, the number of classes in the softmax and the width of every logit vector in the next sections. A larger vocabulary makes each prediction harder and raises the starting loss, which is why losses are only comparable within one tokenizer.
+The requested size is 300, but the base vocabulary is the 256 byte values, and `len(tokenizer)` reports 256, as chargpt's own comment notes. That number is not a detail: it is $$V$$, the number of classes in the softmax and the width of every logit vector in the next sections. A larger vocabulary makes each prediction harder and raises the starting loss, which is why losses are only comparable within one tokenizer.
 
 ## 4. The targets: shift by one (chargpt, tenmo)
 
-A language model has no separate labels. The text is both input and answer: the target for position $t$ is the token at position $t+1$. chargpt's dataset draws random windows and returns the shifted pair:
+A language model has no separate labels. The text is both input and answer: the target for position $$t$$ is the token at position $$t+1$$. chargpt's dataset draws random windows and returns the shifted pair:
 
 ```mojo
 var indices = Tensor[INT].rand(
@@ -231,7 +231,7 @@ unsafe_memcpy(
 )
 ```
 
-Its documentation states the contract directly: `WindowLoader` yields batches "with the shift-by-one relationship (input `[0..T-1]`, target `[1..T]`)". One sequence of length $T+1$ therefore produces $T$ independent prediction problems, and the loss averages over all of them.
+Its documentation states the contract directly: `WindowLoader` yields batches "with the shift-by-one relationship (input `[0..T-1]`, target `[1..T]`)". One sequence of length $$T+1$$ therefore produces $$T$$ independent prediction problems, and the loss averages over all of them.
 
 ## 5. The model: token IDs become logits (chargpt, tenmo)
 
@@ -259,7 +259,7 @@ else:
     return logits^
 ```
 
-A logit is an unnormalized score. `logits[b, t, :]` holds one score for each of the $V$ possible next tokens, given everything up to position $t$. Nothing is normalized yet; softmax lives inside the loss.
+A logit is an unnormalized score. `logits[b, t, :]` holds one score for each of the $$V$$ possible next tokens, given everything up to position $$t$$. Nothing is normalized yet; softmax lives inside the loss.
 
 Attention uses softmax too, but over a different axis, and the distinction is worth keeping straight. In attention, softmax normalizes across earlier positions, producing weights that sum to one over the context:
 
@@ -292,7 +292,7 @@ if targets:
     )
 ```
 
-Every `(b, t)` pair is an independent classification problem with $C = V$ classes, so the leading axes can be folded together. Targets are cast to `int64`, which is the loss's default index type.
+Every `(b, t)` pair is an independent classification problem with $$C = V$$ classes, so the leading axes can be folded together. Targets are cast to `int64`, which is the loss's default index type.
 
 tenmo's epoch loop reaches the same call from the other layout, where logits are `(B, T, V)`. It permutes the class axis into position 1 and leaves the target `(B, T)`:
 
@@ -354,7 +354,7 @@ Line by line, this is the theory:
 - `safe_sum_exp` and `log_sum_exp` implement the clamped log-sum-exp of section 2.5.
 - `logit_tgt - max_val - log_sum_exp` is exactly `log p_y`: only the target logit is read, which is the one-hot sum from section 2.2 evaluated at the single nonzero term.
 - `loss = -log_softmax_tgt` is the definition in section 2.1.
-- The label-smoothing branch computes $(1-\epsilon)(-\log p_y) - \epsilon \cdot \frac{1}{C}\sum_i \log p_i$, with `mean_log_softmax` assembled from the running logit sum.
+- The label-smoothing branch computes $$(1-\epsilon)(-\log p_y) - \epsilon \cdot \frac{1}{C}\sum_i \log p_i$$, with `mean_log_softmax` assembled from the running logit sum.
 - `valid_count` counts rows that are not ignored; the mean reduction divides by it later.
 
 The probability-target path is the general form of section 2.2 written out. The smoothed target is formed first, then the loss accumulates the full dot product:
@@ -372,7 +372,7 @@ The stored softmax is the state the backward pass needs. When gradients are not 
 
 ## 8. Inside cross-entropy: the backward pass
 
-Section 2.4 gives the result: $\partial L/\partial z_i = p_i - y_i$. The backward code is that formula plus masking and chain-rule scaling.
+Section 2.4 gives the result: $$\partial L/\partial z_i = p_i - y_i$$. The backward code is that formula plus masking and chain-rule scaling.
 
 For class-index targets, the one-hot is built from the target, smoothed if requested, subtracted from the softmax, masked, and scaled:
 
@@ -404,7 +404,7 @@ return CECommon[Self.dtype].scale_grad_by_upstream(
 )
 ```
 
-The first branch is $p - [(1-\epsilon)\,\text{onehot} + \epsilon/C]$, the gradient for a smoothed target. The mask zeroes ignored rows. `scale_grad_by_upstream` applies the chain rule through the reduction: for a mean it divides by `valid_count`, for a sum it multiplies by one, and for no reduction it broadcasts the upstream gradient `(M,)` to `(M, C)`.
+The first branch is $$p - [(1-\epsilon)\,\text{onehot} + \epsilon/C]$$, the gradient for a smoothed target. The mask zeroes ignored rows. `scale_grad_by_upstream` applies the chain rule through the reduction: for a mean it divides by `valid_count`, for a sum it multiplies by one, and for no reduction it broadcasts the upstream gradient `(M,)` to `(M, C)`.
 
 The probability-target backward is shorter because the smoothed target was already computed in the forward pass:
 
@@ -474,7 +474,7 @@ return out^
 
 The two numbers mean different things. Training loss is measured on text whose weights were updated; validation loss on held-out text. Falling together means the model is learning the language's statistics. Validation stalling or rising while training keeps falling means it is memorizing.
 
-The starting value also has a meaning. With $V = 256$, a uniform prediction has loss $\ln 256 \approx 5.55$. chargpt's comments expect about 6.6 at initialization, because Kaiming-initialized logits are not uniform: their spread makes the model slightly overconfident in random answers, and overconfidence costs more than uniformity. A value far from that range points to a broken initialization or forward pass, which makes the first loss reading a cheap sanity check.
+The starting value also has a meaning. With $$V = 256$$, a uniform prediction has loss $$\ln 256 \approx 5.55$$. chargpt's comments expect about 6.6 at initialization, because Kaiming-initialized logits are not uniform: their spread makes the model slightly overconfident in random answers, and overconfidence costs more than uniformity. A value far from that range points to a broken initialization or forward pass, which makes the first loss reading a cheap sanity check.
 
 ## 10. Generation: the same model without targets
 
@@ -490,33 +490,33 @@ else:
     probs = logits.softmax[track_grad=False](axes)
 ```
 
-Temperature divides the logits before the softmax: below 1 sharpens the distribution, above 1 flattens it. Top-k masks all but the $k$ highest scores with negative infinity before the same softmax, so their probability becomes exactly zero.
+Temperature divides the logits before the softmax: below 1 sharpens the distribution, above 1 flattens it. Top-k masks all but the $$k$$ highest scores with negative infinity before the same softmax, so their probability becomes exactly zero.
 
-Cross-entropy and generation read the same distribution from opposite ends. Training pushes probability mass onto the observed token; sampling draws a token according to the mass that training shaped. Perplexity, $e^{L}$, is the bridge between the two: it is the effective number of tokens the model is choosing among.
+Cross-entropy and generation read the same distribution from opposite ends. Training pushes probability mass onto the observed token; sampling draws a token according to the mass that training shaped. Perplexity, $$e^{L}$$, is the bridge between the two: it is the effective number of tokens the model is choosing among.
 
 ## 11. One ChatGPT-style step, end to end
 
-With chargpt's defaults, one training batch is $B = 32$ windows of $T = 96$ characters, and the vocabulary is $V = 256$.
+With chargpt's defaults, one training batch is $$B = 32$$ windows of $$T = 96$$ characters, and the vocabulary is $$V = 256$$.
 
 1. **Tokenize.** A text window becomes token IDs. The window spans 97 characters: 96 for the input and one more so the targets have a next character to point at.
 2. **Shift.** `x = ids[:, :96]` and `y = ids[:, 1:]`, both `(32, 96)`.
 3. **Forward.** Embeddings `(32, 96, 240)` pass through six blocks, a final norm, and the head. Output logits: `(32, 96, 256)`, which is 786,432 scores.
 4. **Flatten.** Logits become `(3072, 256)` and targets `(3072,)`. Each row is one classification over the vocabulary.
 5. **Loss.** For each of the 3072 rows: subtract the row max, exponentiate, sum, take the log, and read the target logit. Average the 3072 negative log-probabilities into one scalar.
-6. **Backward.** The scalar produces `dlogits` of shape `(3072, 256)`, each row equal to $p - y$. It is reshaped back to `(32, 96, 256)` and propagated through the head, blocks, and embedding tables.
+6. **Backward.** The scalar produces `dlogits` of shape `(3072, 256)`, each row equal to $$p - y$$. It is reshaped back to `(32, 96, 256)` and propagated through the head, blocks, and embedding tables.
 7. **Update.** AdamW adjusts every weight, including the embedding rows of the tokens that appeared and the head rows that scored them.
 
-The target enters the computation at exactly one place: step 5. Everything before it is a function of the input text only. Everything after it is the chain rule applied to that one scalar. The model never sees `y` during the forward pass, only the loss does, and the gradient $p - y$ is how the answer reaches the weights.
+The target enters the computation at exactly one place: step 5. Everything before it is a function of the input text only. Everything after it is the chain rule applied to that one scalar. The model never sees `y` during the forward pass, only the loss does, and the gradient $$p - y$$ is how the answer reaches the weights.
 
 ## 12. Practical notes and failure modes
 
-- **Axis mix-ups.** tenmo's loss expects the class axis at position 1: `(N, C)`. chargpt produces `(B, T, V)` and flattens; tenmo's epoch loop permutes to `(B, V, T)`. Passing `(B, T, V)` where `(B, V, T)` is expected silently trains on the wrong axis when $T$ and $V$ happen to line up, and fails loudly otherwise.
+- **Axis mix-ups.** tenmo's loss expects the class axis at position 1: `(N, C)`. chargpt produces `(B, T, V)` and flattens; tenmo's epoch loop permutes to `(B, V, T)`. Passing `(B, T, V)` where `(B, V, T)` is expected silently trains on the wrong axis when $$T$$ and $$V$$ happen to line up, and fails loudly otherwise.
 - **Forgetting the shift.** If `x` and `y` are the same tensor, the model learns the identity and the loss drops without the model learning to predict anything.
 - **Target dtype.** Class targets must be integer indices, `int64` by default. Float targets select the probability path instead, where the target must have the same shape as the logits.
 - **Wrong mean denominator.** Averaging over all rows when some are ignored dilutes the loss; `valid_count` exists to prevent that.
 - **Naive log-softmax.** `log(softmax(z))` loses precision and can produce `-inf`. Use the fused form.
 - **Double smoothing.** Smoothing an already-soft target applies the transform twice. The two paths in tenmo smooth once: the index path inside the loss, the probability path when forming `smoothed_target`.
-- **Comparing losses across tokenizers.** $-\log p$ is measured per token, and token granularity depends on $V$. A loss of 3.0 under a 256-token vocabulary and a loss of 3.0 under a 50,000-token vocabulary do not mean the same thing. Compare perplexity only within one tokenizer.
+- **Comparing losses across tokenizers.** $$-\log p$$ is measured per token, and token granularity depends on $$V$$. A loss of 3.0 under a 256-token vocabulary and a loss of 3.0 under a 50,000-token vocabulary do not mean the same thing. Compare perplexity only within one tokenizer.
 - **Reading only the loss.** Accuracy on the same batch, as tenmo's epoch loop reports it, distinguishes "the model got less surprised" from "the model got more correct".
 - **Train/val divergence.** Falling train loss with rising validation loss is overfitting, not a loss bug.
 

@@ -59,7 +59,7 @@ The ideal model faithfully represents the predominant pattern in the data while 
 
 ## Part 3: The Bias-Variance Trade-Off
 
-The bias-variance dilemma explains both phenomena. For a target $y = f(x) + \epsilon$ with noise variance $\sigma^2$, a learned predictor $\hat{f}$ has expected squared error:
+The bias-variance dilemma explains both phenomena. For a target $$y = f(x) + \epsilon$$ with noise variance $$\sigma^2$$, a learned predictor $$\hat{f}$$ has expected squared error:
 
 $$
 \mathbb{E}\left[(y - \hat{f}(x))^2\right]
@@ -91,9 +91,9 @@ The modern caveat is **double descent**. The U-curve describes the under-paramet
 
 2. **Reduce model capacity.** Use fewer layers or fewer units per layer. A smaller model has less memorization capacity and is forced to learn compressed, more predictive representations.
 
-3. **Regularization (L1/L2).** Add a penalty to the loss: $\lambda \sum_j w_j^2$ for L2 (weight decay) or $\lambda \sum_j |w_j|$ for L1. L2 shrinks weights toward zero; L1 encourages sparsity. Both constrain the model toward simpler functions.
+3. **Regularization (L1/L2).** Add a penalty to the loss: $$\lambda \sum_j w_j^2$$ for L2 (weight decay) or $$\lambda \sum_j |w_j|$$ for L1. L2 shrinks weights toward zero; L1 encourages sparsity. Both constrain the model toward simpler functions.
 
-4. **Dropout.** Randomly deactivate neurons during training (each hidden unit is kept with probability $p$, classically 0.5) to reduce sensitivity to noise and prevent co-adaptation. At test time all units are active, with activations scaled to preserve their expected magnitude. It approximates training an ensemble of thinned networks.
+4. **Dropout.** Randomly deactivate neurons during training (each hidden unit is kept with probability $$p$$, classically 0.5) to reduce sensitivity to noise and prevent co-adaptation. At test time all units are active, with activations scaled to preserve their expected magnitude. It approximates training an ensemble of thinned networks.
 
 5. **Early stopping.** Stop training when validation performance no longer improves (for a patience window). For linear models it is equivalent to L2 regularization. One caveat: some tasks exhibit "grokking," where generalization suddenly appears long after the validation minimum, so early stopping can end training too soon.
 

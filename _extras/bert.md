@@ -73,7 +73,7 @@ L_{\text{MLM}}
 \sum_{i \in m} \log P\left(x_i \mid x_{\setminus m}\right)
 $$
 
-where $m$ is the set of masked positions and $x_{\setminus m}$ is the observable context.
+where $$m$$ is the set of masked positions and $$x_{\setminus m}$$ is the observable context.
 
 **The result:** BERT learns a deep understanding of word usage and semantics because it must infer missing words from both sides of the context.
 

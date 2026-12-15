@@ -31,7 +31,7 @@ $$
 \#\text{params} = C_{\text{out}} \times \left(C_{\text{in}} \times k_h \times k_w + 1\right)
 $$
 
-where $k_h \times k_w$ is the kernel size and the $+1$ is one bias per output channel. A 3×3 kernel applied to an RGB input to produce 64 feature maps has $64 \times (3 \times 9 + 1) = 1792$ parameters, whether the image is 32×32 or 1024×1024. A fully connected layer on the same input would have millions.
+where $$k_h \times k_w$$ is the kernel size and the $$+1$$ is one bias per output channel. A 3×3 kernel applied to an RGB input to produce 64 feature maps has $$64 \times (3 \times 9 + 1) = 1792$$ parameters, whether the image is 32×32 or 1024×1024. A fully connected layer on the same input would have millions.
 
 ## Part 2: The Core Operations
 
@@ -65,11 +65,11 @@ $$
 H_{\text{out}} = \left\lfloor \frac{H + 2P - k_h}{S} \right\rfloor + 1
 $$
 
-with input height $H$, padding $P$, kernel height $k_h$, and stride $S$.
+with input height $$H$$, padding $$P$$, kernel height $$k_h$$, and stride $$S$$.
 
 ### 2.2 Activation
 
-The convolution output passes through a nonlinear activation function, typically ReLU (Rectified Linear Unit), $\max(0, x)$. AlexNet's adoption of ReLU instead of sigmoid/tanh was one of its key contributions: it improved accuracy and training speed, because its gradient does not saturate for positive inputs.
+The convolution output passes through a nonlinear activation function, typically ReLU (Rectified Linear Unit), $$\max(0, x)$$. AlexNet's adoption of ReLU instead of sigmoid/tanh was one of its key contributions: it improved accuracy and training speed, because its gradient does not saturate for positive inputs.
 
 ### 2.3 Pooling
 

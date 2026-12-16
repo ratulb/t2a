@@ -180,8 +180,8 @@ Every line maps onto the steps: `c_attn` builds Q, K and V (step 1); `q.matmul(k
 | ← | §3 Tokenization | Tokens become IDs, then embeddings. Attention operates on those vectors, so the choice of tokenizer sets the units attention works with |
 | → | §6 The Transformer | One attention layer plus a feed-forward layer, wrapped in residual connections and normalization, is a block. Multi-head means several attention computations in parallel. Positional encoding fixes the order-blindness |
 | → | §7 Diffusion | Attention appears inside diffusion models too. Cross-attention is how a text prompt steers image generation |
-| → | §8 Agents | The context window is the agent's working memory. Quadratic cost is why it is limited, and why long-term memory and retrieval exist |
-| → | §9 Ops | Context length drives latency and cost, which is what LLMOps spends its time managing |
+| → | §9 Agents | The context window is the agent's working memory. Quadratic cost is why it is limited, and why long-term memory and retrieval exist |
+| → | §10 Ops | Context length drives latency and cost, which is what LLMOps spends its time managing |
 
 ### Try it, then check yourself
 

@@ -16,7 +16,7 @@ It sits in front of everything else, and it quietly sets numbers that later sect
 
 * How many tokens a text becomes: this is *n* in §5. Attention cost grows with *n*².
 * How many distinct tokens exist: this is *V* in §6. It sets the size of the embedding table and the output layer.
-* What each request costs in §9, because providers meter tokens.
+* What each request costs in §10, because providers meter tokens.
 
 The unit also mattered in §2. A sequential RNN pays for every extra step, so shorter sequences were always worth chasing.
 
@@ -184,8 +184,8 @@ Most strange model behavior around text has the tokenizer behind it.
 | → | §5 Attention | *n* is the number of tokens. A more efficient tokenizer shrinks the *n*² grid directly |
 | → | §6 The Transformer | The embedding table is the first layer. Vocabulary size sets it and the output layer. In GPT-2 small it is nearly a third of all parameters |
 | → | §7 Diffusion | Images get their own version of this step: pixels are cut into patches or compressed into latent codes before the model sees them |
-| → | §8 Agents | The context window is measured in tokens. Tool-call formats rest on special tokens and templates |
-| → | §9 Ops | Token counts drive cost and latency. The tokenizer version is part of the model artifact and must travel with it |
+| → | §9 Agents | The context window is measured in tokens. Tool-call formats rest on special tokens and templates |
+| → | §10 Ops | Token counts drive cost and latency. The tokenizer version is part of the model artifact and must travel with it |
 
 ### Try it, then check yourself
 

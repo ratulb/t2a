@@ -88,7 +88,7 @@ The final context is 6,500 tokens. The run read 42,500 in total, about 6.5 times
 
 The **Model Context Protocol (MCP)** is an open standard that fixes this. A tool is wrapped once as an MCP *server*. Any MCP-capable application, the *client*, can use it. Now it is *N + M*: 25 adapters. MCP servers expose tools, data resources and prompt templates.
 
-MCP began at Anthropic in 2024 and is now stewarded by the Agentic AI Foundation under the Linux Foundation; ecosystem details move quickly, so check the current spec before building. One concrete server: [kubemcp](https://github.com/ratulb/kubemcp) exposes Kubernetes cluster provisioning as five MCP tools (`write_config`, `create_cluster`, `destroy_cluster`, `get_cluster_status`, `read_config`). It standardises how the request crosses — the server still validates the config and runs its own shell scripts, including a destructive teardown, so MCP alone is an interface, not a safety gate.
+MCP began at Anthropic in 2024 and is now stewarded by the Agentic AI Foundation under the Linux Foundation. One concrete server: [kubemcp](https://github.com/ratulb/kubemcp) exposes Kubernetes cluster provisioning as five MCP tools (`write_config`, `create_cluster`, `destroy_cluster`, `get_cluster_status`, `read_config`). It standardises how the request crosses — the server still validates the config and runs its own shell scripts, including a destructive teardown, so MCP alone is an interface, not a safety gate.
 
 ### Memory and retrieval
 

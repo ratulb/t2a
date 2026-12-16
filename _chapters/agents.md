@@ -72,7 +72,28 @@ Tools can be anything with an interface: a search engine, a calculator, a databa
 | 3 | `subtract(1889, 1886)` | 3 |
 | 4 | Final answer: "3 years" | |
 
-The original prompting pattern for this was called **ReAct** (Yao et al., 2022): the model alternates a short *thought* with an *action*, then reads the *observation*. Modern APIs make the action a structured call, but the shape is the same.
+The trace above is shorthand: `search("…")` means “a request to run the search tool.” The original way of writing that request was **ReAct** (Yao et al., 2022) [gist →]({{ '/extras/paper-gists/' | relative_url }}#yao2022): plain completion text in a format the prompt demonstrated, parsed by the harness:
+
+```text
+Thought: I need the Eiffel Tower's completion year.
+Action: Search[Eiffel Tower completion year]
+Observation: 1889
+```
+
+The harness extracts the action from the raw text, calls the tool, and appends the `Observation:` line. The thought is visible text in the transcript; there are no call IDs, and malformed action text is the harness's parsing problem.
+
+Structured function calling replaces the text format with fields on the API response. The tool schemas are supplied in the request; the provider's generation/template layer returns each call parsed — an `id`, a function `name`, and `arguments` as a JSON string the harness still parses and checks against its allowlist (above):
+
+```json
+{"role": "assistant", "tool_calls": [{"id": "call_1", "type": "function",
+  "function": {"name": "search",
+               "arguments": "{\"query\": \"Eiffel Tower completion year\"}"}}]}
+{"role": "tool", "tool_call_id": "call_1", "content": "1889"}
+```
+
+`tool_call_id` links the result to the specific request — which is what allows several calls in one response — and there is no thought field: the assistant message carries the call, not prose reasoning.
+
+Same loop, different representation: in both, the model emits a request, the harness executes it, the observation is appended, and the next model call conditions on it. What changed is the representation, who parses it, how a result is matched to its request, and what can go wrong while parsing.
 
 **What the loop costs.** Every step re-sends the whole history. Suppose a run starts with 2,000 tokens and each step adds 500 tokens of observation.
 

@@ -885,6 +885,30 @@ Agents now run for hours: scheduled "heartbeat" runs, event triggers (webhooks, 
 
 All ten mainstream frameworks reviewed in a Nov 2026 comparison supported MCP; **A2A** was native in Microsoft Agent Framework and Google ADK and available via adapters elsewhere. In 2026 the lock-in has shifted from the framework to **protocol coverage and observability.**
 
+### In plain English: what DSPy's "optimisers" tune
+
+DSPy is a framework where a program is written as ordinary steps - *modules* - and each step declares only what goes in and what comes out (a *signature*, for example "question → answer"), not the wording of the prompt. The prompt text, the few-shot examples and even the model weights are left as *parameters* to be filled in by a compiler, which DSPy calls an *optimiser* (the older name was *teleprompter*). An optimiser takes three things: the program, a metric that scores outputs, and a handful of training inputs - which can be unlabelled, because the program can label them itself by running.
+
+There are three kinds of parameter an optimiser can fill:
+
+1. **Demonstrations** - good few-shot examples, found by running the program and keeping the runs that score well (`BootstrapFewShot`, `BootstrapRS`).
+2. **Instructions** - the natural-language wording of the prompt, proposed and scored by a search (`MIPROv2`), by a language model reflecting on what failed (`GEPA`), or by simpler coordinate search (`COPRO`). This is where most teams stop.
+3. **Weights** - the model's own parameters, changed by actual training. This is what the table's "prompts/weights" points at.
+
+**How weight tuning works - `BootstrapFinetune`.** The loop is short and mechanical:
+
+1. Run the program on the training inputs. If a stronger program exists, it can act as the *teacher* and produce the runs instead.
+2. Score each run with the metric. Keep only the runs that pass - the same filtering `BootstrapFewShot` does.
+3. Each kept run is a full transcript: for every step, the exact prompt sent and the exact answer returned. Split by step, and each step yields a pile of "this prompt produced this good answer" pairs.
+4. That pile is a small, ordinary fine-tuning dataset. Call the model provider's fine-tuning API (OpenAI and several others offer one), or train a local open-weight model - often with LoRA, which freezes the big weight matrices and trains a small low-rank add-on, so it fits on a single GPU.
+5. Put the fine-tuned model back into the program in place of the prompted one. The program has the same steps; each step now runs on a model that has internalised them.
+
+So "tuning weights" is nothing more exotic than **training the model on its own successful outputs, filtered by the metric**. The formal name is *distillation* when a teacher produced them, or *filtered behavior cloning* - the phrase DSPy's own lead uses - because the model copies behavior that worked and ignores behavior that did not. With `multitask=True` one model is trained for all steps; with `False`, one model per step.
+
+**`GRPO`** is the online version of the same idea: the program runs, the metric scores the outputs, and the weights are updated to make high-scoring outputs more likely and low-scoring ones less likely - a policy-gradient method, the family behind reinforcement learning for language models. **`BetterTogether`** alternates the two kinds: prompt optimisation, then weight tuning, then prompt optimisation again, because each improves the starting point for the other.
+
+**The practical caution.** Prompt-only optimisers work with any model, including closed APIs; weight tuning needs a model that can actually be fine-tuned. It costs training compute on top of token cost, and the gain over a well-optimised prompt is often small, sometimes negative - DSPy's own documentation calls fine-tuning "the last lever, not the first".
+
 ## 9.2 How to choose
 
 Decision criteria: (1) **control vs speed** (graph with checkpoints vs a few lines); (2) **model neutrality**; (3) **state and durability** needs (long-running, resumable, human approvals); (4) **language/stack** (Python, TypeScript, .NET, Java); (5) **observability and evals** integration; (6) **team familiarity**; (7) **maintenance health** (AutoGen's maintenance mode is a cautionary tale).

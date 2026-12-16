@@ -974,7 +974,7 @@ All config in Git (GitOps); every deployed trace carries prompt_version, model_v
 | **Actions with side effects** | Writes, payments, deployments, emails. Need permissions, approvals, idempotency, audit, and rollback of *real-world* effects. |
 | **Open-ended cost** | Loops and retries make spend unbounded; sub-agents multiply tokens. Need budgets and kill switches. |
 | **Long-running and stateful** | Runs span minutes to hours; must survive crashes and approvals; need checkpointing and durable execution. |
-| **Tools and protocols as attack surface** | Prompt injection via tool output, MCP supply chain, over-broad credentials. Need security architecture. |
+| **Tools and protocols as attack surface** | [Prompt injection]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025) via tool output, MCP supply chain, over-broad credentials. Need security architecture. |
 | **Emergent behaviour in multi-agent systems** | Coordination failures, feedback loops, duplicated work. Need topology-level monitoring. |
 | **Autonomy ⇒ accountability** | Someone must answer "what did the agent do, why, and who authorised it?" Need audit trails and identity. |
 

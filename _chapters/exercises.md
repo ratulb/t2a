@@ -195,7 +195,7 @@ Every question is tagged with the sections it draws on. When you miss one, re-re
 
 <details class="answer"><summary>Answer</summary><ul><li>Fewer tokens per text means a smaller n, cheaper attention (which grows as n²), and more text in the context window.</li><li>The vocabulary size V sets the embedding table (V × d) and the output layer. In GPT-2 small the table is nearly a third of all parameters.</li><li>A language that was thin in the tokenizer's corpus needs many more tokens for the same meaning: more cost and less usable context.</li></ul></details>
 
-**E5** · §5, §9 · Why does prompt injection work, in terms of how attention treats the context?
+**E5** · §5, §9 · Why does [prompt injection]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025) work, in terms of how attention treats the context?
 
 <details class="answer"><summary>Answer</summary><p>Everything in the context is tokens, and attention has no built-in split between trusted instructions and untrusted data. A sentence in a web page can read like an instruction and be followed. So the defenses have to be structural: remove a leg of the trifecta, give least privilege, require approval for sensitive actions.</p></details>
 

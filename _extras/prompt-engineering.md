@@ -158,9 +158,9 @@ Uses the LLM itself to generate and refine candidate prompts, optimizing perform
 
 Automation introduces "computational overhead, evaluation noise, and security vulnerabilities." Automated optimization can find prompts that game the evaluation metric rather than solve the task, the same proxy-compression dynamic as reward hacking.
 
-## Part 4: The Security Dimension: Prompt Injection
+## Part 4: The Security Dimension: [Prompt Injection]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025)
 
-Prompt engineering has a dark twin: prompt injection (PI), where an adversary crafts input to override intended instructions.
+Prompt engineering has a dark twin: prompt injection (PI), where an adversary crafts input to override intended instructions. For one fully worked real-world case — EchoLeak, the zero-click exfiltration from Microsoft 365 Copilot — see the [gist]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025).
 
 ### The core vulnerability
 

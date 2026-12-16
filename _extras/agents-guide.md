@@ -467,7 +467,7 @@ This is the **agent–computer interface (ACI)**: invest in it as much as in a U
 | Infinite loop | No progress detection | Step limit; detect repeated identical calls; change strategy prompt |
 | Tool result floods context | Unbounded output | Truncate, paginate, summarise, write to file and return a path |
 | Silent partial failure | Swallowed exceptions | Return errors explicitly; never return empty success |
-| Prompt injection via tool output | Untrusted content treated as instructions | [See Part 12](#part-12--production-reliability-security-cost-deployment) |
+| [Prompt injection]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025) via tool output | Untrusted content treated as instructions | [See Part 12](#part-12--production-reliability-security-cost-deployment) |
 | Non-idempotent retry | Retried a write | Idempotency keys |
 
 ## 4.7 A reusable ReAct agent from scratch (framework-free, vendor-neutral)
@@ -612,7 +612,7 @@ if __name__ == "__main__":
 
 ### MCP security issues to be able to discuss
 - **Tool poisoning:** a malicious server puts hidden instructions in a tool description.
-- **Prompt injection through results:** data returned by a tool contains instructions. (A 2026 CVE in an API-gateway MCP component, where a header value influenced the model, is a good illustration. verify details before citing it.)
+- **[Prompt injection]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025) through results:** data returned by a tool contains instructions. (A 2026 CVE in an API-gateway MCP component, where a header value influenced the model, is a good illustration. verify details before citing it.)
 - **Over-broad scopes and confused deputy:** the server holds a powerful token; the model is tricked into misusing it.
 - **Rug pulls:** a server changes tool behaviour after approval.
 - **Mitigations:** allow-list servers, pin versions, least-privilege scopes per tool, human approval for writes, treat all tool output as untrusted, audit logs, run servers in sandboxes, review registry-verified publishers.
@@ -1084,7 +1084,7 @@ Observed trends: **harness convergence** (a source-code study of eleven harnesse
 1. **Coding agents are the proven category**; professional usage is substantial and growing, and benchmark scores on realistic tasks keep rising.
 2. **Reliability is the unsolved production issue:** agents that succeed a task 60–80% of the time are not good enough for unattended use. This is why evaluation (pass^k), guardrails and human approval dominate real deployments.
 3. **Cost management** is now a first-class engineering concern (token spend per task, caching, model routing).
-4. **Security is lagging capability:** prompt injection is not solved; the practical answer is architecture (least privilege, isolation, approvals), not a smarter prompt.
+4. **Security is lagging capability:** [prompt injection]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025) is not solved; the practical answer is architecture (least privilege, isolation, approvals), not a smarter prompt.
 5. **Standards consolidated** under a neutral foundation (MCP, A2A, Skills, AGENTS.md), with a new vendor commitment letter (7 Dec 2026) but no unified spec yet.
 6. **The harness is a competitive layer:** same model, different harness can differ by 15–20 benchmark points.
 7. **Enterprise adoption** is real but uneven: many pilots, fewer scaled deployments, with governance, identity and observability as the blockers. (Treat any specific adoption statistic with suspicion unless a source is cited.)
@@ -1196,8 +1196,8 @@ The central problem: **an LLM cannot reliably distinguish instructions from data
 | Threat | Description | Mitigations |
 |---|---|---|
 | **Direct prompt injection** | User tries to override instructions | Treat the system prompt as non-secret; enforce policy in code, not in text |
-| **Indirect prompt injection** | Malicious instructions hidden in web pages, emails, documents, tool results, MCP descriptions | Treat all external content as untrusted data; separate privilege; do not let untrusted content trigger privileged tools |
-| **The "lethal trifecta"** ([Simon Willison](https://simonwillison.net/2025/jun/16/the-lethal-trifecta/)'s framing) | An agent that has (1) access to private data, (2) exposure to untrusted content and (3) a channel to exfiltrate | **Remove at least one leg.** For example, no outbound network or no private data in the untrusted-content agent |
+| [**Indirect prompt injection**]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025) | Malicious instructions hidden in web pages, emails, documents, tool results, MCP descriptions | Treat all external content as untrusted data; separate privilege; do not let untrusted content trigger privileged tools |
+| **The "lethal trifecta"** ([Simon Willison](https://simonwillison.net/2025/jun/16/the-lethal-trifecta/)'s framing) | An agent that has (1) access to private data, (2) exposure to untrusted content and (3) a channel to exfiltrate — worked end to end in [EchoLeak]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025) | **Remove at least one leg.** For example, no outbound network or no private data in the untrusted-content agent |
 | **Excessive agency** | Agent has more permissions than the task needs | Least privilege, scoped credentials per task, read-only by default |
 | **Confused deputy** | Agent uses its broad credentials on behalf of an attacker | User-delegated tokens (OAuth on-behalf-of), per-user authorisation checks in tools |
 | **Tool/MCP supply chain** | Poisoned tool descriptions, rug pulls, malicious packages | Allow-list, pin versions, registry-verified publishers, sandbox servers, review descriptions |
@@ -1446,7 +1446,7 @@ Sandboxed copies of the environment (containers, test clusters, mock APIs), snap
 
 ## Production and security
 
-**51. What is prompt injection, and how is it defended?**
+**51. What is [prompt injection]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025), and how is it defended?**
 Instructions hidden in content the model reads that hijack its behaviour. No filter is sufficient, so use architecture: least privilege, break the [lethal trifecta](https://simonwillison.net/2025/jun/16/the-lethal-trifecta/) (private data + untrusted content + exfiltration channel), isolate untrusted content handling, validate actions in code, human approval for high-impact actions, egress control, monitoring and red-teaming.
 
 **52. What is the "lethal trifecta"?**
@@ -1504,7 +1504,7 @@ Read-only tools first: `get`, `describe`, `logs`, `events`, metrics queries. The
 
 **Benchmarks:** [SWE-bench Verified](https://www.swebench.com/) (saturated; OpenAI dropped it Feb 2026) → [SWE-bench Pro](https://www.swebench.com/); [Terminal-Bench 2.x](https://www.tbench.ai/) (89 tasks, harness matters ~15–19 pts); [τ-bench](https://github.com/sierra-research/tau-bench) family (pass^k); [OSWorld](https://os-world.github.io/); [WebArena](https://webarena.dev/); [GAIA](https://huggingface.co/datasets/gaia-benchmark/GAIA); [BrowseComp](https://openai.com/index/browsecomp/); TheAgentCompany; [AgentDojo](https://github.com/ethz-spylab/agentdojo).
 
-**Security:** injection unsolved → architecture; break the lethal trifecta; least privilege; sandbox; egress control; approvals for high-impact actions; audit.
+**Security:** [injection]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025) unsolved → architecture; break the lethal trifecta; least privilege; sandbox; egress control; approvals for high-impact actions; audit.
 
 **Production:** budgets, loop detection, retries, idempotency, checkpoints, OpenTelemetry traces, gateway, cost per successful task, canary + eval gates.
 

@@ -185,7 +185,7 @@ Language models first learned to *predict text* (2017–2020), then to *follow i
 - [**Jan 2024 — LangGraph:**](https://langchain-ai.github.io/langgraph/) graph-based, stateful agent orchestration.
 - **Mar 2024 — Devin** (Cognition) marketed as the first "AI software engineer"; [**SWE-agent**](https://arxiv.org/abs/2405.15793) (Princeton) shows that the *agent–computer interface* (tool design) strongly affects success. Claude 3 launches.
 - [**Apr 2024 — OSWorld**](https://arxiv.org/abs/2404.07972) benchmark for computer-use agents.
-- **Sep 2024 — OpenAI o1:** reasoning models that spend test-time compute thinking before answering; a big boost for planning and tool use.
+- **Sep 2024 — OpenAI o1:** [reasoning models]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models) that spend test-time compute thinking before answering; a big boost for planning and tool use.
 - **Oct 2024 — Claude computer use:** an LLM that looks at screenshots and operates a mouse and keyboard.
 - **Nov 2024 — [Model Context Protocol (MCP)](https://modelcontextprotocol.io)** released by Anthropic.
 - **Dec 2024 — "Building effective agents"** (Anthropic) codifies the workflow patterns and the "keep it simple" philosophy.
@@ -218,7 +218,7 @@ Language models first learned to *predict text* (2017–2020), then to *follow i
 |---|---|---|---|
 | 1 | Chain-of-thought / ReAct | 2022 | Models can reason and interleave actions |
 | 2 | Function calling / structured outputs | 2023 | Reliable machine-readable actions |
-| 3 | Reasoning models and test-time compute | 2024 | Better planning, fewer silly mistakes, self-correction |
+| 3 | [Reasoning models and test-time compute]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models) | 2024 | Better planning, fewer silly mistakes, self-correction |
 | 4 | Long context + code execution + computer use | 2024–25 | Agents that work on real repos and real UIs |
 | 5 | Open protocols + harness engineering | 2025–26 | Interoperability, portability, reliability engineering |
 
@@ -441,7 +441,7 @@ while True:
 | **Tool search / deferred tools** | Load tool definitions on demand | Avoids stuffing hundreds of schemas in context |
 | **Programmatic tool calling** | The model writes code that calls tools in a sandbox | Fewer round trips, smaller context |
 | [**Prompt caching**](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching) | Reuse the processed prefix (system prompt, tools) across calls | Large cost and latency savings in loops (cached input is much cheaper); keep the prefix stable |
-| **Interleaved thinking** | Reasoning between tool calls | Better multi-step decisions |
+| [**Interleaved thinking**]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models) | Reasoning between tool calls | Better multi-step decisions |
 
 ## 4.5 Designing good tools (the highest-leverage skill)
 
@@ -833,8 +833,8 @@ Frameworks such as **[Mem0](https://mem0.ai/), [Letta](https://docs.letta.com/) 
 
 # Part 8 — Planning, reasoning and multi-agent systems
 
-## 8.1 Reasoning models and test-time compute
-Since late 2024, "reasoning models" (OpenAI o-series and GPT-5.x thinking modes, Claude extended/adaptive thinking, Gemini thinking, DeepSeek-R1, Qwen and others) produce an internal chain of thought before acting, trained with reinforcement learning on verifiable tasks. Effects on agents:
+## 8.1 [Reasoning models]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models) and test-time compute
+Since late 2024, "reasoning models" (OpenAI o-series and GPT-5.x thinking modes, Claude extended/adaptive thinking, Gemini thinking, DeepSeek-R1, Qwen and others) produce an internal chain of thought before acting, trained with reinforcement learning on verifiable tasks. Concretely, that scratchpad is generated tokens: billed as output, occupying the context window and KV cache, and exposed by APIs only as a summary and a token count — never the raw text. Amount of thinking is a per-request dial (effort level or token budget), so §8's price applies per agent step: the gist gives the training pipeline (verifiable-reward RL, cold-start and rejection-sampling SFT, distillation) and why thinking is allocated per problem. Effects on agents:
 - Better planning, decomposition and error recovery.
 - A new dial: **reasoning effort**, trading cost/latency for accuracy.
 - **Interleaved thinking:** think between tool calls, not only before the first one.
@@ -1292,7 +1292,7 @@ A chatbot answers turn by turn. A workflow runs predefined steps where LLM calls
 When a deterministic pipeline or a single prompt with retrieval works; when latency or cost budgets are tight; when errors are irreversible with no review step; or when no eval can be built for it. Agents cost more tokens, are less predictable and harder to secure.
 
 **4. Explain the ReAct pattern.**
-Interleave reasoning and acting: the model thinks about what it needs, calls a tool, reads the observation, and repeats. It grounds reasoning in real data and lets the model correct course. Today's native tool-calling does this implicitly, and reasoning models do it with interleaved thinking.
+Interleave reasoning and acting: the model thinks about what it needs, calls a tool, reads the observation, and repeats. It grounds reasoning in real data and lets the model correct course. Today's native tool-calling does this implicitly, and [reasoning models]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models) do it with interleaved thinking.
 
 **5. How does tool calling work under the hood?**
 Tool definitions (name, description, JSON schema) are sent; the model emits a structured call instead of text; the harness validates and executes it, returns the result keyed to the call id, and the model continues. The model never executes anything; the harness does, which is where validation, permissions and sandboxing belong.
@@ -1407,7 +1407,7 @@ Step, token, time and cost budgets; detect repeated identical calls or no-progre
 **39. How is an agent made idempotent and resumable?**
 Idempotency keys on write tools; checkpoint state after each step; deterministic tool results where possible; workflow engines for durable execution; replay from checkpoints.
 
-**40. Reasoning models in agents?**
+**40. [Reasoning models]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models) in agents?**
 They plan and recover better; reasoning effort is tuned per step (heavy for planning/hard decisions, light for routine calls), with interleaved thinking between tool calls. They cost more per step, so route accordingly.
 
 ## Frameworks
@@ -1537,7 +1537,7 @@ Read-only tools first: `get`, `describe`, `logs`, `events`, metrics queries. The
 | **Progressive disclosure** | Loading detail only when needed (skills, tools, files) |
 | **RRF** | Reciprocal Rank Fusion: merges ranked lists by summing 1/(k+rank) |
 | **Sampling (MCP)** | Server asks the host model to generate text (deprecated in 2026-07-28) |
-| **Test-time compute** | Spending more inference compute (thinking) for better answers |
+| [**Test-time compute**]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models) | Spending more inference compute (thinking) for better answers |
 | **Tool search** | Loading tool definitions on demand |
 | **Trajectory** | The full sequence of an agent's steps in one run |
 | **Worktree (git)** | Separate working directory for parallel agent tasks |

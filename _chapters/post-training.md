@@ -160,7 +160,7 @@ A careful follow-up adds two cautions. Many base models already show some of the
 
 ### Reasoning models and thinking time
 
-An RLVR-trained model learns that writing out intermediate steps before the final answer pays off. The result is a **reasoning model**: before answering, it produces a long chain of thought. Accuracy on hard problems can rise with the amount of thinking, which is called **test-time compute**.
+An RLVR-trained model learns that writing out intermediate steps before the final answer pays off. The result is a [**reasoning model**]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models): before answering, it produces a long chain of thought. Accuracy on hard problems can rise with the amount of thinking, which is called **test-time compute**.
 
 The cost is tokens. **Worked example.** A direct answer is 200 tokens. A reasoning model spends 5,000 tokens thinking and answering.
 

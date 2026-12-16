@@ -7,7 +7,7 @@ description: "One short gist per paper linked in the book: the problem, the idea
 
 # Paper Gists
 
-One section per paper linked from the chapters, in the order they first appear. Each gist is the abstract-level story - what problem, what idea, what changed - enough to hold a conversation about the paper without having read all of it. The chapter links point at the originals.
+One section per paper linked from the chapters, in the order they first appear — plus one synthesis entry for reasoning models, which arrive as a product release and a paper together. Each gist is the abstract-level story - what problem, what idea, what changed - enough to hold a conversation about the paper without having read all of it. The chapter links point at the originals.
 
 ## Efficient Estimation of Word Representations in Vector Space (Mikolov et al., 2013) {#mikolov2013a}
 
@@ -185,7 +185,18 @@ One section per paper linked from the chapters, in the order they first appear. 
 
 **Worth remembering.** A written constitution replaces human harm labels.
 
-## DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning (DeepSeek-AI, 2025) {#deepseek2025}
+## Reasoning Models: Learning to Reason with LLMs (OpenAI o1, 2024) and DeepSeek-R1 (2025) {#reasoning-models}
+
+*[Learning to reason with LLMs](https://openai.com/index/learning-to-reason-with-llms/) (OpenAI, Sep 2024); [arXiv:2501.12948](https://arxiv.org/abs/2501.12948).*
+
+**Gist.** A reasoning model is an ordinary pretrained Transformer (§6) given expensive post-training (§8) whose product is a **long internal chain of thought** before the visible answer or tool call. The scratchpad itself is generated tokens: the model decomposes the problem, tries approaches, checks its own steps and backtracks — all as next-token prediction over its own context. APIs hide the raw tokens (you get a summary and a count in the usage object, not the text), but the tokens are billed as output, occupy the context window and KV cache, and cost latency exactly like visible output. How much thinking to buy is a runtime dial — an *effort* setting or token *budget* — and performance improves with both train-time RL compute and test-time thinking compute (OpenAI's o1 result); *how* to spend a fixed thinking budget per problem matters as much as its size (Snell et al. 2024: compute-optimal allocation beats best-of-N sampling by over 4× in efficiency, and can beat a 14× larger model at matched FLOPs). [arXiv:2408.03314](https://arxiv.org/abs/2408.03314).
+
+* **Trained — R1-Zero:** pure RL on a base model with rule-based rewards only (final answer correct? format right?), using GRPO: sample a group of solutions per problem, reward each relative to its group. No human reasoning traces. Self-reflection, verification and strategy-switching emerged — along with unreadable, language-mixed scratchpads.
+* **Trained — R1 (the production recipe):** (1) cold-start SFT on a few thousand curated long-CoT traces so RL starts from coherent reasoning; (2) large-scale reasoning RL on verifiable tasks (math, code, STEM); (3) rejection sampling — sample many solutions from that checkpoint, keep only verified-correct ones (~600k reasoning samples), mix with general SFT data, fine-tune the base again; (4) a final RL stage for helpfulness and harmlessness. Then **distillation:** fine-tune smaller open models on R1's verified traces — in the paper, students beaten by direct RL at small scale.
+* **Caution:** a follow-up ([gist below](#liu2025r1)) shows base models already display some "aha" behaviours before RL — RL may amplify latent pretraining behaviour as much as create it — and plain GRPO biases toward longer wrong answers.
+* **At inference in an agent:** thinking can be *interleaved* — think → tool call → observation → think again within one turn — so each observation gets reasoned over before the next action ([OpenAI reasoning guide](https://developers.openai.com/api/docs/guides/reasoning); Anthropic's manual form was a `budget_tokens` target, now an adaptive effort setting). The dial trades tokens/latency for accuracy per step: §8's worked example is 200 tokens direct vs 5,000 thinking — 25× the tokens, ~35 s vs ~1.4 s at the §10 ceiling.
+
+**Worth remembering.** A reasoning model is not a new architecture: it is post-training that teaches long scratchpads, plus an inference-time budget for how long they run. RL on verifiable outcomes is the teacher; thinking tokens are the runtime cost.
 
 *arXiv:2501.12948.*
 

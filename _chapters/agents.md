@@ -5,7 +5,7 @@ chapter: 9
 permalink: /agents/
 deep_dive: /extras/agents-guide/
 description: >
-  From model to agent: the loop, tools and MCP, memory and retrieval, failure modes, prompt injection and evaluation.
+  From model to agent: the loop, tools and MCP, memory and retrieval, failure modes, crash recovery, prompt injection and evaluation.
 ---
 
 
@@ -177,9 +177,37 @@ This is a simplification. It assumes independent steps and no recovery, and a go
 | **Context clutter** | The window fills, details drop out or distract | Compaction, notes, subagents, trimming |
 | **Runaway cost** | Many steps, each re-reading the history | Token and spend budgets, caching, cheaper models for easy steps |
 | **Overreach** | Actions nobody asked for | Least-privilege permissions, confirmation before anything irreversible |
+| **Crash mid-round** | The program dies after an AI call or tool ran, before the reply is finished | Journal each outside action before running it (next section), checkpoint only at round end, replay recorded results on restart |
+| **Duplicate or concurrent request** | A retry arrives twice, or two copies work on one conversation | Request identity plus a durable queue, one owning worker at a time, stored answer for duplicates |
 | **Prompt injection** | Untrusted text acts as instructions | See the next section |
 
 An agent's failure is not a bad prediction. It is a bad plan, carried out.
+
+### Making rounds survive crashes: save first, act second
+
+The loop above keeps the transcript in the memory of a running program. That is fragile in a specific way: an AI call takes seconds and costs money, a tool may already have changed something, and the program can die between any two steps. On restart it no longer knows what was paid for, what already ran, or which reply was ready to send.
+
+A dependable harness treats each round as a recoverable job. A **worker** here means one running copy of the harness. Only one worker owns a conversation at a time — an ownership promise with an expiry time (a *lease*) — so its rounds run in order, never interleaved. Different conversations can run on different workers in parallel.
+
+A worked crash. A customer asks, "Where is my order?"
+
+1. The message is saved in a durable queue *before* any work, under an identity built from the sender plus a key the sender supplied with this request. A retry carrying the same identity is the same request, not new work.
+2. The owning worker starts the round from a **checkpoint**: a saved copy of its memory taken at the end of the last finished round, with a version number. A save whose version has been superseded is refused, so an old copy cannot overwrite newer memory.
+3. Before looking the order up, the harness writes to a **journal** — a durable log in which the intended outside action is recorded *before* it runs, and its outcome recorded after. The lookup runs, and its result is journaled.
+4. The program crashes here, after the lookup, before the reply is finished.
+5. A new worker takes over — the ownership number goes up, so the dead copy's later writes would be rejected — and restarts the round from the checkpoint. The journal says the lookup already happened and what it returned, so the round replays that recorded result: no second lookup, no second charge. Had the crash come *before* the result was journaled, the lookup (safe to repeat) could run again as a second, counted attempt. An action that must never repeat blindly would instead end in a loud "we cannot tell what happened" error.
+6. The new worker finishes the round in one **all-or-nothing save**: the new checkpoint, the reply placed in a sending queue, the original message marked done, and the answer stored for collection — all saved together, or none of it. Only then is the reply actually sent, so a crash around sending can duplicate a delivery (the receiver recognises the identity and ignores the copy) but can never lose the reply or advance the conversation without it.
+
+| Principle | What breaks without it |
+|---|---|
+| Durable queue + request identity | A retry duplicates the work, or a lost connection loses the message |
+| One owner at a time, with an ownership number (lease) | Two copies interleave one conversation, or a replaced copy overwrites newer work |
+| Checkpoint only when a round finishes | Mid-round memory is saved, and a restart resumes from a half-finished state |
+| Journal before outside actions, outcome after | After a crash nobody can tell what already ran: tools repeat, charges repeat, or the round sticks forever |
+| Finish all-or-nothing, send after commit | The reply is lost, or the conversation advances with no reply saved |
+| Fixed versions, retention longer than the duplicate horizon | Replay quietly uses changed tools or prompts; or a late duplicate arrives after its stored answer was deleted and runs again |
+
+None of this makes the outside world exactly-once — nothing can. What it gives is *effectively-once recorded effects*: at-least-once delivery, plus request identities, plus the journal, means a completed AI or tool step is never repeated, an unfinished safe step may repeat as a counted attempt, and an irreversible step is never guessed at. The fixed versions are the release bundle of §10 (model, prompt, tools, tokenizer, versioned together), and the keeping periods there decide how long stored answers and journal entries survive. Keep an answer at least as long as a duplicate could still arrive.
 
 ### Security: prompt injection
 
@@ -219,8 +247,9 @@ Agents are non-deterministic, so one successful run proves little.
 3. Give it few, clearly described tools. Tool descriptions are prompts too.
 4. Decide what lives in memory, and what is retrieved.
 5. Set limits: step budget, spend budget, permissions.
-6. Log every step and tool call (§10).
-7. Evaluate on many runs before trusting it.
+6. Save each incoming message durably under its request identity before working on it; let only one worker own a conversation at a time, and checkpoint only at round end.
+7. Journal every outside action before running it, and log every step and tool call (§10).
+8. Evaluate on many runs before trusting it.
 
 ### Connecting the dots
 
@@ -289,6 +318,7 @@ Then answer without looking back:
 * Why can an instruction hidden in a web page steer an agent, in terms of how attention treats the context?
 * Which leg of the lethal trifecta would you remove from an agent that triages your email, and what does that cost you?
 * With 8 agent applications and 30 tools, how many adapters are needed with and without MCP?
+* The program crashes after a tool has run but before the reply is sent. What must already be saved for a restart to finish the round without running the tool again — and what would happen if the crash came just before that saving?
 
 ### Further reading
 

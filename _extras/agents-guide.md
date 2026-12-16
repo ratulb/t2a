@@ -15,20 +15,20 @@ A long-form companion to §9: what an agent actually is, how the field got here,
 
 ## Table of contents
 
-- Part 1 — What an agent actually is
-- Part 2 — Evolution: from chatbots to agents (2017 → Dec 2026)
-- Part 3 — Agent design patterns
-- Part 4 — Tool calling (function calling) in depth
-- Part 5 — Protocols: MCP, A2A, AGENTS.md, Skills, AG-UI, AP2
-- Part 6 — RAG and Agentic RAG
-- Part 7 — Memory and context engineering
-- Part 8 — Planning, reasoning and multi-agent systems
-- Part 9 — SDKs and frameworks (with code)
-- Part 10 — Who is doing what (landscape, December 2026)
-- Part 11 — Evaluation and benchmarks
-- Part 12 — Production: reliability, security, cost, deployment
-- Part 13 — Questions and answers
-- Part 14 — Quick reference and glossary
+- [Part 1 — What an agent actually is](#part-1--what-an-agent-actually-is)
+- [Part 2 — Evolution: from chatbots to agents (2017 → Dec 2026)](#part-2--evolution-from-chatbots-to-agents-2017--dec-2026)
+- [Part 3 — Agent design patterns](#part-3--agent-design-patterns)
+- [Part 4 — Tool calling (function calling) in depth](#part-4--tool-calling-function-calling-in-depth)
+- [Part 5 — Protocols: MCP, A2A, AGENTS.md, Skills, AG-UI, AP2](#part-5--protocols-mcp-a2a-agentsmd-skills-ag-ui-ap2)
+- [Part 6 — RAG and Agentic RAG](#part-6--rag-and-agentic-rag)
+- [Part 7 — Memory and context engineering](#part-7--memory-and-context-engineering)
+- [Part 8 — Planning, reasoning and multi-agent systems](#part-8--planning-reasoning-and-multi-agent-systems)
+- [Part 9 — SDKs and frameworks (with code)](#part-9--sdks-and-frameworks-with-code)
+- [Part 10 — Who is doing what (landscape, December 2026)](#part-10--who-is-doing-what-landscape-december-2026)
+- [Part 11 — Evaluation and benchmarks](#part-11--evaluation-and-benchmarks)
+- [Part 12 — Production: reliability, security, cost, deployment](#part-12--production-reliability-security-cost-deployment)
+- [Part 13 — Questions and answers](#part-13--questions-and-answers)
+- [Part 14 — Quick reference and glossary](#part-14--quick-reference-and-glossary)
 
 ---
 

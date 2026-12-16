@@ -15,17 +15,17 @@ A companion to §10 that goes deeper than the chapter: the whole operations stac
 
 ## Table of contents
 
-- Part 1 — The Ops family tree and a catalogue of every Ops
-- Part 2 — DevOps in depth
-- Part 3 — DevSecOps, GitOps, SRE, Platform Engineering, FinOps
-- Part 4 — DataOps and MLOps in depth
-- Part 5 — LLMOps in depth
-- Part 6 — AgentOps in depth
-- Part 7 — AIOps and the long tail of other Ops
-- Part 8 — Putting it all together: one system, every Ops
-- Part 9 — Side-by-side comparison tables
-- Part 10 — Questions and answers
-- Part 11 — Quick reference: formulas, commands, checklist
+- [Part 1 — The Ops family tree and a catalogue of every Ops](#part-1--the-ops-family-tree-and-a-catalogue-of-every-ops)
+- [Part 2 — DevOps in depth](#part-2--devops-in-depth)
+- [Part 3 — DevSecOps, GitOps, SRE, Platform Engineering, FinOps](#part-3--devsecops-gitops-sre-platform-engineering-finops)
+- [Part 4 — DataOps and MLOps in depth](#part-4--dataops-and-mlops-in-depth)
+- [Part 5 — LLMOps in depth](#part-5--llmops-in-depth)
+- [Part 6 — AgentOps in depth](#part-6--agentops-in-depth)
+- [Part 7 — AIOps and the long tail of other Ops](#part-7--aiops-and-the-long-tail-of-other-ops)
+- [Part 8 — Putting it all together: one system, every Ops](#part-8--putting-it-all-together-one-system-every-ops)
+- [Part 9 — Side-by-side comparison tables](#part-9--side-by-side-comparison-tables)
+- [Part 10 — Questions and answers](#part-10--questions-and-answers)
+- [Part 11 — Quick reference: formulas, commands, checklist](#part-11--quick-reference-formulas-commands-checklist)
 
 ---
 

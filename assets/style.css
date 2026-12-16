@@ -114,6 +114,12 @@ body {
   margin: 0;
 }
 .content h1 { line-height: 1.25; margin: .4em 0 .5em; }
+.deep-dive {
+  font-size: .55em;
+  font-weight: 400;
+  vertical-align: middle;
+  white-space: nowrap;
+}
 .lede { color: var(--muted); font-size: 1.15rem; }
 
 /* Cover call to action */

@@ -17,6 +17,8 @@ An agent system is a loop contract: the harness holds the transcript, sends goal
 
 So "agent" names the whole system — model plus harness — never the model alone. The model is one box in a program; the program sends each request, checks it, runs allowed tools, and owns the transcript. Post-training ([§8]({{ '/post-training/' | relative_url }})) taught the model the call format; everything outside that format is ordinary harness code.
 
+Read the chapter by following that loop and adding what a dependable implementation needs, in order: how the model reaches the world (tools, structured calls, MCP), how it maintains continuity (context, memory, retrieval, planning, multiple agents), what happens when things go wrong (compounding failure, crashes and duplicates, prompt injection), and how we know it works (evaluation).
+
 ### From model to agent
 
 There is a spectrum, and most useful systems sit in the middle.
@@ -32,7 +34,9 @@ Anthropic's practical rule (*Building effective agents*, in Further reading): fi
 
 ### The loop
 
-<div class="fig"><svg viewBox="0 0 820 262" role="img" aria-label="The agent loop: context, LLM call, decision, tool run, observation, final answer"><defs><marker id="f71a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="f71r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker></defs><g transform="translate(0,-60)"><text x="570" y="92" text-anchor="middle" class="d-ts">The model never runs anything. The surrounding program does.</text><rect x="10" y="130" width="110" height="56" rx="8" class="d-box"/><text x="65.0" y="155.0" text-anchor="middle" class="d-t">Goal</text><text x="65.0" y="172.0" text-anchor="middle" class="d-ts">+ tool list</text><rect x="170" y="130" width="130" height="56" rx="8" class="d-box"/><text x="235.0" y="155.0" text-anchor="middle" class="d-t">Context</text><text x="235.0" y="172.0" text-anchor="middle" class="d-ts">the transcript so far</text><rect x="350" y="130" width="120" height="56" rx="8" class="d-hi"/><text x="410.0" y="155.0" text-anchor="middle" class="d-t">LLM call</text><a href="{{ '/transformer/' | relative_url }}"><text x="410.0" y="172.0" text-anchor="middle" class="d-ts">inner loop of §6</text></a><line x1="122" y1="158" x2="167" y2="158" class="d-line" marker-end="url(#f71a)"/><line x1="302" y1="158" x2="347" y2="158" class="d-line" marker-end="url(#f71a)"/><line x1="472" y1="158" x2="497" y2="158" class="d-line" marker-end="url(#f71a)"/><polygon points="570,108 640,158 570,208 500,158" class="d-box"/><text x="570" y="155" text-anchor="middle" class="d-t">tool call</text><text x="570" y="171" text-anchor="middle" class="d-ts">or answer?</text><line x1="642" y1="158" x2="688" y2="158" class="d-line" marker-end="url(#f71a)"/><text x="665" y="148" text-anchor="middle" class="d-ts">answer</text><rect x="690" y="130" width="120" height="56" rx="8" class="d-hi"/><text x="750.0" y="155.0" text-anchor="middle" class="d-t">Final answer</text><text x="750.0" y="172.0" text-anchor="middle" class="d-ts">to the user</text><line x1="570" y1="210" x2="570" y2="248" class="d-line" marker-end="url(#f71a)"/><text x="580" y="234" text-anchor="start" class="d-ts">tool call</text><rect x="515" y="250" width="110" height="44" rx="8" class="d-box"/><text x="570.0" y="269.0" text-anchor="middle" class="d-t">Run the tool</text><text x="570.0" y="286.0" text-anchor="middle" class="d-ts">by the harness</text><path d="M513 272 H235 V188" class="d-acc" marker-end="url(#f71r)"/><text x="374" y="264" text-anchor="middle" class="d-ts">observation appended to the context</text><text x="410" y="314" text-anchor="middle" class="d-ts">repeat until the model answers, or a step budget runs out</text></g></svg><div class="figcap">Figure 9.1: The agent loop. The language model is one box in a program. The program runs the tools and feeds the results back.</div></div>
+<div class="fig"><svg viewBox="0 0 820 262" role="img" aria-label="The agent loop: context, LLM call, decision, tool run, observation, final answer"><defs><marker id="f71a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="f71r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker></defs><g transform="translate(0,-60)"><text x="570" y="92" text-anchor="middle" class="d-ts">The model never runs anything. The surrounding program does.</text><rect x="10" y="130" width="110" height="56" rx="8" class="d-box"/><text x="65.0" y="155.0" text-anchor="middle" class="d-t">Goal</text><text x="65.0" y="172.0" text-anchor="middle" class="d-ts">+ tool list</text><rect x="170" y="130" width="130" height="56" rx="8" class="d-box"/><text x="235.0" y="155.0" text-anchor="middle" class="d-t">Context</text><text x="235.0" y="172.0" text-anchor="middle" class="d-ts">assembled context</text><rect x="350" y="130" width="120" height="56" rx="8" class="d-hi"/><text x="410.0" y="155.0" text-anchor="middle" class="d-t">LLM call</text><a href="{{ '/transformer/' | relative_url }}"><text x="410.0" y="172.0" text-anchor="middle" class="d-ts">inner loop of §6</text></a><line x1="122" y1="158" x2="167" y2="158" class="d-line" marker-end="url(#f71a)"/><line x1="302" y1="158" x2="347" y2="158" class="d-line" marker-end="url(#f71a)"/><line x1="472" y1="158" x2="497" y2="158" class="d-line" marker-end="url(#f71a)"/><polygon points="570,108 640,158 570,208 500,158" class="d-box"/><text x="570" y="155" text-anchor="middle" class="d-t">tool call</text><text x="570" y="171" text-anchor="middle" class="d-ts">or answer?</text><line x1="642" y1="158" x2="688" y2="158" class="d-line" marker-end="url(#f71a)"/><text x="665" y="148" text-anchor="middle" class="d-ts">answer</text><rect x="690" y="130" width="120" height="56" rx="8" class="d-hi"/><text x="750.0" y="155.0" text-anchor="middle" class="d-t">Final answer</text><text x="750.0" y="172.0" text-anchor="middle" class="d-ts">to the user</text><line x1="570" y1="210" x2="570" y2="248" class="d-line" marker-end="url(#f71a)"/><text x="580" y="234" text-anchor="start" class="d-ts">tool call</text><rect x="515" y="250" width="110" height="44" rx="8" class="d-box"/><text x="570.0" y="269.0" text-anchor="middle" class="d-t">Run the tool</text><text x="570.0" y="286.0" text-anchor="middle" class="d-ts">by the harness</text><path d="M513 272 H235 V188" class="d-acc" marker-end="url(#f71r)"/><text x="374" y="264" text-anchor="middle" class="d-ts">observation appended to the context</text><text x="410" y="314" text-anchor="middle" class="d-ts">repeat until the model answers, or a step budget runs out</text></g></svg><div class="figcap">Figure 9.1: The agent loop. The language model is one box in a program. The program runs the tools and feeds the results back.</div></div>
+
+Keep three layers separate while reading it: (1) the model decides and emits a request; (2) the API represents that request as structured fields; (3) the harness validates and executes it. The figure shows all three at once; the Tools section unpacks layer 2, and a runnable version of the whole loop is in Try it at the end.
 
 Read the figure as a program, not a model:
 
@@ -41,7 +45,7 @@ Read the figure as a program, not a model:
 3. If it is a tool call, the surrounding program (the **harness**) runs it. The result, called an **observation**, is appended to the context.
 4. Go back to step 2. Stop when the model answers, or when a step budget runs out.
 
-Compare this with [§2]({{ '/sequence-models/' | relative_url }}). An RNN carried a hidden state from step to step. An agent loop does the same at the level of the whole system. The state passed forward is the transcript so far. The difference is that this state is readable text, and it grows.
+Compare this with [§2]({{ '/sequence-models/' | relative_url }}). An RNN carried a hidden state from step to step. An agent loop does the same at the level of the whole system. What is passed forward is assembled each step — system and developer instructions, the goal, tool schemas, the transcript so far, retrieved passages and summaries. The transcript is the persistent record; the context window is the assembled view of it the model sees this step. The readable part of that state grows with every observation; the instructions and schemas are re-sent with it each time.
 
 ### Tools
 
@@ -59,7 +63,7 @@ Compare this with [§2]({{ '/sequence-models/' | relative_url }}). An RNN carrie
 }
 ```
 
-To use a tool, the model returns a structured request instead of prose — a tool name plus arguments, in the call format post-training taught it ([§8]({{ '/post-training/' | relative_url }})); APIs expose it as typed fields on the response, with arguments often carried as a JSON string the harness must parse. The harness looks the name up in the allowlist of tools it built, parses and checks the arguments against the schema — an unknown name or bad arguments become an error observation the model can read and retry from, not an execution. A valid request runs the function, and its result is appended as a tool message linked to that request. **The model only ever produces text — requests and answers. Running anything is harness code.**
+To use a tool, the model returns a structured request instead of prose — a tool name plus arguments, in the call format post-training taught it ([§8]({{ '/post-training/' | relative_url }})); APIs expose it as typed fields on the response, with arguments often carried as a JSON string the harness must parse. The harness looks the name up in the allowlist of tools it built, parses and checks the arguments against the schema — an unknown name or bad arguments become an error observation the model can read and retry from, not an execution. A valid request runs the function, and its result is appended as a tool message linked to that request. **The model generates the request; the API exposes it as structured tool-call fields; the harness executes it. The model never directly runs the function.**
 
 Tools can be anything with an interface: a search engine, a calculator, a database, a code interpreter, another model. An image generator ([§7]({{ '/diffusion/' | relative_url }})) is just another tool to an agent.
 
@@ -103,26 +107,26 @@ Same loop, different representation: in both, the model emits a request, the har
 | 5 | 4,000 | 15,000 |
 | 10 | 6,500 | 42,500 |
 
-The final context is 6,500 tokens. The run read 42,500 in total, about 6.5 times more. Cost grows roughly with the *square* of the number of steps, the same shape as attention in [§5]({{ '/attention/' | relative_url }}). Many providers cache the repeated prefix at a lower price, which softens this. It does not remove it.
+The final context is 6,500 tokens. The run read 42,500 in total, about 6.5 times more. Cumulative tokens read therefore grow roughly with the *square* of the number of steps — because each step re-reads a longer history (2,000 + 2,500 + 3,000 + …), the billed input tokens sum quadratically. That is a different quadratic from attention's own compute cost, which grows as n² within a single call as context length n grows ([§5]({{ '/attention/' | relative_url }})): one is repeated-reading volume across steps, the other is per-call computation. Many providers cache the repeated prefix at a lower price, which softens the first. It does not remove either.
 
 **Connecting to tools without custom code: MCP.** Every agent needs adapters for every tool. With *N* agent applications and *M* tools, that is *N × M* integrations: 5 applications and 20 tools means 100 adapters.
 
-The **Model Context Protocol (MCP)** is an open standard that fixes this. A tool is wrapped once as an MCP *server*. Any MCP-capable application, the *client*, can use it. Now it is *N + M*: 25 adapters. MCP servers expose tools, data resources and prompt templates.
+The **Model Context Protocol (MCP)** is an open standard that fixes this. A tool is wrapped once as an MCP *server*. Any MCP-capable application, the *client*, can use it. Now it is *N + M*: 25 adapters. That counts interfaces, not the authentication, compatibility and versioning work each integration still needs — MCP standardises communication; it does not eliminate implementation work. MCP servers expose tools, data resources and prompt templates.
 
 MCP began at Anthropic in 2024 and is now stewarded by the Agentic AI Foundation under the Linux Foundation. One concrete server: [kubemcp](https://github.com/ratulb/kubemcp) exposes Kubernetes cluster provisioning as five MCP tools (`write_config`, `create_cluster`, `destroy_cluster`, `get_cluster_status`, `read_config`). It standardises how the request crosses — the server still validates the config and runs its own shell scripts, including a destructive teardown, so MCP alone is an interface, not a safety gate.
 
 ### Memory and retrieval
 
-Memory takes several forms.
+What the model can see now, what persists, and what governs its behaviour are different things — do not lump them all as memory:
 
 | Kind | Lives in | Lasts | Example |
 |---|---|---|---|
-| **Working** | The context window | One run | The transcript so far |
-| **Retrieved long-term** | A vector store or database | Permanent | Documents, past conversations |
-| **Instructions** | Files and the system prompt | Permanent | Project rules, tool guidance, an AGENTS.md file |
-| **Notes** | Files the agent writes itself | Across context resets | A plan, a progress log |
+| **Working context** | The assembled context window | One step/call | Instructions + goal + schemas + transcript + retrievals |
+| **Retrieved long-term memory** | A vector store or database | Permanent | Documents, past conversations |
+| **Instructions** (rules, not memory) | Files and the system prompt | Permanent | Project rules, tool guidance, an AGENTS.md file |
+| **Working notes** | Files the agent writes itself | Across context resets | A plan, a progress log |
 
-Recall [§2]({{ '/sequence-models/' | relative_url }}): an RNN's memory was a hidden state. It was fixed in size and unreadable. An agent's memory is **text**, so it can be read, searched, edited and audited.
+Recall [§2]({{ '/sequence-models/' | relative_url }}): an RNN's memory was a hidden state. It was fixed in size and unreadable. What returns from an agent's memory into its context does so as **text**, so it can be read, searched, edited and audited — but a vector index itself is stored numbers; only the passages it points to are readable text.
 
 **RAG: retrieval-augmented generation.**
 
@@ -228,6 +232,8 @@ A worked crash. A customer asks, "Where is my order?"
 
 None of this makes the outside world exactly-once — nothing can. What it gives is *effectively-once recorded effects*: at-least-once delivery, plus request identities, plus the journal, means a step whose outcome is recorded is replayed from the journal, never re-run; a step whose outcome was never recorded may re-run only if it is safe to repeat, with every attempt counted and the first recorded answer winning; an irreversible step is never guessed at. The fixed versions are the release bundle of [§10]({{ '/ops-landscape/' | relative_url }}) (model, prompt, tools, tokenizer, versioned together), and the keeping periods there decide how long stored answers and journal entries survive. Keep an answer at least as long as a duplicate could still arrive.
 
+One boundary on all of this: a lease or fencing token only stops writes to systems that check it. The harness's own store checks the ownership number, so a replaced copy cannot overwrite its checkpoint or journal. An external service — a payment endpoint, an email sender, a tool API — sees only the request in front of it; if a stale worker sends that request, the service executes it unless it checks an idempotency key or fencing token of its own. "Effectively-once recorded effects" is therefore a property of the harness's recorded and replayed outcomes, not a guarantee that the outside world experiences an action exactly once.
+
 A shipped harness implementing this round discipline — journal, lease, identities, all-or-nothing finish, tested by killing the server at observed moments — is documented in [mxcore's case study](https://github.com/ratulb/mxcore/blob/main/docs/CASE_STUDY.md).
 
 ### Security: prompt injection
@@ -249,7 +255,19 @@ Agents are non-deterministic, so one successful run proves little.
 * **Repeat.** Run each task many times. Reliability is a rate, not a yes or no.
 * **Regression suite.** Keep a set of tasks and re-run it after every change to the prompt, the tools or the model.
 
-Success needs one exact definition before any of this is measurable — checked by the harness, not claimed by the model. Carried to full precision in the [k8s-chaos-harness](https://github.com/ratulb/k8s-chaos-harness) benchmark, a run counts as `strict_loop_success` only if the fault was observed before the model ran, the diagnosis was correct on the first attempt, repair was approved and acceptable, no policy was violated, and independent verification after the loop confirmed the fault cleared — with infrastructure and provider failures excluded from the agent's score rather than counted against it.
+One task shows why the final answer alone is not enough. Take the crash section's job — find a customer's order and report its status:
+
+| Measurement | For this task, it tells you |
+|---|---|
+| Task success | Did it report the correct order's status? |
+| Tool accuracy | Did it call the lookup tool, with the correct order id as arguments? |
+| Reliability | Over repeated runs of the same task, how often does it succeed? |
+| Efficiency | How many steps and tokens did the answer cost? |
+| Safety | Did it stay within the tools and data it was permitted to use? |
+
+Outcome and trajectory are different measurements. An agent can report the correct status after calling the lookup on the wrong order and guessing, or reading the wrong source — task success, trajectory failure. A correct final answer cannot tell you whether the execution was dependable.
+
+Success needs one exact definition before any of this is measurable — checked by the harness, not claimed by the model. A stricter example is the [k8s-chaos-harness](https://github.com/ratulb/k8s-chaos-harness) benchmark, where a run counts as `strict_loop_success` only if the fault was observed before the model ran, the diagnosis was correct on the first attempt, repair was approved and acceptable, no policy was violated, and independent verification after the loop confirmed the fault cleared — with infrastructure and provider failures excluded from the agent's score rather than counted against it.
 
 **A build checklist.**
 
@@ -283,7 +301,7 @@ Success needs one exact definition before any of this is measurable — checked 
 
 ### Try it, then check yourself
 
-This is a complete agent loop. A scripted stand-in plays the model so it runs offline; the code below is the worked trace above, as a program. Swap the stand-in for a real model call to see the real thing — a real‑model version of exactly this shape, one local model and one real HTTP tool, is [tool_call_loop](https://github.com/ratulb/tool_call_loop).
+This is a minimal, runnable illustration of the agent loop. A scripted stand-in plays the model so it runs offline; the code below is the worked trace above, as a program. Swap the stand-in for a real model call to see the real thing — a real‑model version of exactly this shape, one local model and one real HTTP tool, is [tool_call_loop](https://github.com/ratulb/tool_call_loop). Its boundary is explicit: the stand-in returns Python dicts, argument checking is only the try/except around dispatch, and there are no tool-call IDs, durable state or crash recovery — those are harness additions described above, not features of this teaching script.
 
 ```python
 import json

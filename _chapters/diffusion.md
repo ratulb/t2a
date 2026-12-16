@@ -183,7 +183,7 @@ Straight paths tolerate big steps, which is why few-step sampling works well her
 
 The cost of one image is roughly **steps × passes per step × cost per pass**. With 50 steps and CFG (two passes per step), that is 100 network passes.
 
-Compare with §6 and §9. A 300-token reply is 300 passes. But the passes are not alike:
+Compare with §6 and §10. A 300-token reply is 300 passes. But the passes are not alike:
 
 * An LLM pass handles **one new token**, and reuses the KV cache for the past.
 * A diffusion pass handles **every patch**, every time. Its input changes at each step, so there is no simple cache.
@@ -237,8 +237,8 @@ Both families are iterative refinement with repeated network calls. They differ 
 | ← | §3 Tokenization | The prompt is tokenized and embedded. Images get their own tokenizer: the VAE latent, then patches |
 | ← | §5 Attention | Cross-attention injects the prompt. Self-attention runs over patches, so the n² cost applies to the patch count |
 | ← | §6 The Transformer | The text encoder and the DiT denoiser are Transformers. Training is regression, not cross-entropy |
-| → | §8 Agents | A diffusion model can be a tool an agent calls. Diffusion language models could change the latency of the agent loop |
-| → | §9 Ops | Cost is steps × passes. Memory is weights plus activations over all patches. Step count and guidance weight are release-controlled settings |
+| → | §9 Agents | A diffusion model can be a tool an agent calls. Diffusion language models could change the latency of the agent loop |
+| → | §10 Ops | Cost is steps × passes. Memory is weights plus activations over all patches. Step count and guidance weight are release-controlled settings |
 
 ### Try it, then check yourself
 

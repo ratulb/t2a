@@ -212,8 +212,9 @@ The last two rows are worth a second look. The Transformer paid for its power wi
 | → | §3 Tokenization | Each x(t) is one token's embedding. When tokens were characters, sequences were long and every extra step cost an RNN dearly |
 | → | §5 Attention | Attention began as a fix for the one-vector bottleneck (Figure 2.3). Self-attention then replaced the recurrence entirely |
 | → | §6 The Transformer | The LSTM's additive cell path and the Transformer's residual connections are the same idea. Positional encoding exists because recurrence gave order for free and attention does not. Parallel training removes the sequential limit |
-| → | §8 Agents | An RNN's hidden state is memory that is implicit and fixed in size. Agents make memory explicit and external |
-| → | §9 Ops | A recurrent model needs constant memory per step. A Transformer's KV cache grows. That difference drives serving cost for long inputs |
+| → | §9 Agents | An RNN's hidden state is memory that is implicit and fixed in size. Agents make memory explicit and external |
+| → | §10 Ops | A recurrent model needs constant memory per step. A Transformer's KV cache grows. That difference drives serving cost for long inputs |
+| → | §8 Post-Training | Chat templates and role markers are special tokens. The tokenizer stays frozen while the model learns to follow them |
 
 ### Try it, then check yourself
 

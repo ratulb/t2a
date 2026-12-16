@@ -1,7 +1,7 @@
 ---
 layout: extra
 title: "Paper Gists"
-order: 25
+order: 26
 description: "One short gist per paper linked in the book: the problem, the idea, and the one thing to remember."
 ---
 

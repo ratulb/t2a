@@ -3,6 +3,7 @@ layout: chapter
 title: "Agents"
 chapter: 8
 permalink: /agents/
+deep_dive: /extras/agents-guide/
 description: >
   From model to agent: the loop, tools and MCP, memory and retrieval, failure modes, prompt injection and evaluation.
 ---

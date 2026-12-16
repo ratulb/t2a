@@ -3,7 +3,7 @@ layout: default
 ---
 <article class="chapter">
   <p class="kicker">Chapter {{ page.chapter }}</p>
-  <h1>{{ page.title }}</h1>
+  <h1>{{ page.title }}{% if page.deep_dive %} <a class="deep-dive" href="{{ page.deep_dive | relative_url }}">{{ page.deep_dive_label | default: "Go deeper" }}</a>{% endif %}</h1>
   {% if page.description %}<p class="lede">{{ page.description | strip }}</p>{% endif %}
   {{ content }}
   {% include prev_next.html %}

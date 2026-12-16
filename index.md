@@ -41,7 +41,8 @@ The order of sections follows the story, not the pipeline. A request actually fl
 
 §7 is a side branch. If you are following the line from text to agents, you can read §6, then jump to §8.
 
-### At a glance
+<details markdown="block">
+<summary>At a glance</summary>
 
 | Layer | Section | Picture it as | Core point |
 |---|---|---|---|
@@ -55,13 +56,16 @@ The order of sections follows the story, not the pipeline. A request actually fl
 | **Agents** | §9 | Goal → LLM → tool → observation → LLM ... | The model chooses, the harness acts. Reliability multiplies across steps |
 | **Ops** | §10 | Staircase: DevOps → DataOps → MLOps → LLMOps → AgentOps | Each layer contains more uncertainty. Detect it, bound it, recover from it |
 
+</details>
+
 ### A timeline
 
 <div class="fig"><svg viewBox="0 0 880 205" role="img" aria-label="Timeline of milestones from the LSTM to MCP, equally spaced"><line x1="20" y1="104" x2="860" y2="104" class="d-acc"/><circle cx="80" cy="104" r="5" class="d-dot"/><line x1="80" y1="98" x2="80" y2="66" class="d-axis"/><text x="80" y="58" text-anchor="middle" class="d-h">1997</text><text x="80" y="26" text-anchor="middle" class="d-ts">LSTM: gates and a</text><text x="80" y="40" text-anchor="middle" class="d-ts">protected memory cell</text><circle cx="160" cy="104" r="5" class="d-dot"/><line x1="160" y1="110" x2="160" y2="132" class="d-axis"/><text x="160" y="148" text-anchor="middle" class="d-h">2014</text><text x="160" y="168" text-anchor="middle" class="d-ts">Attention added to</text><text x="160" y="182" text-anchor="middle" class="d-ts">RNN translation</text><circle cx="240" cy="104" r="5" class="d-dot"/><line x1="240" y1="98" x2="240" y2="66" class="d-axis"/><text x="240" y="58" text-anchor="middle" class="d-h">2017</text><text x="240" y="26" text-anchor="middle" class="d-ts">The Transformer</text><text x="240" y="40" text-anchor="middle" class="d-ts">replaces recurrence</text><circle cx="320" cy="104" r="5" class="d-dot"/><line x1="320" y1="110" x2="320" y2="132" class="d-axis"/><text x="320" y="148" text-anchor="middle" class="d-h">2018–19</text><text x="320" y="168" text-anchor="middle" class="d-ts">BERT and GPT-2:</text><text x="320" y="182" text-anchor="middle" class="d-ts">encoder, decoder-only</text><circle cx="400" cy="104" r="5" class="d-dot"/><line x1="400" y1="98" x2="400" y2="66" class="d-axis"/><text x="400" y="58" text-anchor="middle" class="d-h">2020</text><text x="400" y="26" text-anchor="middle" class="d-ts">DDPM: diffusion for</text><text x="400" y="40" text-anchor="middle" class="d-ts">high-quality images</text><circle cx="480" cy="104" r="5" class="d-dot"/><line x1="480" y1="110" x2="480" y2="132" class="d-axis"/><text x="480" y="148" text-anchor="middle" class="d-h">2021</text><text x="480" y="168" text-anchor="middle" class="d-ts">Latent diffusion:</text><text x="480" y="182" text-anchor="middle" class="d-ts">denoise in a latent</text><circle cx="560" cy="104" r="5" class="d-dot"/><line x1="560" y1="98" x2="560" y2="66" class="d-axis"/><text x="560" y="58" text-anchor="middle" class="d-h">2022</text><text x="560" y="26" text-anchor="middle" class="d-ts">InstructGPT (RLHF)</text><text x="560" y="40" text-anchor="middle" class="d-ts">and ReAct</text><circle cx="640" cy="104" r="5" class="d-dot"/><line x1="640" y1="110" x2="640" y2="132" class="d-axis"/><text x="640" y="148" text-anchor="middle" class="d-h">2023</text><text x="640" y="168" text-anchor="middle" class="d-ts">DPO, and Mamba:</text><text x="640" y="182" text-anchor="middle" class="d-ts">recurrence revived</text><circle cx="720" cy="104" r="5" class="d-dot"/><line x1="720" y1="98" x2="720" y2="66" class="d-axis"/><text x="720" y="58" text-anchor="middle" class="d-h">2024</text><text x="720" y="26" text-anchor="middle" class="d-ts">MCP: an open tool</text><text x="720" y="40" text-anchor="middle" class="d-ts">protocol for agents</text><circle cx="800" cy="104" r="5" class="d-dot"/><line x1="800" y1="110" x2="800" y2="132" class="d-axis"/><text x="800" y="148" text-anchor="middle" class="d-h">2025</text><text x="800" y="168" text-anchor="middle" class="d-ts">R1 (RLVR); MCP to</text><text x="800" y="182" text-anchor="middle" class="d-ts">the Linux Foundation</text></svg><div class="figcap">Figure 1.2: Milestones, in order. Equal spacing, not to scale. The recipes are older than they look, and the tooling is newer.</div></div>
 
 Two things stand out. The core ideas (gates, attention, the Transformer, diffusion, learning from feedback) are from 1997 to 2023. The tooling around agents (tool protocols, tracing standards, evaluation practice) is from the last few years, and is still moving. When a detail in §9 or §10 looks dated, check the current spec. The *concepts* will hold.
 
-### Nine ideas that recur
+<details markdown="block">
+<summary>Nine ideas that recur</summary>
 
 The same patterns show up in different costumes. Spotting them is the fastest way to connect the sections.
 
@@ -77,7 +81,10 @@ The same patterns show up in different costumes. Spotting them is the fastest wa
 | **Proxies get gamed** | A measurable stand-in for what you want will be optimized against | Reward hacking and length bias (§8), image metrics that miss prompt fidelity (§7), biased LLM judges (§10) |
 | **Uncertainty grows up the stack** | From deterministic code to systems that choose their own path | Ops, layer by layer (§10) |
 
-### Numbers worth remembering
+</details>
+
+<details markdown="block">
+<summary>Numbers worth remembering</summary>
 
 Each of these is derived in its section. Together they give a feel for the scale.
 
@@ -97,6 +104,8 @@ Each of these is derived in its section. Together they give a feel for the scale
 | Agent token reads | A 10-step run reads 42,500 tokens to build a 6,500-token context | §9 |
 | KV cache, 7B model | about 0.5 MB per token, about 2.1 GB per 4,096-token request, about 30 requests on an 80 GB GPU | §10 |
 | Decode speed ceiling | 14 GB of weights at 2 TB/s → about 140 tokens per second per request | §10 |
+
+</details>
 
 ### Notation used throughout
 

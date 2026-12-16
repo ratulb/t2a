@@ -2,12 +2,12 @@
 layout: extra
 title: "The Ops Universe: DevOps, MLOps, LLMOps and AgentOps"
 order: 23
-description: "The long version of the ops chapter: the Ops family tree, DevOps, MLOps, LLMOps, AgentOps, and the practices, tools and numbers behind each."
+description: "The long version of the Ops topic: the Ops family tree, DevOps, MLOps, LLMOps, AgentOps, and the practices, tools and numbers behind each."
 ---
 
 # The "Ops" Universe: DevOps → MLOps → LLMOps → AgentOps (and every other Ops)
 
-A companion to §10 that goes deeper than the chapter: the whole operations stack from the bottom up - what DevOps already does, what data and models add, what LLMs add, and what autonomy adds on top - with the practices, the tooling, the failure modes and the numbers.
+A companion to Ops that goes deeper than the Ops topic: the whole operations stack from the bottom up - what DevOps already does, what data and models add, what LLMs add, and what autonomy adds on top - with the practices, the tooling, the failure modes and the numbers.
 
 > **On fast-moving facts:** version numbers, acquisitions and project statuses come from December 2026 sources and are marked *verify* where they may have changed. Concepts, patterns, code and rules of thumb are stable.
 

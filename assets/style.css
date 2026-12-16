@@ -1,4 +1,4 @@
-/* From Tokens to Agents - book theme.
+/* From Tokens to Agents - presentation theme.
    Appearance is controlled by the variables in :root (and the dark-mode
    block below), so font, colour and background can be changed in one place. */
 
@@ -59,7 +59,7 @@
 * { box-sizing: border-box; }
 /* Type scale: the root size sets every rem-based size on the page, and the
    body size is expressed in rem, so changing these two numbers scales the
-   whole book proportionally. 18px root / 1.125rem body is 12.5% up from the
+   whole presentation proportionally. 18px root / 1.125rem body is 12.5% up from the
    browser default. */
 html { font-size: 18px; scroll-behavior: smooth; }
 body {
@@ -71,7 +71,7 @@ body {
 
 .wrap { max-width: var(--measure); margin: 0 auto; padding: 0 1.25rem; }
 
-/* Header: the book's name and a Contents link. */
+/* Header: the presentation name and an Outline link. */
 .site-header {
   border-bottom: 1px solid var(--line);
   padding: .85rem 0;
@@ -103,7 +103,7 @@ body {
 }
 .content h3 { margin: 1.8rem 0 .6rem; font-size: 1.2rem; }
 
-/* Collapsible sections (cover page). The summary stands in for an h3. */
+/* Collapsible sections (overview page). The summary stands in for an h3. */
 details { margin: 1.8rem 0; }
 details summary {
   cursor: pointer;
@@ -115,8 +115,8 @@ details summary {
 details summary:hover { color: var(--accent); }
 details[open] summary { margin-bottom: .8rem; }
 
-/* Self-check answers (§11): a boxed click-to-reveal answer, not a cover
-   section. Scoped with .answer so the h3-like cover summaries above are
+/* Self-check answers: a boxed click-to-reveal answer, not an overview
+   section. Scoped with .answer so the h3-like overview summaries above are
    untouched. Ported from the source notes' .content details rules. */
 .content details.answer {
   border: 1px solid var(--line);
@@ -139,7 +139,7 @@ details[open] summary { margin-bottom: .8rem; }
 .content hr { border: 0; border-top: 1px solid var(--line); margin: 2rem 0; }
 .content li { margin: .25rem 0; }
 
-/* Chapter opener */
+/* Topic opener */
 .kicker {
   color: var(--muted);
   font-variant: small-caps;
@@ -155,7 +155,7 @@ details[open] summary { margin-bottom: .8rem; }
 }
 .lede { color: var(--muted); font-size: 1.15rem; }
 
-/* Cover call to action */
+/* Opening call to action */
 .cta {
   display: inline-block;
   margin: 1rem 0 .5rem;
@@ -167,12 +167,12 @@ details[open] summary { margin-bottom: .8rem; }
   font-weight: 600;
 }
 
-/* Chapter list: the table of contents on the cover. */
-.chapter-list { list-style: none; padding: 0; margin: 1rem 0 2rem; }
-.chapter-list li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
-.chapter-list li:first-child { border-top: 1px solid var(--line); }
-.chapter-list a { text-decoration: none; font-size: 1.2rem; color: var(--fg); }
-.chapter-list a:hover { color: var(--accent); }
+/* Topic list: the outline on the overview page. */
+.topic-list { list-style: none; padding: 0; margin: 1rem 0 2rem; }
+.topic-list li { padding: 1rem 0; border-bottom: 1px solid var(--line); }
+.topic-list li:first-child { border-top: 1px solid var(--line); }
+.topic-list a { text-decoration: none; font-size: 1.2rem; color: var(--fg); }
+.topic-list a:hover { color: var(--accent); }
 .chnum {
   display: block;
   font-size: .9rem;
@@ -180,9 +180,9 @@ details[open] summary { margin-bottom: .8rem; }
   font-variant: small-caps;
   letter-spacing: .05em;
 }
-.chapter-list p { margin: .3rem 0 0; color: var(--muted); }
+.topic-list p { margin: .3rem 0 0; color: var(--muted); }
 
-/* Prev / next navigation between chapters. */
+/* Prev / next navigation between topics. */
 .prev-next {
   display: grid;
   grid-template-columns: 1fr 1fr;

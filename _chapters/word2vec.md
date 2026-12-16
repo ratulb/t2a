@@ -10,11 +10,11 @@ description: >
 
 ### Where this fits
 
-§3 ended with integer token IDs and a lookup: each ID selects one row of an embedding matrix. This chapter takes that lookup seriously. It starts with word2vec, the 2013 result that made dense word vectors mainstream, separates what it did from what modern tokenizers do, and follows the embedding table into a Transformer, where it is trained end to end. §5 then shows what happens to those vectors once attention starts mixing them across positions.
+Tokenization ended with integer token IDs and a lookup: each ID selects one row of an embedding matrix. This topic takes that lookup seriously. It starts with word2vec, the 2013 result that made dense word vectors mainstream, separates what it did from what modern tokenizers do, and follows the embedding table into a Transformer, where it is trained end to end. Attention then shows what happens to those vectors once attention starts mixing them across positions.
 
 ### The short version
 
-word2vec (Mikolov et al., 2013) learns a dense vector for each word by training a shallow network to predict the words around it. It showed that these vectors carry meaning - similar words land near each other, and simple arithmetic on them captures analogies - and that learned representations beat one-hot encoding. It is not, however, what modern tokenizers do. Tokenizers such as those in the tiktoken family split text into subword pieces with a statistical merge procedure (byte pair encoding, §3), and that step is deterministic and frozen before any model is trained. word2vec's real legacy is conceptual: it established learned distributed representations as the way to encode meaning. That idea now lives in the embedding layer of the Transformer, which is trained with the rest of the network instead of being fitted separately.
+word2vec (Mikolov et al., 2013) learns a dense vector for each word by training a shallow network to predict the words around it. It showed that these vectors carry meaning - similar words land near each other, and simple arithmetic on them captures analogies - and that learned representations beat one-hot encoding. It is not, however, what modern tokenizers do. Tokenizers such as those in the tiktoken family split text into subword pieces with a statistical merge procedure (byte pair encoding, Tokenization), and that step is deterministic and frozen before any model is trained. word2vec's real legacy is conceptual: it established learned distributed representations as the way to encode meaning. That idea now lives in the embedding layer of the Transformer, which is trained with the rest of the network instead of being fitted separately.
 
 ### word2vec: meaning from context
 
@@ -48,7 +48,7 @@ A common conflation: word2vec learned representations, while modern tokenizers d
 | What it is used for | Static word representations | Splitting text into units the model can process |
 | Context-dependent? | No - one vector per word | Not applicable - a fixed deterministic mapping |
 
-BPE in one line (§3 has the full walkthrough): start with a vocabulary of individual bytes (or characters), repeatedly merge the most frequent adjacent pair into a new token, and stop at the target vocabulary size. It is a compression procedure, not a learning procedure - no loss, no gradient, no notion of meaning.
+BPE in one line (Tokenization has the full walkthrough): start with a vocabulary of individual bytes (or characters), repeatedly merge the most frequent adjacent pair into a new token, and stop at the target vocabulary size. It is a compression procedure, not a learning procedure - no loss, no gradient, no notion of meaning.
 
 **Two components that are easily conflated:**
 
@@ -86,7 +86,7 @@ Nothing fancier happens here - it is a table lookup - but the table entries are 
 E[token] ← E[token] − η · ∂L/∂E[token]
 ```
 
-Only the rows for tokens that appeared in the batch move in that step. A token that never appears keeps its random vector - which is why rare tokens have poor embeddings (§3 lists the same effect as under-trained tokens).
+Only the rows for tokens that appeared in the batch move in that step. A token that never appears keeps its random vector - which is why rare tokens have poor embeddings (Tokenization lists the same effect as under-trained tokens).
 
 **What the gradient asks for.** The loss is next-token prediction, so the pressure on a row is: adjust this vector so that the prediction of the next token gets better. Over millions of steps that shapes the space so that words used in similar contexts drift toward similar vectors (they must produce similar predictions), and each vector becomes a compressed summary of how the word behaves - its syntactic role, its semantic category, its typical neighbours. This is the distributional hypothesis again, now discovered by training rather than designed.
 
@@ -94,7 +94,7 @@ Only the rows for tokens that appeared in the batch move in that step. A token t
 
 **Vector arithmetic survives.** `E["king"] - E["man"] + E["woman"] ≈ E["queen"]` holds in Transformer embeddings too. The man → woman direction matches king → queen because the training data uses those words in contexts that differ by gender in the same way. It is emergent, not programmed.
 
-**Contextualization.** The raw embedding row is static per token: "bank" gets the same row whether the sentence is about rivers or money. The representation the model actually uses is contextual - the attention layers of §5 refine each token's vector using its neighbours. The embedding layer supplies the starting point.
+**Contextualization.** The raw embedding row is static per token: "bank" gets the same row whether the sentence is about rivers or money. The representation the model actually uses is contextual - the attention layers of Attention refine each token's vector using its neighbours. The embedding layer supplies the starting point.
 
 ### Why random initialization works
 
@@ -113,7 +113,7 @@ Random embedding matrix E (vocab_size × dim)
         ▼
 Embedding vectors (one per token in the batch)
         │
-        │  Transformer layers (attention, FFN)   → §5, §6
+        │  Transformer layers (attention, FFN)   → Attention, Transformer
         ▼
 Contextual representations
         │
@@ -136,13 +136,13 @@ The random vectors become useful because the training signal repeatedly tells th
 
 ### Connecting the dots
 
-| Direction | Section | Link |
+| Direction | Topic | Link |
 |---|---|---|
-| ← | §3 Tokenization | The tokenizer fixes the units; the embedding table has one row per unit |
-| → | §5 Attention | Contextualization: the static row becomes a context-dependent vector |
-| → | §6 The Transformer | The embedding table is the first layer and, tied, the last. In GPT-2 small it is nearly a third of the parameters |
+| ← | Tokenization | The tokenizer fixes the units; the embedding table has one row per unit |
+| → | Attention | Contextualization: the static row becomes a context-dependent vector |
+| → | The Transformer | The embedding table is the first layer and, tied, the last. In GPT-2 small it is nearly a third of the parameters |
 
-### Further reading
+### Sources
 
 * Mikolov, Chen, Corrado and Dean, [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781) (2013) - the word2vec paper: CBOW, skip-gram and the training tricks. [Gist →]({{ '/extras/paper-gists/' | relative_url }}#mikolov2013a)
 * Mikolov, Sutskever, Chen, Corrado and Dean, [Distributed Representations of Words and Phrases and their Compositionality](https://arxiv.org/abs/1310.4546) (2013) - negative sampling, frequent-word subsampling and phrase vectors. [Gist →]({{ '/extras/paper-gists/' | relative_url }}#mikolov2013b)

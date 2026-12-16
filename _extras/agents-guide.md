@@ -2,12 +2,12 @@
 layout: extra
 title: "AI Agents: A Comprehensive Guide"
 order: 22
-description: "The long version of the agents chapter: the loop and harness, patterns, protocols, RAG, memory, evaluation, security and deployment."
+description: "The long version of the Agents topic: the loop and harness, patterns, protocols, RAG, memory, evaluation, security and deployment."
 ---
 
 # AI Agents: A Comprehensive Guide
 
-A long-form companion to §9: what an agent actually is, how the field got here, the design patterns, the protocols around it, and the engineering that makes it work - retrieval, memory, evaluation, security and deployment. It is meant to be read straight through or used as a reference.
+A long-form companion to Agents: what an agent actually is, how the field got here, the design patterns, the protocols around it, and the engineering that makes it work - retrieval, memory, evaluation, security and deployment. It is meant to be read straight through or used as a reference.
 
 > **On fast-moving facts:** model names, benchmark scores, version numbers and similar details come from December 2026 sources and are marked *verify* where they may have changed. Concepts, patterns and code are stable.
 
@@ -834,7 +834,7 @@ Frameworks such as **[Mem0](https://mem0.ai/), [Letta](https://docs.letta.com/) 
 # Part 8 — Planning, reasoning and multi-agent systems
 
 ## 8.1 [Reasoning models]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models) and test-time compute
-Since late 2024, "reasoning models" (OpenAI o-series and GPT-5.x thinking modes, Claude extended/adaptive thinking, Gemini thinking, DeepSeek-R1, Qwen and others) produce an internal chain of thought before acting, trained with reinforcement learning on verifiable tasks. Concretely, that scratchpad is generated tokens: billed as output, occupying the context window and KV cache, and exposed by APIs only as a summary and a token count — never the raw text. Amount of thinking is a per-request dial (effort level or token budget), so §8's price applies per agent step: the gist gives the training pipeline (verifiable-reward RL, cold-start and rejection-sampling SFT, distillation) and why thinking is allocated per problem. Effects on agents:
+Since late 2024, "reasoning models" (OpenAI o-series and GPT-5.x thinking modes, Claude extended/adaptive thinking, Gemini thinking, DeepSeek-R1, Qwen and others) produce an internal chain of thought before acting, trained with reinforcement learning on verifiable tasks. Concretely, that scratchpad is generated tokens: billed as output, occupying the context window and KV cache, and exposed by APIs only as a summary and a token count — never the raw text. Amount of thinking is a per-request dial (effort level or token budget), so Post-Training's price applies per agent step: the gist gives the training pipeline (verifiable-reward RL, cold-start and rejection-sampling SFT, distillation) and why thinking is allocated per problem. Effects on agents:
 - Better planning, decomposition and error recovery.
 - A new dial: **reasoning effort**, trading cost/latency for accuracy.
 - **Interleaved thinking:** think between tool calls, not only before the first one.

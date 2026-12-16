@@ -4,27 +4,27 @@
   {% if ch.url == page.url %}{% assign idx = forloop.index0 %}{% endif %}
 {% endfor %}
 {% if idx != nil %}
-<nav class="prev-next" aria-label="Chapter navigation">
+<nav class="prev-next" aria-label="Presentation navigation">
   <div class="pn-prev">
     {% if idx > 0 %}
       {% assign pi = idx | minus: 1 %}
       {% assign p = chapters[pi] %}
-      <a href="{{ p.url | relative_url }}"><span>← Previous</span>Chapter {{ p.chapter }} · {{ p.title }}</a>
+      <a href="{{ p.url | relative_url }}"><span>← Previous</span>{{ p.title }}</a>
     {% else %}
-      <a href="{{ '/' | relative_url }}"><span>← Start</span>Cover</a>
+      <a href="{{ '/' | relative_url }}"><span>← Start</span>Overview</a>
     {% endif %}
   </div>
   <div class="pn-next">
     {% assign n = idx | plus: 1 %}
     {% if n < chapters.size %}
       {% assign q = chapters[n] %}
-      <a href="{{ q.url | relative_url }}"><span>Next →</span>Chapter {{ q.chapter }} · {{ q.title }}</a>
+      <a href="{{ q.url | relative_url }}"><span>Next →</span>{{ q.title }}</a>
     {% else %}
       {% assign first_extra = site.extras | sort: 'order' | first %}
       {% if first_extra %}
-        <a href="{{ first_extra.url | relative_url }}"><span>Next →</span>Appendix · {{ first_extra.title }}</a>
+        <a href="{{ first_extra.url | relative_url }}"><span>Next →</span>{{ first_extra.title }}</a>
       {% else %}
-        <span class="soon"><span>Next →</span>More chapters coming soon</span>
+        <span class="soon"><span>Next →</span>More coming soon</span>
       {% endif %}
     {% endif %}
   </div>

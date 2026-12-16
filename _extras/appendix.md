@@ -3,12 +3,12 @@ layout: extra
 title: Companion Primers
 order: 0
 permalink: /appendix/
-description: "Deeper dives on the topics the chapters touch."
+description: "Deeper dives on the topics the presentation touches."
 ---
 
 # Companion Primers
 
-These are deeper dives on topics the chapters touch, kept short and self-contained. They follow the book's arc - sequence models, attention, the Transformer family, training and evaluation, generation, alignment - so they can be read in order, or picked by interest.
+These are deeper dives on topics the presentation touches, kept short and self-contained. They follow the same thread - sequence models, attention, the Transformer family, training and evaluation, generation, alignment - so they can be presented in order, or picked by topic.
 
 {% include extra_list.html %}
 

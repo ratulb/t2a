@@ -136,6 +136,7 @@ Three clashes to watch. *V* means vocabulary size in §3 and §6, and V means th
 | To see how assistants and reasoning models are made | §6, then §8 |
 | To build or run LLM applications | §6, §8, §9, §10 |
 | To understand image and video generation | §5 and §6 first, then §7 |
+| To test yourself | §11, then re-read the sections each miss points to |
 
 Every section ends the same way: a **Connecting the dots** table that links it to its neighbors, and a **Try it** block with code you can run and questions to answer without looking back.
 
@@ -191,4 +192,5 @@ Sections get deepened one at a time. Add dated notes here.
 * 2026-12-15: **Ops guide** added: the Ops Universe study notes rewritten as a neutral guide (Parts 1-11: the Ops family tree, DevOps, DevSecOps/GitOps/SRE/Platform/FinOps, DataOps/MLOps, LLMOps, AgentOps, AIOps, a whole-system story, comparison tables, Q&A and quick reference), with all first/second person and interview references removed. Linked from Chapter 9's title as "Go deeper".
 * 2026-12-16: **§8 Post-Training** added: the InstructGPT anchor, the SFT → preference tuning → RLVR pipeline, RLHF and DPO losses with worked numbers, Constitutional AI, GRPO, reasoning models, LoRA, and failure modes. **§1** rebuilt: new map with the Post-training box, an extended timeline, and a ninth recurring idea. Later chapters renumbered to §9-§11 with every cross-reference, chapter number and figure label updated; the Transformer figure order fixed.
 * 2026-12-16: **Paper Gists** extended: gists for the seven post-training papers (InstructGPT, DPO, Constitutional AI, DeepSeek-R1, the R1-Zero critique, LoRA, the RLHF book), and the gist links restored on the cover's source list after the §1 rebuild.
+* 2026-12-16: **§11 Self-Check Exercises** rebuilt as a tiered test bank: 19 recall, 18 compute, 13 explain-and-connect and 6 scenario questions with click-to-reveal answers, diagram and talk drills, and a script that recomputes every numerical answer.
 

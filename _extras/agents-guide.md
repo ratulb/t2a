@@ -39,7 +39,7 @@ A long-form companion to §9: what an agent actually is, how the field got here,
 There is no single standard definition, and saying so is itself a good answer. The three most useful ones:
 
 - **Practical definition:** *An agent is an LLM that runs in a loop, deciding at each step which action (usually a tool call) to take next, observing the result, and continuing until it decides the goal is met or a limit is hit.*
-- **Anthropic's framing (Dec 2024, "Building effective agents"):** *Workflows* are systems where LLMs and tools are orchestrated through **predefined code paths**. *Agents* are systems where the LLM **dynamically directs its own process and tool usage**, staying in control of how it accomplishes the task. Both fall under "agentic systems."
+- **Anthropic's framing (Dec 2024, ["Building effective agents"](https://www.anthropic.com/research/building-effective-agents)):** *Workflows* are systems where LLMs and tools are orchestrated through **predefined code paths**. *Agents* are systems where the LLM **dynamically directs its own process and tool usage**, staying in control of how it accomplishes the task. Both fall under "agentic systems."
 - **Classical AI (Russell & Norvig):** an entity that perceives its environment through sensors and acts on it through actuators to achieve goals. The LLM is the decision function; tools are actuators; tool results are percepts.
 
 **The sentence to remember:** *Workflows trade flexibility for predictability. Agents trade predictability for flexibility. Use the simplest thing that works, and add agency only when the task genuinely needs open-ended decisions.*
@@ -97,7 +97,7 @@ The most important framing of 2026 is that **the agent is not the model. The age
 | **Observability** | Traces of every step | Logs, spans, cost per run, replay |
 | **Evaluation** | How to know it works | Task suites, trajectory checks, pass^k |
 
-**Why this matters (a fact worth quoting):** a 2026 study found that holding the model fixed and changing *only the harness* shifted a model's score on long-horizon tasks by up to ~18 points. On Terminal-Bench 2.0 leaderboard snapshots, the same model scored ~58% in one harness and ~76% in another. *verify exact numbers; the point (harness matters as much as model) is solid.* This is why the industry now talks about **harness engineering**, a term that extends *context engineering* (see Part 7).
+**Why this matters (a fact worth quoting):** a 2026 study found that holding the model fixed and changing *only the harness* shifted a model's score on long-horizon tasks by up to ~18 points. On [Terminal-Bench 2.0](https://www.tbench.ai/) leaderboard snapshots, the same model scored ~58% in one harness and ~76% in another. *verify exact numbers; the point (harness matters as much as model) is solid.* This is why the industry now talks about **harness engineering**, a term that extends *context engineering* (see Part 7).
 
 ## 1.4 Levels of autonomy
 
@@ -121,7 +121,7 @@ Use an agent when:
 - The path to the goal cannot be enumerated in advance.
 - Steps depend on intermediate results (debugging, research, exploration).
 - The task tolerates occasional errors, or errors can be detected and corrected, or a human reviews the output.
-- The value of automation exceeds the cost (agents use many more tokens than single calls; multi-agent research systems have been reported at roughly 15× the tokens of a chat interaction).
+- The value of automation exceeds the cost (agents use many more tokens than single calls; [multi-agent research systems](https://www.anthropic.com/research/multi-agent-research-system) have been reported at roughly 15× the tokens of a chat interaction).
 
 Do **not** use an agent when:
 
@@ -162,53 +162,53 @@ Language models first learned to *predict text* (2017–2020), then to *follow i
 ## 2.2 Timeline
 
 ### Foundations (2017–2021)
-- **2017:** *Attention Is All You Need* introduces the Transformer.
-- **2018–2020:** GPT-1/2/3 show that scale gives few-shot ability. GPT-3 (2020) can be "prompted" but cannot act.
-- **2021:** Codex and early code models. WebGPT experiments (browser-assisted answers).
+- **2017:** [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762) introduces the Transformer.
+- **2018–2020:** GPT-1/2/3 show that scale gives few-shot ability. [GPT-3](https://arxiv.org/abs/2005.14165) (2020) can be "prompted" but cannot act.
+- **2021:** [Codex](https://arxiv.org/abs/2107.03374) and early code models. [WebGPT](https://arxiv.org/abs/2112.09332) experiments (browser-assisted answers).
 
 ### The reasoning and acting ideas (2022)
-- **Jan 2022 — Chain-of-Thought prompting** (Wei et al.): "think step by step" improves reasoning.
-- **Mar 2022 — InstructGPT / RLHF:** models follow instructions.
-- **Oct 2022 — ReAct** (Yao et al.): interleave *Reasoning* and *Acting*. This is the conceptual birth of the modern agent loop: Thought → Action → Observation → Thought…
-- **Oct 2022 — LangChain** appears; "chains" of LLM calls become popular.
+- **Jan 2022 — [Chain-of-Thought prompting](https://arxiv.org/abs/2201.11903)** (Wei et al.): "think step by step" improves reasoning.
+- **Mar 2022 — [InstructGPT](https://arxiv.org/abs/2203.02155) / RLHF:** models follow instructions.
+- [**Oct 2022 — ReAct**](https://arxiv.org/abs/2210.03629) (Yao et al.): interleave *Reasoning* and *Acting*. This is the conceptual birth of the modern agent loop: Thought → Action → Observation → Thought…
+- [**Oct 2022 — LangChain**](https://www.langchain.com/) appears; "chains" of LLM calls become popular.
 - **Nov 2022 — ChatGPT** brings LLMs to the public.
 
 ### First agents and the hype wave (2023)
-- **Feb 2023 — Toolformer** (Meta): models can learn to call APIs.
-- **Mar 2023 — GPT-4.** AutoGPT and BabyAGI go viral: autonomous loops that plan and self-prompt. They mostly fail (loops, drift, cost), but they define the vision. Reflexion (self-critique with memory) is published.
-- **Apr 2023 — Generative Agents** (Stanford): simulated characters with memory, reflection and planning.
-- **May 2023 — Voyager** (an LLM agent that learns skills in Minecraft, storing reusable code "skills"); **Tree of Thoughts**.
+- [**Feb 2023 — Toolformer**](https://arxiv.org/abs/2302.04761) (Meta): models can learn to call APIs.
+- **Mar 2023 — GPT-4.** AutoGPT and BabyAGI go viral: autonomous loops that plan and self-prompt. They mostly fail (loops, drift, cost), but they define the vision. [Reflexion](https://arxiv.org/abs/2303.11366) (self-critique with memory) is published.
+- **Apr 2023 — [Generative Agents](https://arxiv.org/abs/2304.03442)** (Stanford): simulated characters with memory, reflection and planning.
+- **May 2023 — [Voyager](https://arxiv.org/abs/2305.16291)** (an LLM agent that learns skills in Minecraft, storing reusable code "skills"); [**Tree of Thoughts**](https://arxiv.org/abs/2305.10601).
 - **Jun 2023 — OpenAI function calling.** The pivotal engineering unlock: models emit schema-conformant JSON for tool calls instead of free text that must be parsed.
-- **Sep–Oct 2023 — AutoGen** (Microsoft), **SWE-bench** published (real GitHub issues as an agent benchmark), **Assistants API** and GPTs (Nov).
+- **Sep–Oct 2023 — [AutoGen](https://microsoft.github.io/autogen/)** (Microsoft), [**SWE-bench**](https://arxiv.org/abs/2310.06770) published (real GitHub issues as an agent benchmark), **Assistants API** and GPTs (Nov).
 
 ### Agents that do real work (2024)
-- **Jan 2024 — LangGraph:** graph-based, stateful agent orchestration.
-- **Mar 2024 — Devin** (Cognition) marketed as the first "AI software engineer"; **SWE-agent** (Princeton) shows that the *agent–computer interface* (tool design) strongly affects success. Claude 3 launches.
-- **Apr 2024 — OSWorld** benchmark for computer-use agents.
+- [**Jan 2024 — LangGraph:**](https://langchain-ai.github.io/langgraph/) graph-based, stateful agent orchestration.
+- **Mar 2024 — Devin** (Cognition) marketed as the first "AI software engineer"; [**SWE-agent**](https://arxiv.org/abs/2405.15793) (Princeton) shows that the *agent–computer interface* (tool design) strongly affects success. Claude 3 launches.
+- [**Apr 2024 — OSWorld**](https://arxiv.org/abs/2404.07972) benchmark for computer-use agents.
 - **Sep 2024 — OpenAI o1:** reasoning models that spend test-time compute thinking before answering; a big boost for planning and tool use.
 - **Oct 2024 — Claude computer use:** an LLM that looks at screenshots and operates a mouse and keyboard.
-- **Nov 2024 — Model Context Protocol (MCP)** released by Anthropic.
+- **Nov 2024 — [Model Context Protocol (MCP)](https://modelcontextprotocol.io)** released by Anthropic.
 - **Dec 2024 — "Building effective agents"** (Anthropic) codifies the workflow patterns and the "keep it simple" philosophy.
 
 ### The agent year (2025)
-- **Jan 2025 — OpenAI Operator** (browser agent); **DeepSeek-R1** open reasoning model.
-- **Feb 2025 — Claude Code** (research preview) and **Deep Research** products (OpenAI, then Google, Anthropic, others). Agents that search, read and synthesise for minutes.
-- **Mar 2025 — OpenAI Responses API and Agents SDK.** Adoption of MCP begins to spread across vendors.
-- **Apr 2025 — Google A2A protocol and Agent Development Kit (ADK).**
-- **May 2025 — Claude 4 and Claude Code GA; OpenAI Codex (cloud coding agent).**
-- **Jun 2025 — The multi-agent debate:** Cognition publishes "Don't Build Multi-Agents" (context sharing problems); Anthropic publishes how it built its multi-agent research system (orchestrator + parallel sub-agents, large gains on breadth-heavy research but ~15× token cost). The lesson: **multi-agent works for parallelisable, read-heavy tasks and is risky for tightly coupled, write-heavy tasks.** A2A moves under the Linux Foundation.
-- **Mid 2025 — "Context engineering"** becomes the term of art, replacing "prompt engineering" for agent work.
-- **Aug 2025 — AGENTS.md** (OpenAI-led convention for repo instructions to coding agents). IBM's ACP merges into A2A.
-- **Sep–Oct 2025 — Claude Agent SDK** (Claude Code's harness exposed as a library); **Agent Skills** (Anthropic); OpenAI **AgentKit**.
-- **Dec 2025 — Agentic AI Foundation (AAIF)** formed under the Linux Foundation, co-founded by Anthropic, Block and OpenAI, with support from Google, Microsoft, AWS and others. **MCP is donated** to it (9 Dec 2025); AGENTS.md is a founding project. MCP had >10,000 published servers by then.
+- **Jan 2025 — OpenAI Operator** (browser agent); [**DeepSeek-R1**](https://arxiv.org/abs/2501.12948) open reasoning model.
+- **Feb 2025 — [Claude Code](https://www.anthropic.com/claude-code)** (research preview) and **Deep Research** products (OpenAI, then Google, Anthropic, others). Agents that search, read and synthesise for minutes.
+- **Mar 2025 — OpenAI Responses API and [Agents SDK](https://openai.github.io/openai-agents-python/).** Adoption of MCP begins to spread across vendors.
+- **Apr 2025 — [Google A2A protocol](https://a2a-protocol.org/) and Agent Development Kit (ADK).**
+- **May 2025 — Claude 4 and Claude Code GA; [OpenAI Codex](https://openai.com/codex/) (cloud coding agent).**
+- **Jun 2025 — The multi-agent debate:** [Cognition](https://cognition.com/blog/dont-build-multi-agents) publishes ["Don't Build Multi-Agents"](https://cognition.com/blog/dont-build-multi-agents) (context sharing problems); Anthropic publishes [how it built its multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) (orchestrator + parallel sub-agents, large gains on breadth-heavy research but ~15× token cost). The lesson: **multi-agent works for parallelisable, read-heavy tasks and is risky for tightly coupled, write-heavy tasks.** A2A moves under the Linux Foundation.
+- **Mid 2025 — ["Context engineering"](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)** becomes the term of art, replacing "prompt engineering" for agent work.
+- **Aug 2025 — [AGENTS.md](https://agents.md/)** (OpenAI-led convention for repo instructions to coding agents). IBM's ACP merges into A2A.
+- **Sep–Oct 2025 — Claude Agent SDK** (Claude Code's harness exposed as a library); [**Agent Skills**](https://agentskills.io/) (Anthropic); OpenAI **AgentKit**.
+- **Dec 2025 — Agentic AI Foundation (AAIF)** formed under the Linux Foundation, co-founded by Anthropic, Block and OpenAI, with support from Google, Microsoft, AWS and others. [**MCP is donated**](https://modelcontextprotocol.io) to it (9 Dec 2025); AGENTS.md is a founding project. MCP had >10,000 published servers by then.
 
 ### Consolidation and harness engineering (2026)
-- **Feb 2026:** OpenAI publicly stops using **SWE-bench Verified** as a frontier measure (saturated, contamination concerns). OpenAI's Codex team popularises the term **harness engineering** (11 Feb).
+- **Feb 2026:** OpenAI publicly stops using **SWE-bench Verified** as a frontier measure (saturated, contamination concerns). OpenAI's Codex team popularises the term [**harness engineering**](https://openai.com/index/harness-engineering/) (11 Feb).
 - **Mar 2026:** **A2A reaches v1.0** (protobuf-defined data model; bindings for JSON-RPC, gRPC and HTTP+REST). Claude Code Channels (control Claude Code from a messaging app) ships as a preview.
-- **Spring 2026:** Terminal-Bench 2.0 becomes the key "real shell" benchmark. Thoughtworks Technology Radar flags *harness engineering* as a theme, rates curated shared instructions **Adopt**, Agent Skills **Trial**, and coding-agent swarms and OpenClaw **Caution**. *verify*
-- **2026 (across the year):** Open-source personal-agent runtimes (e.g. **OpenClaw**, **Hermes Agent**) grow quickly; coding agents and personal agents converge on the same architecture (scheduler + messaging + memory + tools). Microsoft consolidates AutoGen and Semantic Kernel into **Microsoft Agent Framework**; AutoGen goes into maintenance mode. Google **ADK v2**; **Pydantic AI V2**. *verify versions*
-- **28 Jul 2026:** **MCP spec 2026-07-28** is stable: **stateless** (no `initialize` handshake, no session ID header), `server/discover`, multi round-trip requests, Tasks moved to an extension, Roots/Sampling/Logging deprecated, OAuth client registration changes (client ID metadata documents), and a 12-month deprecation notice policy.
-- **17 Aug 2026:** A2A joins AAIF. **22 Oct 2026:** Agent Skills joins AAIF.
+- **Spring 2026:** [Terminal-Bench 2.0](https://www.tbench.ai/) becomes the key "real shell" benchmark. Thoughtworks Technology Radar flags *harness engineering* as a theme, rates curated shared instructions **Adopt**, Agent Skills **Trial**, and coding-agent swarms and OpenClaw **Caution**. *verify*
+- **2026 (across the year):** Open-source personal-agent runtimes (e.g. [**OpenClaw**](https://openclaw.ai/), [**Hermes Agent**](https://github.com/NousResearch/hermes-agent)) grow quickly; coding agents and personal agents converge on the same architecture (scheduler + messaging + memory + tools). Microsoft consolidates AutoGen and Semantic Kernel into [**Microsoft Agent Framework**](https://learn.microsoft.com/en-us/agent-framework/overview); AutoGen goes into maintenance mode. Google [**ADK v2**](https://google.github.io/adk-docs/); [**Pydantic AI V2**](https://ai.pydantic.dev/). *verify versions*
+- **28 Jul 2026:** [**MCP spec 2026-07-28**](https://modelcontextprotocol.io) is stable: **stateless** (no `initialize` handshake, no session ID header), `server/discover`, multi round-trip requests, Tasks moved to an extension, Roots/Sampling/Logging deprecated, OAuth client registration changes (client ID metadata documents), and a 12-month deprecation notice policy.
+- **17 Aug 2026:** A2A joins AAIF. **22 Oct 2026:** [Agent Skills](https://agentskills.io/) joins AAIF.
 - **7 Dec 2026:** the **"Interoperable Context" letter**: OpenAI, Microsoft, NVIDIA and Notion commit to adopt and extend MCP, AGENTS.md, Agent Skills and Agent Plugins. It is a *promise and a working group, not a spec.* (Common error: reports claiming it includes A2A are wrong; it does not name A2A. Anthropic, Google and AWS were not signers.)
 - **Next:** MCP's next spec is targeted for **30 Mar 2027** (agentic messaging/webhooks, HTTP-native transport, agent identity and security, better primitives, SDK generation), on a six-month cadence thereafter.
 
@@ -237,7 +237,7 @@ Language models first learned to *predict text* (2017–2020), then to *follow i
 
 The building block: an LLM augmented with **retrieval, tools and memory**. Everything below composes this block.
 
-## 3.2 Five workflow patterns (Anthropic's taxonomy)
+## 3.2 Five workflow patterns ([Anthropic's taxonomy](https://www.anthropic.com/research/building-effective-agents))
 
 ### Pattern 1 — Prompt chaining
 Decompose a task into a fixed sequence; each LLM call processes the previous output; optional programmatic **gates** between steps.
@@ -269,7 +269,7 @@ One LLM generates; another evaluates and gives feedback; loop until good.
 
 ## 3.3 Agent patterns (inside a loop)
 
-### ReAct (Reason + Act)
+### [ReAct](https://arxiv.org/abs/2210.03629) (Reason + Act)
 ```
 Thought: I need the pod's status.
 Action: kubectl_get(pods, prod)
@@ -287,21 +287,21 @@ A planner produces a multi-step plan; an executor carries out steps; a re-planne
 - **Cons:** brittle if the plan assumptions break; needs a re-plan step.
 - Modern variant: a **to-do list tool** the agent edits as it goes (Claude Code uses this idea) so the plan lives in context and is updated, not frozen.
 
-### Reflection / self-critique (Reflexion)
+### Reflection / self-critique ([Reflexion](https://arxiv.org/abs/2303.11366))
 After an attempt, the agent critiques its output (or reads test failures), writes a lesson into memory, and retries.
 - Works best with an **external signal** (tests, validators). Pure self-critique without ground truth often agrees with itself.
 
-### Tree/graph search (Tree of Thoughts, LATS)
+### Tree/graph search ([Tree of Thoughts](https://arxiv.org/abs/2305.10601), LATS)
 Explore multiple candidate paths, score, prune. Expensive; used where backtracking is valuable (puzzles, hard planning). Rare in production.
 
-### Code-as-action (CodeAct, smolagents)
+### Code-as-action (CodeAct, [smolagents](https://huggingface.co/docs/smolagents/index))
 Instead of emitting JSON tool calls one at a time, the agent writes **code** that calls tools, loops and composes results.
 - **Pros:** fewer round trips, native control flow, data stays out of the context window (processed in the sandbox).
 - **Cons:** needs a sandbox; larger attack surface.
 - This is an important 2025–26 trend: presenting MCP tools as code APIs so agents compose them and avoid pushing every intermediate result through the model.
 
 ### Computer use / GUI agents
-The agent sees screenshots (or an accessibility tree/DOM) and emits clicks and keystrokes. Fragile and slow compared with APIs; use it when no API exists. Benchmarked by OSWorld and WebArena-style suites.
+The agent sees screenshots (or an accessibility tree/DOM) and emits clicks and keystrokes. Fragile and slow compared with APIs; use it when no API exists. Benchmarked by [OSWorld](https://arxiv.org/abs/2404.07972) and [WebArena](https://arxiv.org/abs/2307.13854)-style suites.
 
 ## 3.4 Multi-agent patterns
 
@@ -340,7 +340,7 @@ Context overflow or need isolation?                     → Add sub-agents.
 
 Key insight: **the model never runs code; it only produces text that the harness interprets as a request.** That is why validation, permissions and sandboxing live in the harness. Under the hood the model was trained (or the decoder is constrained) to produce schema-conformant JSON; with **structured outputs / constrained decoding** the schema can be enforced at generation time so the JSON is always valid (valid is not the same as correct).
 
-## 4.2 A complete raw tool loop (Anthropic API)
+## 4.2 A complete raw tool loop ([Anthropic API](https://docs.anthropic.com/en/docs/build-with-claude/tool-use))
 
 Memorise the *shape*; syntax details differ per vendor.
 
@@ -397,7 +397,7 @@ def run_agent(user_goal: str, max_steps: int = 10) -> str:
 print(run_agent("Do I need an umbrella in Bengaluru today?"))
 ```
 
-## 4.3 The same idea, OpenAI style
+## 4.3 The same idea, [OpenAI](https://developers.openai.com/api/docs/guides/function-calling) style
 
 ```python
 from openai import OpenAI
@@ -435,12 +435,12 @@ while True:
 |---|---|---|
 | **Parallel tool calls** | Model emits several calls in one turn | Cuts latency; they must be run concurrently and all results returned |
 | **Tool choice** | `auto`, `required/any`, force a specific tool, `none` | Control when tools are used; force structured extraction |
-| **Structured outputs** | Schema enforced at decode time | Valid JSON guaranteed; great for extraction and routing |
+| [**Structured outputs**](https://developers.openai.com/api/docs/guides/structured-outputs) | Schema enforced at decode time | Valid JSON guaranteed; great for extraction and routing |
 | **Strict mode** | Arguments must match schema exactly | Fewer malformed calls |
 | **Server-side tools** | Provider runs the tool (web search, code execution, file search) | Less harness code; less control |
 | **Tool search / deferred tools** | Load tool definitions on demand | Avoids stuffing hundreds of schemas in context |
 | **Programmatic tool calling** | The model writes code that calls tools in a sandbox | Fewer round trips, smaller context |
-| **Prompt caching** | Reuse the processed prefix (system prompt, tools) across calls | Large cost and latency savings in loops (cached input is much cheaper); keep the prefix stable |
+| [**Prompt caching**](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching) | Reuse the processed prefix (system prompt, tools) across calls | Large cost and latency savings in loops (cached input is much cheaper); keep the prefix stable |
 | **Interleaved thinking** | Reasoning between tool calls | Better multi-step decisions |
 
 ## 4.5 Designing good tools (the highest-leverage skill)
@@ -452,7 +452,7 @@ This is the **agent–computer interface (ACI)**: invest in it as much as in a U
 3. **Unambiguous parameters.** `user_id` not `user`. Use enums for fixed choices. Mark required fields.
 4. **Return meaningful, token-efficient results.** Natural-language identifiers beat opaque UUIDs for the model. Offer a `response_format: concise|detailed` switch. Paginate and truncate with a hint ("showing 20 of 340; refine the query").
 5. **Make errors instructive.** Not `Error 400`, but `"namespace 'prodd' not found. Closest match: 'prod'. Available: prod, staging."` Good errors let the model self-correct.
-6. **Poka-yoke (mistake-proofing).** Anthropic's SWE-bench team found requiring **absolute file paths** removed a whole class of errors after the agent changed directories. Design so wrong usage is hard.
+6. **Poka-yoke (mistake-proofing).** Anthropic's [SWE-bench](https://www.swebench.com/) team found requiring **absolute file paths** removed a whole class of errors after the agent changed directories. Design so wrong usage is hard.
 7. **Separate read and write.** Mark destructive tools and gate them with approvals.
 8. **Idempotency and dry-run.** Writes should be safe to retry; offer `dry_run=true`.
 9. **Test tools with the model.** Run many example tasks, read the transcripts, and iterate on descriptions. Treat tool descriptions as prompts, because they are.
@@ -467,7 +467,7 @@ This is the **agent–computer interface (ACI)**: invest in it as much as in a U
 | Infinite loop | No progress detection | Step limit; detect repeated identical calls; change strategy prompt |
 | Tool result floods context | Unbounded output | Truncate, paginate, summarise, write to file and return a path |
 | Silent partial failure | Swallowed exceptions | Return errors explicitly; never return empty success |
-| Prompt injection via tool output | Untrusted content treated as instructions | See Part 12 |
+| Prompt injection via tool output | Untrusted content treated as instructions | [See Part 12](#part-12--production-reliability-security-cost-deployment) |
 | Non-idempotent retry | Retried a write | Idempotency keys |
 
 ## 4.7 A reusable ReAct agent from scratch (framework-free, vendor-neutral)
@@ -543,13 +543,13 @@ Talk through: **max steps, loop detection, validation, size caps, approvals, tra
 
 | Standard | Solves | Origin | Governance now |
 |---|---|---|---|
-| **MCP** (Model Context Protocol) | Agent ↔ tools, data, prompts | Anthropic, Nov 2024 | Agentic AI Foundation (Linux Foundation), since 9 Dec 2025 |
-| **A2A** (Agent2Agent) | Agent ↔ agent across vendors/frameworks | Google, Apr 2025 | Linux Foundation (Jun 2025), then AAIF (17 Aug 2026); v1.0 in Mar 2026 |
-| **AGENTS.md** | Instructions for coding agents in a repo | OpenAI-led | AAIF founding project |
-| **Agent Skills** | Reusable instructions/scripts an agent loads on demand | Anthropic | AAIF since 22 Oct 2026 |
+| [**MCP**](https://modelcontextprotocol.io) (Model Context Protocol) | Agent ↔ tools, data, prompts | Anthropic, Nov 2024 | Agentic AI Foundation (Linux Foundation), since 9 Dec 2025 |
+| [**A2A**](https://a2a-protocol.org/) (Agent2Agent) | Agent ↔ agent across vendors/frameworks | Google, Apr 2025 | Linux Foundation (Jun 2025), then AAIF (17 Aug 2026); v1.0 in Mar 2026 |
+| [**AGENTS.md**](https://agents.md/) | Instructions for coding agents in a repo | OpenAI-led | AAIF founding project |
+| [**Agent Skills**](https://agentskills.io/) | Reusable instructions/scripts an agent loads on demand | Anthropic | AAIF since 22 Oct 2026 |
 | **Agent Plugins** | Bundles of skills, tools and settings | Named in the 7 Dec 2026 letter | No foundation page found (verify) |
-| **AG-UI** | Agent ↔ user-facing app (streaming UI events) | CopilotKit-led | Community |
-| **AP2 / Agentic Commerce Protocol** | Agent-initiated payments | Google / OpenAI-Stripe | Emerging |
+| [**AG-UI**](https://docs.ag-ui.com/) | Agent ↔ user-facing app (streaming UI events) | CopilotKit-led | Community |
+| [**AP2 / Agentic Commerce Protocol**](https://ap2-protocol.org/) | Agent-initiated payments | Google / OpenAI-Stripe | Emerging |
 | **ACP (IBM)** | Agent communication over REST | IBM/BeeAI | Merged into A2A (Aug 2025) |
 
 One-liner: **MCP is how an agent reaches things. A2A is how agents reach each other. Skills and AGENTS.md are how agents are taught. AG-UI is how agents talk to humans in apps. AP2 is how they pay.**
@@ -560,7 +560,7 @@ One-liner: **MCP is how an agent reaches things. A2A is how agents reach each ot
 - **Host:** the AI application (an IDE, a chat app, an agent) that contains the model.
 - **Client:** a connector inside the host that maintains a connection to one server.
 - **Server:** a program exposing capabilities.
-- **Messages:** JSON-RPC 2.0.
+- **Messages:** [JSON-RPC 2.0](https://www.jsonrpc.org/specification).
 - **Transports:** `stdio` (local subprocess) and **Streamable HTTP** (remote). The older HTTP+SSE transport is deprecated.
 
 ### Server primitives (what servers offer)
@@ -625,20 +625,20 @@ if __name__ == "__main__":
 - **Transport (v1.0):** data model defined in Protocol Buffers; bindings for **JSON-RPC 2.0, gRPC and HTTP+REST**; streaming and push notifications (webhooks) for long tasks.
 - **Auth:** declared in the Agent Card (OAuth 2.0, API keys, mTLS); hop-by-hop at the transport layer.
 - **Security research** (e.g. "A2ABreak" analysis) notes that A2A is designed for **coordination, not adversarial safety**: malicious agents, spoofed Agent Cards and spam are open concerns.
-- **Adoption:** native in Google ADK and Microsoft Agent Framework; adapters elsewhere. Over 50 organisations deployed Agent Cards by early 2026 (verify).
+- **Adoption:** native in [Google ADK](https://google.github.io/adk-docs/) and [Microsoft Agent Framework](https://learn.microsoft.com/en-us/agent-framework/overview); adapters elsewhere. Over 50 organisations deployed Agent Cards by early 2026 (verify).
 
 **MCP vs A2A, the distinction that matters:**
 > MCP is *vertical*: agent to tools. A2A is *horizontal*: agent to agent. A research agent uses MCP to read the web and databases; a planner agent uses A2A to delegate sub-tasks to specialist agents owned by other teams or vendors. They are complementary. Many teams do not need A2A at all until agents cross organisational or framework boundaries.
 
 ## 5.4 Agent Skills and AGENTS.md
 
-- **AGENTS.md:** a plain markdown file at the repo root with build commands, conventions, test instructions, gotchas. Read by coding agents (Codex, Cursor, Copilot and others; Claude Code uses `CLAUDE.md` and had not natively supported AGENTS.md as of early 2026 studies, verify). Evidence from studies: context files are the most widely adopted harness mechanism (61–100% of repositories across tools).
+- **AGENTS.md:** a plain markdown file at the repo root with build commands, conventions, test instructions, gotchas. Read by coding agents ([Codex](https://openai.com/codex/), [Cursor](https://cursor.com/), [Copilot](https://github.com/features/copilot) and others; [Claude Code](https://www.anthropic.com/claude-code) uses `CLAUDE.md` and had not natively supported AGENTS.md as of early 2026 studies, verify). Evidence from studies: context files are the most widely adopted harness mechanism (61–100% of repositories across tools).
 - **Agent Skills:** a folder with a `SKILL.md` (name, description, instructions) plus optional scripts and resources. The agent sees only the **name and description** up front and loads the full skill **on demand** (progressive disclosure), so hundreds of skills are possible without bloating context.
 - **Why it matters:** instructions and expertise become **portable, versionable, shareable** files rather than text locked in one product's settings. It is the "package manager" layer for agent behaviour.
 
 ## 5.5 AG-UI and AP2 (know the one-liners)
-- **AG-UI:** an event protocol for streaming agent state, tool progress and UI updates to a front end (so a web app can render "the agent is calling a tool" live).
-- **AP2 / Agentic Commerce Protocol:** how an agent can prove it is authorised to pay (signed mandates) and complete purchases. Early stage.
+- [**AG-UI**](https://docs.ag-ui.com/): an event protocol for streaming agent state, tool progress and UI updates to a front end (so a web app can render "the agent is calling a tool" live).
+- [**AP2 / Agentic Commerce Protocol**](https://ap2-protocol.org/): how an agent can prove it is authorised to pay (signed mandates) and complete purchases. Early stage.
 
 ---
 
@@ -646,7 +646,7 @@ if __name__ == "__main__":
 
 ## 6.1 Why RAG exists
 
-LLMs have a fixed training cutoff, cannot see private data, and hallucinate when they do not know. **Retrieval-Augmented Generation (RAG)** retrieves relevant passages at query time and places them in the prompt so the model answers from evidence.
+LLMs have a fixed training cutoff, cannot see private data, and hallucinate when they do not know. [**Retrieval-Augmented Generation (RAG)**](https://arxiv.org/abs/2005.11401) retrieves relevant passages at query time and places them in the prompt so the model answers from evidence.
 
 RAG vs fine-tuning vs long context:
 
@@ -654,7 +654,7 @@ RAG vs fine-tuning vs long context:
 |---|---|---|
 | **RAG** | Fresh or private knowledge, citations, large corpora, access control | Retrieval quality is the ceiling |
 | **Fine-tuning** | Style, format, domain behaviour, small-model distillation | Poor at injecting facts; stale; costly to update |
-| **Long context (stuff everything)** | Small corpora, one-off analysis | Cost and latency; "lost in the middle" degradation; no access control |
+| **Long context (stuff everything)** | Small corpora, one-off analysis | Cost and latency; ["lost in the middle"](https://arxiv.org/abs/2307.03172) degradation; no access control |
 
 Practical answer: **use RAG for knowledge, fine-tuning for behaviour, long context for convenience at small scale. They combine.**
 
@@ -676,11 +676,11 @@ QUERYING (online)
    - Structure-aware (by heading/section/paragraph): usually better.
    - Semantic chunking (split at topic shifts) and **parent–child** (retrieve small chunks, return the larger parent): good precision plus context.
    - Add **metadata** (title, section, date, source, ACLs) to every chunk.
-3. **Embeddings:** map text to vectors so semantic similarity is geometric (cosine or dot product). Choose by retrieval benchmark (MTEB-style) for the target language and domain; match dimension and cost; **use the same model for queries and documents.**
-4. **Index/store:** vector DB or extension (pgvector, Qdrant, Weaviate, Pinecone, Milvus, Elasticsearch/OpenSearch, FAISS locally). ANN indexes (HNSW, IVF) trade recall for speed.
+3. **Embeddings:** map text to vectors so semantic similarity is geometric (cosine or dot product). Choose by retrieval benchmark ([MTEB](https://github.com/embeddings-benchmark/mteb)-style) for the target language and domain; match dimension and cost; **use the same model for queries and documents.**
+4. **Index/store:** vector DB or extension ([pgvector](https://github.com/pgvector/pgvector), Qdrant, Weaviate, Pinecone, Milvus, Elasticsearch/OpenSearch, FAISS locally). ANN indexes (HNSW, IVF) trade recall for speed.
 5. **Retrieval:**
    - **Dense** (embeddings): semantic matches.
-   - **Sparse / lexical** (BM25): exact terms, IDs, error codes, rare words.
+   - **Sparse / lexical** ([BM25](https://en.wikipedia.org/wiki/Okapi_BM25)): exact terms, IDs, error codes, rare words.
    - **Hybrid** (both) fused with **Reciprocal Rank Fusion**: the strong default.
 6. **Reranking:** a cross-encoder (or LLM reranker) re-scores the top 50–100 candidates against the query. Often the biggest single quality gain.
 7. **Generation:** instruct the model to answer only from the context, cite sources, and say "not found" when evidence is missing.
@@ -692,13 +692,13 @@ QUERYING (online)
 | **Hybrid search + RRF** | Combine dense and BM25 ranks | Almost always |
 | **Reranking** | Cross-encoder re-scores candidates | Almost always |
 | **Query rewriting / decomposition** | Turn vague or multi-part questions into better sub-queries | Conversational or multi-hop |
-| **HyDE** | Generate a hypothetical answer and embed *that* | Short or abstract queries |
-| **Contextual retrieval** | Prepend an LLM-written situating context to each chunk before embedding and BM25 (Anthropic reported large retrieval-failure reductions, especially combined with BM25 and reranking) | Chunks that lose meaning out of context |
+| [**HyDE**](https://arxiv.org/abs/2212.10496) | Generate a hypothetical answer and embed *that* | Short or abstract queries |
+| **Contextual retrieval** | Prepend an LLM-written situating context to each chunk before embedding and BM25 ([Anthropic](https://www.anthropic.com/news/contextual-retrieval) reported large retrieval-failure reductions, especially combined with BM25 and reranking) | Chunks that lose meaning out of context |
 | **Parent-document / small-to-big** | Search small, return large | Long documents |
 | **Metadata filtering** | Filter by tenant, date, type before similarity | Multi-tenant, access control, freshness |
-| **GraphRAG** | Build a knowledge graph or community summaries; retrieve via graph | Global questions ("main themes across the corpus"), multi-hop relations |
-| **Multi-vector / late interaction (ColBERT-style)** | Token-level matching | Precision-sensitive search |
-| **Multimodal RAG** | Index images, tables, diagrams | Manuals, slides |
+| [**GraphRAG**](https://arxiv.org/abs/2404.16130) | Build a knowledge graph or community summaries; retrieve via graph | Global questions ("main themes across the corpus"), multi-hop relations |
+| **Multi-vector / late interaction ([ColBERT](https://arxiv.org/abs/2004.12832)-style)** | Token-level matching | Precision-sensitive search |
+| | **Multimodal RAG** | Index images, tables, diagrams | Manuals, slides |
 
 ## 6.4 Agentic RAG
 
@@ -706,7 +706,7 @@ Classic RAG is **one retrieval then one generation**, a fixed workflow. **Agenti
 
 - It decides **whether** to retrieve, **what** to search, **which source** (vector store, SQL, web, API), **how many times**, and **when evidence is sufficient.**
 - It can **decompose** multi-hop questions, **reformulate** failed searches, **verify** answers against sources and **fall back** to other tools.
-- Variants: **Self-RAG** (model critiques its own retrieval and generation), **Corrective RAG** (grades retrieved docs; if poor, re-searches or uses the web), **Adaptive RAG** (routes by query complexity).
+- Variants: [**Self-RAG**](https://arxiv.org/abs/2310.11511) (model critiques its own retrieval and generation), [**Corrective RAG**](https://arxiv.org/abs/2401.15884) (grades retrieved docs; if poor, re-searches or uses the web), [**Adaptive RAG**](https://arxiv.org/abs/2403.14403) (routes by query complexity).
 
 Trade-offs: higher recall on hard questions; costs more tokens and latency; harder to evaluate. **For simple FAQ lookup, classic hybrid RAG is cheaper and often better.** Search-as-a-tool is exactly how deep-research products and coding agents (grep, glob, read-file as "retrieval") work. Note the trend: coding agents often skip vector indexes entirely and use **just-in-time retrieval with grep and file reads**, because exact, fresh, structured search beats embeddings for code.
 
@@ -733,7 +733,7 @@ Evaluate **retrieval** and **generation** separately, then end to end.
 | **Generation** | **Faithfulness/groundedness** (claims supported by context), **answer relevance**, **correctness** vs reference, **citation accuracy**, completeness |
 | **System** | Latency, cost per query, refusal rate on unanswerable questions |
 
-Tools and frameworks: RAGAS, TruLens, DeepEval, Phoenix/LangSmith/Langfuse evals, or a custom LLM-as-judge with a rubric. Build a **golden set** of 50–200 real questions with expected sources; include unanswerable and adversarial cases. Benchmarks exist for company-internal knowledge RAG (e.g. EnterpriseRAG-Bench, 2026) and unstructured-knowledge agents (τ-Knowledge).
+Tools and frameworks: [RAGAS](https://docs.ragas.io/), [TruLens](https://www.trulens.org/), [DeepEval](https://deepeval.com/), [Phoenix](https://phoenix.arize.com/)/[LangSmith](https://www.langchain.com/langsmith)/[Langfuse](https://langfuse.com/) evals, or a custom LLM-as-judge with a rubric. Build a **golden set** of 50–200 real questions with expected sources; include unanswerable and adversarial cases. Benchmarks exist for company-internal knowledge RAG (e.g. EnterpriseRAG-Bench, 2026) and unstructured-knowledge agents (τ-Knowledge).
 
 ## 6.7 A compact working RAG (hybrid search + RRF), self-contained
 
@@ -814,7 +814,7 @@ An agent's performance is bounded by **what is in its context window at each ste
 
 ## 7.3 Techniques
 
-1. **Compaction:** when near the limit, summarise the history (keep decisions, open issues, key file paths, drop raw tool output) and continue with the summary. Claude Code uses a layered compaction pipeline (reported as five layers; verify) plus a hierarchy of `CLAUDE.md` memory files.
+1. **Compaction:** when near the limit, summarise the history (keep decisions, open issues, key file paths, drop raw tool output) and continue with the summary. Claude Code uses a layered compaction pipeline (reported as five layers; verify) plus a hierarchy of [`CLAUDE.md`](https://code.claude.com/docs/en/memory) memory files.
 2. **Tool-result clearing:** drop stale, bulky tool outputs once used. This is the lightest-touch form of compaction.
 3. **Structured note-taking / external memory:** the agent writes `NOTES.md` or a to-do list outside the window and re-reads it when needed. Persists across context resets and sessions.
 4. **Just-in-time retrieval:** keep lightweight references (paths, URLs, IDs) in context and load content with tools only when needed ("progressive disclosure"), instead of pre-loading everything.
@@ -824,7 +824,7 @@ An agent's performance is bounded by **what is in its context window at each ste
 8. **Memory write policies:** decide *what* to store (explicit facts, corrections), *when*, and how to **update or delete** (stale and contradictory memories are a real failure; privacy requires deletion).
 
 ## 7.4 Memory systems and products
-Frameworks such as **Mem0, Letta (formerly MemGPT), Zep, LangGraph's store, LlamaIndex memory** provide managed memory layers; the OS analogy of **MemGPT** (page information between a small "main" context and larger external storage) is a classic reference. Consumer assistants add user-visible memory with controls for viewing and deleting.
+Frameworks such as **[Mem0](https://mem0.ai/), [Letta](https://docs.letta.com/) (formerly MemGPT), [Zep](https://www.getzep.com/), [LangGraph's store](https://langchain-ai.github.io/langgraph/), LlamaIndex memory** provide managed memory layers; the OS analogy of [**MemGPT**](https://arxiv.org/abs/2310.08560) (page information between a small "main" context and larger external storage) is a classic reference. Consumer assistants add user-visible memory with controls for viewing and deleting.
 
 ## 7.5 In one line
 > "The context window is RAM; the filesystem or vector store is disk. The harness is the memory manager: it decides what stays resident, what is paged out as notes or summaries, and what is fetched just in time. Most agent failures are context-management failures rather than model failures."
@@ -852,8 +852,8 @@ The strongest predictor of whether agents work in a domain is **how cheaply a re
 
 ## 8.4 Multi-agent systems: a practical stance
 See Part 3.4. Key evidence points:
-- Anthropic's multi-agent research system (lead agent plus parallel sub-agents) substantially outperformed a single agent on breadth-first research evaluations, at roughly 15× the tokens of chat; token usage explained most of the performance variance. Good for value-per-task high, parallelisable work.
-- Cognition's counter-argument: parallel sub-agents lack shared context and make conflicting implicit decisions; prefer single-threaded agents with strong context management for coding.
+- [Anthropic's multi-agent research system](https://www.anthropic.com/research/multi-agent-research-system) (lead agent plus parallel sub-agents) substantially outperformed a single agent on breadth-first research evaluations, at roughly 15× the tokens of chat; token usage explained most of the performance variance. Good for value-per-task high, parallelisable work.
+- [Cognition's](https://cognition.com/blog/dont-build-multi-agents) counter-argument: parallel sub-agents lack shared context and make conflicting implicit decisions; prefer single-threaded agents with strong context management for coding.
 - A 2026 demonstration of sixteen agents building a working C compiler over two weeks (reported at ~US$20,000 of API cost) shows what is possible with heavy automation and a strong verifier (a test suite), and the cost. *verify before quoting*.
 - **Failure modes:** coordination overhead, duplicated work, conflicting edits, error propagation, "telephone game" summarisation loss, unbounded spawning. **Mitigations:** clear task boundaries, shared artifacts (files/branches/worktrees) rather than chat, orchestrator owns synthesis, budgets per agent, independent reviewer.
 
@@ -868,20 +868,20 @@ Agents now run for hours: scheduled "heartbeat" runs, event triggers (webhooks, 
 
 | Framework / SDK | Owner | Core idea | Strengths | Watch-outs |
 |---|---|---|---|---|
-| **OpenAI Agents SDK** | OpenAI | Minimal primitives: Agents, Tools, Handoffs, Guardrails, Sessions, Tracing; sandboxed tools; MCP | Lowest friction with OpenAI models; clean handoffs and built-in tracing | Best experience on OpenAI; others via adapters |
-| **Claude Agent SDK** | Anthropic | Claude Code's harness as a library: file/shell tools, subagents, hooks, skills, MCP, permissions, compaction | Deep MCP integration; battle-tested coding/ops harness | Claude-centric; A2A via adapters |
-| **LangGraph** (+ LangChain) | LangChain | Agents as **stateful graphs**: nodes, edges, checkpoints, interrupts | Durable execution, human-in-the-loop, time travel, streaming, big ecosystem | More boilerplate; abstraction learning curve |
-| **Google ADK** | Google | Hierarchical agents, workflow agents (sequential/parallel/loop), multimodal, **A2A**, Vertex/Gemini; v2 in 2026 | Strong on Google Cloud; native A2A | GCP-leaning |
-| **Microsoft Agent Framework** | Microsoft | Successor combining AutoGen's multi-agent ideas and Semantic Kernel; .NET and Python; A2A and MCP | Enterprise, Azure integration (state, observability) | Newer; **AutoGen is in maintenance mode** |
-| **CrewAI** | CrewAI | Role-based "crews" of agents and tasks, plus Flows | Quick multi-agent prototypes, readable | Less control for complex flows |
-| **LlamaIndex** | LlamaIndex | Data and RAG first; agent workflows | Document parsing, indexing, retrieval | Less general than graph frameworks |
-| **Pydantic AI (V2)** | Pydantic | Type-safe, Python-native agents; validated structured outputs; capabilities | Developer ergonomics; strong typing | Newer ecosystem |
-| **smolagents** | Hugging Face | Minimal; **code-as-action** agents | Simple, open models | Needs sandbox for code |
-| **DSPy** | Stanford | Declarative programs and *optimisers* that tune prompts/weights | Systematic prompt optimisation, eval-driven | Different mental model |
-| **Mastra / Vercel AI SDK** | Community / Vercel | TypeScript agent and workflow tooling | Great for JS/TS stacks | Younger |
-| **Semantic Kernel** | Microsoft | Plugin-based SDK | Enterprise .NET | Being folded into Agent Framework |
-| **Letta / Mem0 / Zep** | Various | Memory layers | Long-term memory | Add complexity |
-| **OpenHands, Aider, Cline, Goose** | Open source | Ready-made coding agents | Self-hostable | — |
+| [**OpenAI Agents SDK**](https://openai.github.io/openai-agents-python/) | OpenAI | Minimal primitives: Agents, Tools, Handoffs, Guardrails, Sessions, Tracing; sandboxed tools; MCP | Lowest friction with OpenAI models; clean handoffs and built-in tracing | Best experience on OpenAI; others via adapters |
+| [**Claude Agent SDK**](https://platform.claude.com/docs/en/agent-sdk/overview) | Anthropic | Claude Code's harness as a library: file/shell tools, subagents, hooks, skills, MCP, permissions, compaction | Deep MCP integration; battle-tested coding/ops harness | Claude-centric; A2A via adapters |
+| [**LangGraph**](https://langchain-ai.github.io/langgraph/) (+ LangChain) | LangChain | Agents as **stateful graphs**: nodes, edges, checkpoints, interrupts | Durable execution, human-in-the-loop, time travel, streaming, big ecosystem | More boilerplate; abstraction learning curve |
+| [**Google ADK**](https://google.github.io/adk-docs/) | Google | Hierarchical agents, workflow agents (sequential/parallel/loop), multimodal, **A2A**, Vertex/Gemini; v2 in 2026 | Strong on Google Cloud; native A2A | GCP-leaning |
+| [**Microsoft Agent Framework**](https://learn.microsoft.com/en-us/agent-framework/overview) | Microsoft | Successor combining AutoGen's multi-agent ideas and Semantic Kernel; .NET and Python; A2A and MCP | Enterprise, Azure integration (state, observability) | Newer; **AutoGen is in maintenance mode** |
+| [**CrewAI**](https://docs.crewai.com/) | CrewAI | Role-based "crews" of agents and tasks, plus Flows | Quick multi-agent prototypes, readable | Less control for complex flows |
+| [**LlamaIndex**](https://docs.llamaindex.ai/) | LlamaIndex | Data and RAG first; agent workflows | Document parsing, indexing, retrieval | Less general than graph frameworks |
+| [**Pydantic AI (V2)**](https://ai.pydantic.dev/) | Pydantic | Type-safe, Python-native agents; validated structured outputs; capabilities | Developer ergonomics; strong typing | Newer ecosystem |
+| [**smolagents**](https://huggingface.co/docs/smolagents/index) | Hugging Face | Minimal; **code-as-action** agents | Simple, open models | Needs sandbox for code |
+| [**DSPy**](https://arxiv.org/abs/2310.03714) | Stanford | Declarative programs and *optimisers* that tune prompts/weights | Systematic prompt optimisation, eval-driven | Different mental model |
+| [**Mastra**](https://mastra.ai/) / [**Vercel AI SDK**](https://ai-sdk.dev/) | Community / Vercel | TypeScript agent and workflow tooling | Great for JS/TS stacks | Younger |
+| [**Semantic Kernel**](https://learn.microsoft.com/en-us/semantic-kernel/) | Microsoft | Plugin-based SDK | Enterprise .NET | Being folded into Agent Framework |
+| [**Letta**](https://docs.letta.com/) / [**Mem0**](https://mem0.ai/) / [**Zep**](https://www.getzep.com/) | Various | Memory layers | Long-term memory | Add complexity |
+| [**OpenHands**](https://github.com/All-Hands-AI/OpenHands), [**Aider**](https://aider.chat/), [**Cline**](https://cline.bot/), [**Goose**](https://block.github.io/goose/) | Open source | Ready-made coding agents | Self-hostable | — |
 
 All ten mainstream frameworks reviewed in a Nov 2026 comparison supported MCP; **A2A** was native in Microsoft Agent Framework and Google ADK and available via adapters elsewhere. In 2026 the lock-in has shifted from the framework to **protocol coverage and observability.**
 
@@ -891,7 +891,7 @@ DSPy is a framework where a program is written as ordinary steps - *modules* - a
 
 There are three kinds of parameter an optimiser can fill:
 
-1. **Demonstrations** - good few-shot examples, found by running the program and keeping the runs that score well (`BootstrapFewShot`, `BootstrapRS`).
+1. **Demonstrations** - good few-shot examples, found by running the program and keeping the runs that score well ([`BootstrapFewShot`](https://dspy.ai/api/optimizers/BootstrapFewShot/), `BootstrapRS`).
 2. **Instructions** - the natural-language wording of the prompt, proposed and scored by a search (`MIPROv2`), by a language model reflecting on what failed (`GEPA`), or by simpler coordinate search (`COPRO`). This is where most teams stop.
 3. **Weights** - the model's own parameters, changed by actual training. This is what the table's "prompts/weights" points at.
 
@@ -907,7 +907,7 @@ So "tuning weights" is nothing more exotic than **training the model on its own 
 
 **`GRPO`** is the online version of the same idea: the program runs, the metric scores the outputs, and the weights are updated to make high-scoring outputs more likely and low-scoring ones less likely - a policy-gradient method, the family behind reinforcement learning for language models. **`BetterTogether`** alternates the two kinds: prompt optimisation, then weight tuning, then prompt optimisation again, because each improves the starting point for the other.
 
-**The practical caution.** Prompt-only optimisers work with any model, including closed APIs; weight tuning needs a model that can actually be fine-tuned. It costs training compute on top of token cost, and the gain over a well-optimised prompt is often small, sometimes negative - DSPy's own documentation calls fine-tuning "the last lever, not the first".
+**The practical caution.** Prompt-only optimisers work with any model, including closed APIs; weight tuning needs a model that can actually be fine-tuned. It costs training compute on top of token cost, and the gain over a well-optimised prompt is often small, sometimes negative - [DSPy's own documentation](https://dspy.ai/) calls fine-tuning "the last lever, not the first".
 
 ## 9.2 How to choose
 
@@ -1035,7 +1035,7 @@ agent.run("Which pods are unhealthy in prod?")
 ```
 
 ## 9.8 Observability and eval platforms
-**LangSmith, Langfuse, Arize Phoenix, Braintrust, Weights & Biases Weave, Helicone, OpenTelemetry GenAI semantic conventions.** Capabilities: trace trees of each run (LLM calls, tool calls, latency, tokens, cost), datasets, experiments, online evals, prompt versioning, human annotation. **OpenTelemetry** is the vendor-neutral standard, which suits existing observability practice (spans for each step; attributes for model, tokens, tool name; trace ID propagated through services).
+[**LangSmith**](https://www.langchain.com/langsmith), [**Langfuse**](https://langfuse.com/), [**Arize Phoenix**](https://phoenix.arize.com/), [**Braintrust**](https://www.braintrust.dev/), [**Weights & Biases Weave**](https://www.wandb.ai/), [**Helicone**](https://www.helicone.ai/), [**OpenTelemetry GenAI semantic conventions**](https://opentelemetry.io/docs/specs/semconv/). Capabilities: trace trees of each run (LLM calls, tool calls, latency, tokens, cost), datasets, experiments, online evals, prompt versioning, human annotation. **OpenTelemetry** is the vendor-neutral standard, which suits existing observability practice (spans for each step; attributes for model, tokens, tool name; trace ID propagated through services).
 
 ---
 
@@ -1047,9 +1047,9 @@ agent.run("Which pods are unhealthy in prod?")
 
 | Lab | Agent-relevant products and contributions |
 |---|---|
-| **Anthropic** | Claude models; **Claude Code** (terminal-native coding agent with the deepest programmable harness: hooks, skills, subagents, plugins, 1M-token context in recent models); **Claude Agent SDK**; **MCP** and **Agent Skills** (both donated to AAIF); computer use; Claude in Chrome / Excel / Cowork-style knowledge-work agents; "Building effective agents" and context-engineering guidance |
-| **OpenAI** | GPT-5.x models; **Codex** (CLI, cloud and IDE; open-source MIT CLI harness); **Agents SDK**, Responses API, AgentKit; ChatGPT agent and deep research; **AGENTS.md**; coined/popularised *harness engineering* (Feb 2026) |
-| **Google / DeepMind** | Gemini 3.x; **A2A** protocol; **ADK** (v2); Gemini CLI; Jules; Project Mariner and Deep Research; AP2 payments protocol |
+| [**Anthropic**](https://www.anthropic.com/) | Claude models; **Claude Code** (terminal-native coding agent with the deepest programmable harness: hooks, skills, subagents, plugins, 1M-token context in recent models); **Claude Agent SDK**; **MCP** and **Agent Skills** (both donated to AAIF); computer use; Claude in Chrome / Excel / Cowork-style knowledge-work agents; "Building effective agents" and context-engineering guidance |
+| [**OpenAI**](https://openai.com/) | GPT-5.x models; [**Codex**](https://openai.com/codex/) (CLI, cloud and IDE; open-source MIT CLI harness); **Agents SDK**, Responses API, AgentKit; ChatGPT agent and deep research; **AGENTS.md**; coined/popularised *harness engineering* (Feb 2026) |
+| **Google / [DeepMind](https://deepmind.google/)** | Gemini 3.x; **A2A** protocol; **ADK** (v2); Gemini CLI; Jules; Project Mariner and Deep Research; AP2 payments protocol |
 | **Microsoft** | **Microsoft Agent Framework** (AutoGen + Semantic Kernel successor), GitHub Copilot coding agent, Copilot Studio, Azure AI Foundry; co-signer of the Dec 2026 Interoperable Context letter |
 | **Meta, xAI, Mistral, Amazon (Bedrock AgentCore, Strands Agents, Kiro), NVIDIA (NeMo, Nemotron, agent toolkits)** | Models and platforms; NVIDIA signed the Dec letter |
 | **Open-weight labs** (DeepSeek, Alibaba Qwen, Moonshot Kimi, Zhipu GLM, Xiaomi MiMo, others) | Strong agentic open models; open Claude-Code-compatible harnesses (e.g. Xiaomi's OpenClaw-based deployments, Qwen Code, Kimi CLI) |
@@ -1058,8 +1058,8 @@ agent.run("Which pods are unhealthy in prod?")
 
 | Surface | Examples | Notes |
 |---|---|---|
-| **Terminal/CLI** | Claude Code, Codex CLI, Gemini CLI, Aider, OpenHands, Goose, Cline, OpenCode | The CLI became a primary agent work surface in 2025; most support MCP |
-| **IDE** | Cursor, GitHub Copilot (agent mode), Windsurf, JetBrains AI | In-editor agents; Cursor ships rules, MCP, hooks, skills, subagents and cloud agents |
+| **Terminal/CLI** | [Claude Code](https://www.anthropic.com/claude-code), [Codex CLI](https://openai.com/codex/), Gemini CLI, [Aider](https://aider.chat/), [OpenHands](https://github.com/All-Hands-AI/OpenHands), [Goose](https://block.github.io/goose/), [Cline](https://cline.bot/), [OpenCode](https://opencode.ai/) | The CLI became a primary agent work surface in 2025; most support MCP |
+| **IDE** | [Cursor](https://cursor.com/), [GitHub Copilot](https://github.com/features/copilot) (agent mode), Windsurf, JetBrains AI | In-editor agents; Cursor ships rules, MCP, hooks, skills, subagents and cloud agents |
 | **Cloud / async** | Devin (Cognition), Codex Cloud, Cursor cloud agents, Copilot coding agent, Jules | Each task in an isolated VM or container; produce PRs; parallel |
 | **Open-source runtimes** | OpenClaw, Hermes Agent (Nous Research) | General personal-agent runtimes with schedulers, messaging and memory; coding and personal agents are converging |
 
@@ -1116,7 +1116,7 @@ Observed trends: **harness convergence** (a source-code study of eleven harnesse
 
 **pass@k vs pass^k (memorise):**
 - *pass@k:* probability that **at least one** of k attempts succeeds. Rewards luck; fine for "can it ever solve this."
-- *pass^k:* probability that **all k** attempts succeed. Measures reliability. If a single attempt succeeds 80% of the time, pass^8 is only about 17% (0.8^8). That is the number a customer-support or ops deployment cares about. It comes from τ-bench.
+- *pass^k:* probability that **all k** attempts succeed. Measures reliability. If a single attempt succeeds 80% of the time, pass^8 is only about 17% (0.8^8). That is the number a customer-support or ops deployment cares about. It comes from [τ-bench](https://github.com/sierra-research/tau-bench).
 
 ```python
 from math import comb
@@ -1136,19 +1136,19 @@ print(pass_pow_k(10, 8, 4))    # ~0.33  <- reliability is much lower
 
 | Domain | Benchmark | What it tests | Grading | Status / caveats |
 |---|---|---|---|---|
-| **Coding** | **SWE-bench Verified** (Princeton; 500 human-validated Python issues; OpenAI curated) | Fix real GitHub issues | Hidden unit tests | **Near saturation; contamination concerns; OpenAI publicly stopped evaluating on it (Feb 2026)**; scores for top models reported around 88–94% in spring 2026 (verify) |
-| | **SWE-bench Pro** (731 tasks public set) and variants (ProMax, Multi-SWE, Live) | Harder, more diverse, multilingual, less contaminated | Tests | The successor in frontier reports; top reported ~78% in May 2026 (verify) |
-| | **Terminal-Bench 2.0 / 2.1** (Stanford and Laude Institute; 89 tasks) | Real Linux terminal work: builds, debugging, ops, scripting | Final container-state assertions | Active, strong real-shell signal; top reported 80%+ at spring/autumn 2026 with the best harnesses; *same model varies ~13–19 points across harnesses*; leaderboard integrity updates have been issued |
+| **Coding** | [**SWE-bench Verified**](https://www.swebench.com/) (Princeton; 500 human-validated Python issues; OpenAI curated) | Fix real GitHub issues | Hidden unit tests | **Near saturation; contamination concerns; OpenAI publicly stopped evaluating on it (Feb 2026)**; scores for top models reported around 88–94% in spring 2026 (verify) |
+| | [**SWE-bench Pro**](https://www.swebench.com/) (731 tasks public set) and variants (ProMax, Multi-SWE, Live) | Harder, more diverse, multilingual, less contaminated | Tests | The successor in frontier reports; top reported ~78% in May 2026 (verify) |
+| | [**Terminal-Bench 2.0 / 2.1**](https://www.tbench.ai/) (Stanford and Laude Institute; 89 tasks) | Real Linux terminal work: builds, debugging, ops, scripting | Final container-state assertions | Active, strong real-shell signal; top reported 80%+ at spring/autumn 2026 with the best harnesses; *same model varies ~13–19 points across harnesses*; leaderboard integrity updates have been issued |
 | | SWE-Lancer, DevOps-Gym, FDE-Bench, others | Freelance tasks, ops and environment config | Varies | Relevant to DevOps work |
-| **Tool use / policy-following** | **τ-bench → τ²-bench → τ³-bench** (Sierra) | Customer-service agent under written policy with a simulated user (retail, airline, telecom, banking via τ-Knowledge) | Final DB diff; **pass^k** | Hard to game; the best reliability signal |
+| **Tool use / policy-following** | [**τ-bench → τ²-bench → τ³-bench**](https://github.com/sierra-research/tau-bench) (Sierra) | Customer-service agent under written policy with a simulated user (retail, airline, telecom, banking via τ-Knowledge) | Final DB diff; **pass^k** | Hard to game; the best reliability signal |
 | | **MCPMark and MCP-based suites** | Tool use across real MCP servers | Execution checks | Tracks protocol-era tool use |
-| **Computer use** | **OSWorld (-Verified)** (HKU; 369 cross-app Ubuntu VM tasks) | GUI + files + CLI | VM-state scripts | De facto desktop benchmark; scores approaching human baseline in 2026 reports |
-| | **WebArena, VisualWebArena, BrowserGym** | Web navigation | Page state | Browser-agent leaderboards |
-| **General assistants / research** | **GAIA** (Meta/HF; 466 questions, 165 in the validation split used by many) | Multi-step questions needing browsing, files, code | Exact match | Huge gap between a raw model and a full system with tools; top agents score well above 70% |
-| | **BrowseComp** (OpenAI), Humanity's Last Exam (HLE), deep-research evals | Hard-to-find facts; frontier reasoning | Exact match / rubric | Deep research headline numbers |
+| **Computer use** | [**OSWorld (-Verified)**](https://os-world.github.io/) (HKU; 369 cross-app Ubuntu VM tasks) | GUI + files + CLI | VM-state scripts | De facto desktop benchmark; scores approaching human baseline in 2026 reports |
+| | [**WebArena**](https://webarena.dev/), VisualWebArena, BrowserGym | Web navigation | Page state | Browser-agent leaderboards |
+| **General assistants / research** | [**GAIA**](https://huggingface.co/datasets/gaia-benchmark/GAIA) (Meta/HF; 466 questions, 165 in the validation split used by many) | Multi-step questions needing browsing, files, code | Exact match | Huge gap between a raw model and a full system with tools; top agents score well above 70% |
+| | [**BrowseComp**](https://openai.com/index/browsecomp/) (OpenAI), Humanity's Last Exam (HLE), deep-research evals | Hard-to-find facts; frontier reasoning | Exact match / rubric | Deep research headline numbers |
 | **Enterprise** | **TheAgentCompany**, **ORGWorld**, SOP-Bench, EnterpriseRAG-Bench | Agents as coworkers in simulated companies; SOP adherence | Checkpoints | Tests realistic collaboration |
 | **Reliability** | HAL (Holistic Agent Leaderboard), HAL Reliability Dashboard, ReliabilityBench | Cost, speed and reliability under stress | Multi | Cross-harness comparisons |
-| **Safety** | AgentDojo, prompt-injection and agent-red-teaming suites | Injection success rate | Attack success | Needed for security claims |
+| **Safety** | [AgentDojo](https://github.com/ethz-spylab/agentdojo), prompt-injection and agent-red-teaming suites | Injection success rate | Attack success | Needed for security claims |
 
 **Four points to read between the lines:**
 1. **Saturation and contamination:** when a benchmark tops out and its tasks leak into training data, it stops discriminating. Prefer fresher or private evals, and keep a private set.
@@ -1182,7 +1182,7 @@ Biases: position bias, verbosity bias, self-preference, leniency. Mitigate with 
 | **Loops and runaway cost** | Step, token, time and tool-call budgets; loop detection; kill switch |
 | **Transient failures** | Retries with exponential backoff and jitter; timeouts; circuit breakers on tools |
 | **Idempotency** | Idempotency keys on writes; safe retries; dry-run |
-| **Durability** | Checkpoint state each step (LangGraph checkpointers, workflow engines such as Temporal); resume after crash or approval wait |
+| **Durability** | Checkpoint state each step ([LangGraph](https://langchain-ai.github.io/langgraph/) checkpointers, workflow engines such as [Temporal](https://temporal.io/)); resume after crash or approval wait |
 | **Determinism where possible** | Low temperature for tool steps; structured outputs; validate every output against schema |
 | **Fallbacks** | Model fallback chain; degrade to workflow or human handoff |
 | **Graceful escalation** | Confidence thresholds; "ask a human" tool; clear failure messages |
@@ -1197,12 +1197,12 @@ The central problem: **an LLM cannot reliably distinguish instructions from data
 |---|---|---|
 | **Direct prompt injection** | User tries to override instructions | Treat the system prompt as non-secret; enforce policy in code, not in text |
 | **Indirect prompt injection** | Malicious instructions hidden in web pages, emails, documents, tool results, MCP descriptions | Treat all external content as untrusted data; separate privilege; do not let untrusted content trigger privileged tools |
-| **The "lethal trifecta"** (Simon Willison's framing) | An agent that has (1) access to private data, (2) exposure to untrusted content and (3) a channel to exfiltrate | **Remove at least one leg.** For example, no outbound network or no private data in the untrusted-content agent |
+| **The "lethal trifecta"** ([Simon Willison](https://simonwillison.net/2025/jun/16/the-lethal-trifecta/)'s framing) | An agent that has (1) access to private data, (2) exposure to untrusted content and (3) a channel to exfiltrate | **Remove at least one leg.** For example, no outbound network or no private data in the untrusted-content agent |
 | **Excessive agency** | Agent has more permissions than the task needs | Least privilege, scoped credentials per task, read-only by default |
 | **Confused deputy** | Agent uses its broad credentials on behalf of an attacker | User-delegated tokens (OAuth on-behalf-of), per-user authorisation checks in tools |
 | **Tool/MCP supply chain** | Poisoned tool descriptions, rug pulls, malicious packages | Allow-list, pin versions, registry-verified publishers, sandbox servers, review descriptions |
 | **Data exfiltration** | Rendering links or images with secrets in URLs; tool calls to attacker endpoints | Egress filtering; block markdown image/URL auto-render of untrusted content; DLP |
-| **Code execution risks** | Agent-generated code runs with host privileges | Sandboxes (containers, gVisor, Firecracker microVMs), no ambient credentials, resource limits |
+| **Code execution risks** | Agent-generated code runs with host privileges | Sandboxes (containers, [gVisor](https://gvisor.dev/), [Firecracker microVMs](https://firecracker-microvm.github.io/)), no ambient credentials, resource limits |
 | **Memory poisoning** | Malicious content stored in long-term memory | Validate writes, provenance, allow deletion and review |
 | **Overreliance / hallucination** | Users trust wrong output | Citations, confidence, human review on high-stakes outputs |
 | **Identity** | Agents acting without clear identity | Workload identity, per-agent credentials, audit logs (a 2026 MCP roadmap priority) |
@@ -1224,7 +1224,7 @@ The central problem: **an LLM cannot reliably distinguish instructions from data
 
 ## 12.4 Observability
 
-- **Trace every run** as a tree: root span (task) → LLM call spans (model, prompt version, tokens, latency) → tool spans (name, args, result size, error). Use **OpenTelemetry**; export to Langfuse, LangSmith, Phoenix, Datadog, Grafana or another backend.
+- **Trace every run** as a tree: root span (task) → LLM call spans (model, prompt version, tokens, latency) → tool spans (name, args, result size, error). Use **OpenTelemetry**; export to [Langfuse](https://langfuse.com/), [LangSmith](https://www.langchain.com/langsmith), [Phoenix](https://phoenix.arize.com/), [Datadog](https://www.datadoghq.com/), [Grafana](https://grafana.com/) or another backend.
 - **Log redacted** prompts and outputs (PII handling, retention policy).
 - **Dashboards:** success rate, step count distribution, cost per task, tool error rates, escalation rate, latency percentiles, loop-detector hits.
 - **Replay:** ability to re-run a trace with a new prompt or model for debugging and regression testing.
@@ -1248,21 +1248,21 @@ Users / events
   cost, keys)]
         │
         ▼
- Model providers / self-hosted models (vLLM, KServe)
+ Model providers / self-hosted models ([vLLM](https://docs.vllm.ai/), [KServe](https://kserve.github.io/website/))
 ```
 
 Points to make:
 - **Stateless agent workers + external state** → horizontal scaling; MCP's new **stateless** protocol fits this model.
-- **LLM gateway** (LiteLLM-style, or a service mesh egress): central keys, routing, retries, caching, budgets, logging.
-- **Sandboxing code execution:** ephemeral pods with no service-account token, NetworkPolicy egress deny-by-default, resource limits, gVisor/Kata/Firecracker for stronger isolation.
+- **LLM gateway** ([LiteLLM](https://docs.litellm.ai/)-style, or a service mesh egress): central keys, routing, retries, caching, budgets, logging.
+- **Sandboxing code execution:** ephemeral pods with no service-account token, NetworkPolicy egress deny-by-default, resource limits, [gVisor](https://gvisor.dev/)/[Kata](https://katacontainers.io/)/[Firecracker](https://firecracker-microvm.github.io/) for stronger isolation.
 - **Least-privilege identity:** per-agent ServiceAccount, short-lived credentials, RBAC scoped to the task (relevant to agents that operate a cluster: dry-run, namespace-scoped, change windows, approval for mutating verbs).
-- **Service mesh (Istio) policy** for east-west traffic between agents and tool servers: mTLS, authorisation policies, and audit.
-- **Queues and workers** for long-running agents; timeouts and dead-letter handling; **Temporal-style durable execution** for resumability.
-- **Observability stack:** OpenTelemetry traces + Prometheus metrics (tokens, cost, success) + structured logs.
+- **Service mesh ([Istio](https://istio.io/)) policy** for east-west traffic between agents and tool servers: mTLS, authorisation policies, and audit.
+- **Queues and workers** for long-running agents; timeouts and dead-letter handling; **[Temporal](https://temporal.io/)-style durable execution** for resumability.
+- **Observability stack:** [OpenTelemetry](https://opentelemetry.io/docs/specs/semconv/) traces + [Prometheus](https://prometheus.io/) metrics (tokens, cost, success) + structured logs.
 - **GitOps and eval gates:** prompts, tool definitions and policies in Git; CI runs the agent eval suite before rollout; canary by model or prompt version.
 
 ## 12.6 Governance and compliance (brief)
-Data residency and retention; PII redaction; audit trails; model and vendor risk; human oversight for consequential decisions; documenting intended use and limits; alignment with frameworks such as NIST AI RMF, ISO/IEC 42001 and, where applicable, the EU AI Act. Security and legal should be involved early.
+Data residency and retention; PII redaction; audit trails; model and vendor risk; human oversight for consequential decisions; documenting intended use and limits; alignment with frameworks such as [NIST AI RMF](https://www.nist.gov/itl/ai-risk-management-framework), ISO/IEC 42001 and, where applicable, the [EU AI Act](https://artificialintelligenceact.eu/). Security and legal should be involved early.
 
 ## 12.7 Open problems (good "what's next" material)
 1. **Reliable long-horizon execution** (hours to days) without drift.
@@ -1301,7 +1301,7 @@ Tool definitions (name, description, JSON schema) are sent; the model emits a st
 pass@k is the probability at least one of k attempts succeeds; pass^k is the probability all k succeed. For production reliability pass^k matters: an 80% per-attempt success rate gives only ~17% pass^8. It comes from τ-bench.
 
 **7. What does "harness" mean and why does it matter?**
-Everything around the model: context management, tool execution, loop control, memory, compaction, permissions, logging. Studies hold the model fixed and show harness changes moving scores by roughly 15–19 points on Terminal-Bench. So the agent's quality is a system property, not just a model property.
+Everything around the model: context management, tool execution, loop control, memory, compaction, permissions, logging. Studies hold the model fixed and show harness changes moving scores by roughly 15–19 points on [Terminal-Bench](https://www.tbench.ai/). So the agent's quality is a system property, not just a model property.
 
 **8. What is context engineering?**
 Curating the smallest high-signal set of tokens in the window at each step: instructions, tool schemas, retrieved data, history, memory. It replaced "prompt engineering" for agents because the prompt is only one input among many and long loops fill the window with tool output.
@@ -1320,7 +1320,7 @@ Return them to the model as structured, actionable text (what failed, why, what 
 **12. What is MCP and why did it win?**
 An open protocol (JSON-RPC) for connecting AI hosts to tools, data resources and prompts exposed by servers. It collapses N×M custom integrations into N+M, is vendor-neutral under the Agentic AI Foundation, and has a huge server ecosystem. Costs: tool-definition bloat and security risks.
 
-**13. What changed in the July 2026 MCP spec?**
+**13. What changed in the July 2026 [MCP spec](https://modelcontextprotocol.io)?**
 It became stateless: no `initialize` handshake or session header, `server/discover`, multi round-trip requests, Tasks moved to an extension, Roots/Sampling/Logging deprecated, OAuth client-registration changes, and a 12-month deprecation policy. Stateless matters operationally: servers scale horizontally behind a load balancer.
 
 **14. MCP vs A2A?**
@@ -1393,7 +1393,7 @@ Prompt chaining, routing, parallelisation (sectioning, voting), orchestrator–w
 Default to a single agent with good tools and context management. Go multi-agent when work parallelises and is read-heavy, when context would overflow, or when isolation is needed (permissions, independent review). Write-heavy parallel edits conflict, and sub-agents lose shared context. Anthropic's research system gained from parallelism at ~15× tokens; Cognition argued against multi-agent for coding.
 
 **35. How should a human-in-the-loop flow be designed?**
-Approve actions, not thoughts; show the exact operation and diff; scope approvals (specific commands and environments); persist state so the agent can pause and resume (LangGraph interrupts, durable workflows); auto-allow read-only; keep audit logs; avoid approval fatigue.
+Approve actions, not thoughts; show the exact operation and diff; scope approvals (specific commands and environments); persist state so the agent can pause and resume ([LangGraph](https://langchain-ai.github.io/langgraph/) interrupts, durable workflows); auto-allow read-only; keep audit logs; avoid approval fatigue.
 
 **36. Plan-and-execute vs ReAct?**
 Plan-and-execute gives an inspectable, approvable plan and fewer planning calls but is brittle without re-planning. ReAct adapts each step but can wander. A to-do list tool combines both.
@@ -1430,7 +1430,7 @@ A framework where module signatures are declared and optimisers tune prompts, fe
 Define success as automatically checkable end-state outcomes; sandbox and reset environments; run each task multiple times; report success rate, pass^k, cost and steps; grade trajectory for policy violations and waste; read transcripts and cluster failures; run as CI regression; add online monitoring.
 
 **46. Name key agent benchmarks.**
-SWE-bench Verified/Pro (coding), Terminal-Bench 2.x (terminal), τ/τ²/τ³-bench (policy-following tool use with pass^k), OSWorld (desktop), WebArena (web), GAIA and BrowseComp (research assistants), TheAgentCompany/ORGWorld (enterprise), AgentDojo (security).
+[SWE-bench Verified/Pro](https://www.swebench.com/) (coding), [Terminal-Bench 2.x](https://www.tbench.ai/) (terminal), [τ/τ²/τ³-bench](https://github.com/sierra-research/tau-bench) (policy-following tool use with pass^k), [OSWorld](https://os-world.github.io/) (desktop), [WebArena](https://webarena.dev/) (web), [GAIA](https://huggingface.co/datasets/gaia-benchmark/GAIA) and [BrowseComp](https://openai.com/index/browsecomp/) (research assistants), TheAgentCompany/ORGWorld (enterprise), [AgentDojo](https://github.com/ethz-spylab/agentdojo) (security).
 
 **47. Why is SWE-bench Verified falling out of favour?**
 Saturation (top scores near the ceiling), contamination concerns, and Python-only scope; OpenAI said in Feb 2026 it no longer evaluates frontier models on it. Newer variants like SWE-bench Pro are harder and more diverse.
@@ -1447,7 +1447,7 @@ Sandboxed copies of the environment (containers, test clusters, mock APIs), snap
 ## Production and security
 
 **51. What is prompt injection, and how is it defended?**
-Instructions hidden in content the model reads that hijack its behaviour. No filter is sufficient, so use architecture: least privilege, break the lethal trifecta (private data + untrusted content + exfiltration channel), isolate untrusted content handling, validate actions in code, human approval for high-impact actions, egress control, monitoring and red-teaming.
+Instructions hidden in content the model reads that hijack its behaviour. No filter is sufficient, so use architecture: least privilege, break the [lethal trifecta](https://simonwillison.net/2025/jun/16/the-lethal-trifecta/) (private data + untrusted content + exfiltration channel), isolate untrusted content handling, validate actions in code, human approval for high-impact actions, egress control, monitoring and red-teaming.
 
 **52. What is the "lethal trifecta"?**
 An agent with access to private data, exposure to untrusted content, and a way to send data out. If all three are present, an injection can steal data. Remove at least one.
@@ -1459,7 +1459,7 @@ Ephemeral containers or microVMs (gVisor, Firecracker, Kata), no ambient credent
 Budgets per task and user, prompt caching, model routing, trimming context and tool output, parallel tool calls, batch for non-interactive work, caching deterministic results, and tracking cost per successful task.
 
 **55. How is an agent observed in production?**
-Trace trees via OpenTelemetry (task → LLM spans → tool spans) with tokens, latency, cost, errors; dashboards for success, step counts, tool failure rates and escalations; replay capability; redacted logging.
+Trace trees via [OpenTelemetry](https://opentelemetry.io/docs/specs/semconv/) (task → LLM spans → tool spans) with tokens, latency, cost, errors; dashboards for success, step counts, tool failure rates and escalations; replay capability; redacted logging.
 
 **56. How should an agent service be deployed on Kubernetes?**
 Stateless workers with external state and queues, an LLM gateway for routing/keys/budgets, MCP servers as separate deployments with NetworkPolicy and scoped ServiceAccounts, sandbox pods for code, Istio mTLS and authorisation, durable execution for long tasks, OTel and Prometheus, GitOps with eval gates and canaries.
@@ -1490,8 +1490,8 @@ Read-only tools first: `get`, `describe`, `logs`, `events`, metrics queries. The
 
 **Tool design:** few, high-level, clear descriptions, enums, concise results, instructive errors, mistake-proof, read/write separation, idempotent, test with transcripts.
 
-**MCP:** host/client/server, JSON-RPC, stdio + Streamable HTTP; tools/resources/prompts; Jul 2026: stateless, `server/discover`, Tasks as extension, OAuth 2.1; next spec 30 Mar 2027; governed by AAIF.
-**A2A:** Agent Card, Task, opaque execution; v1.0 Mar 2026; JSON-RPC/gRPC/REST; AAIF since Aug 2026.
+**[MCP](https://modelcontextprotocol.io):** host/client/server, JSON-RPC, stdio + Streamable HTTP; tools/resources/prompts; Jul 2026: stateless, `server/discover`, Tasks as extension, OAuth 2.1; next spec 30 Mar 2027; governed by AAIF.
+**[A2A](https://a2a-protocol.org/):** Agent Card, Task, opaque execution; v1.0 Mar 2026; JSON-RPC/gRPC/REST; AAIF since Aug 2026.
 **Skills / AGENTS.md:** portable instructions; progressive disclosure.
 
 **RAG:** parse → chunk → embed → hybrid retrieve (BM25 + dense, RRF) → rerank → grounded generation with citations. Improve: contextual retrieval, query rewriting, parent-child, metadata filters. Agentic RAG = retrieval as tool.
@@ -1502,7 +1502,7 @@ Read-only tools first: `get`, `describe`, `logs`, `events`, metrics queries. The
 
 **Evals:** end-state grading, sandbox + reset, repeated runs, pass^k, cost, steps; golden set from real traffic; CI regression; judge calibration.
 
-**Benchmarks:** SWE-bench Verified (saturated; OpenAI dropped it Feb 2026) → SWE-bench Pro; Terminal-Bench 2.x (89 tasks, harness matters ~15–19 pts); τ-bench family (pass^k); OSWorld; WebArena; GAIA; BrowseComp; TheAgentCompany; AgentDojo.
+**Benchmarks:** [SWE-bench Verified](https://www.swebench.com/) (saturated; OpenAI dropped it Feb 2026) → [SWE-bench Pro](https://www.swebench.com/); [Terminal-Bench 2.x](https://www.tbench.ai/) (89 tasks, harness matters ~15–19 pts); [τ-bench](https://github.com/sierra-research/tau-bench) family (pass^k); [OSWorld](https://os-world.github.io/); [WebArena](https://webarena.dev/); [GAIA](https://huggingface.co/datasets/gaia-benchmark/GAIA); [BrowseComp](https://openai.com/index/browsecomp/); TheAgentCompany; [AgentDojo](https://github.com/ethz-spylab/agentdojo).
 
 **Security:** injection unsolved → architecture; break the lethal trifecta; least privilege; sandbox; egress control; approvals for high-impact actions; audit.
 

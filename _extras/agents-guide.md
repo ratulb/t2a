@@ -1248,12 +1248,12 @@ Users / events
   cost, keys)]
         │
         ▼
- Model providers / self-hosted models ([vLLM](https://docs.vllm.ai/), [KServe](https://kserve.github.io/website/))
+ Model providers / self-hosted models (vLLM, KServe)
 ```
 
 Points to make:
 - **Stateless agent workers + external state** → horizontal scaling; MCP's new **stateless** protocol fits this model.
-- **LLM gateway** ([LiteLLM](https://docs.litellm.ai/)-style, or a service mesh egress): central keys, routing, retries, caching, budgets, logging.
+- **LLM gateway** ([LiteLLM](https://docs.litellm.ai/)-style, or a service mesh egress; self-hosted models via [vLLM](https://docs.vllm.ai/) or [KServe](https://kserve.github.io/website/)): central keys, routing, retries, caching, budgets, logging.
 - **Sandboxing code execution:** ephemeral pods with no service-account token, NetworkPolicy egress deny-by-default, resource limits, [gVisor](https://gvisor.dev/)/[Kata](https://katacontainers.io/)/[Firecracker](https://firecracker-microvm.github.io/) for stronger isolation.
 - **Least-privilege identity:** per-agent ServiceAccount, short-lived credentials, RBAC scoped to the task (relevant to agents that operate a cluster: dry-run, namespace-scoped, change windows, approval for mutating verbs).
 - **Service mesh ([Istio](https://istio.io/)) policy** for east-west traffic between agents and tool servers: mTLS, authorisation policies, and audit.

@@ -264,7 +264,8 @@ Success needs one exact definition before any of this is measurable — checked 
 7. Journal every outside action before running it, and log every step and tool call ([§10]({{ '/ops-landscape/' | relative_url }})).
 8. Evaluate on many runs before trusting it.
 
-### Connecting the dots
+<details markdown="block">
+<summary>Connecting the dots</summary>
 
 | Direction | Section | Link |
 |---|---|---|
@@ -279,6 +280,8 @@ Success needs one exact definition before any of this is measurable — checked 
 | Later | [§10 The Ops Landscape]({{ '/ops-landscape/' | relative_url }}) | Traces, evaluation, cost budgets and guardrails are what AgentOps provides; its serving budgets (KV cache, prefix caching) are what make repeated transcript re-reads affordable |
 | Later | [Appendix — Agents Guide]({{ '/extras/agents-guide/' | relative_url }}) | The long version of this chapter: patterns, protocols, RAG, memory, evaluation, security and production in full |
 | Later | [§11 Self-Check Exercises]({{ '/exercises/' | relative_url }}) | Tiered questions on this chapter — loop, costs, reliability, injection |
+
+</details>
 
 ### Try it, then check yourself
 

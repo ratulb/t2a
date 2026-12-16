@@ -3,6 +3,7 @@ layout: chapter
 title: "The Ops Landscape"
 chapter: 9
 permalink: /ops-landscape/
+deep_dive: /extras/ops-guide/
 description: >
   DevOps to AgentOps: drift, serving budgets, traces, cost per success, and evaluation as a release pipeline.
 ---

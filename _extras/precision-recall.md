@@ -1,7 +1,7 @@
 ---
 layout: extra
 title: "Precision & Recall"
-order: 23
+order: 24
 description: "The confusion matrix behind precision and recall, and when each matters."
 ---
 

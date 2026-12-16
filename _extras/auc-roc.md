@@ -1,7 +1,7 @@
 ---
 layout: extra
 title: "ROC & AUC"
-order: 24
+order: 25
 description: "Threshold-free evaluation: ROC curves and the AUC that summarizes them."
 ---
 

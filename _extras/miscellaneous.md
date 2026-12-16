@@ -1,7 +1,7 @@
 ---
 layout: extra
 title: "Miscellaneous Topics: A Companion Primer"
-order: 25
+order: 26
 description: "Ten adjacent notes: post-transformer architectures, the agent stack, evaluation traps and more."
 ---
 

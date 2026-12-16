@@ -268,13 +268,17 @@ Success needs one exact definition before any of this is measurable — checked 
 
 | Direction | Section | Link |
 |---|---|---|
-| ← | §2 RNN and LSTM | The agent loop is recurrence at system level, with readable text as the state. Explicit external memory replaces the unreadable hidden state |
-| ← | §3 Tokenization | Tool calls are structured text, metered in tokens like everything else; every step re-reads the transcript |
-| ← | §5 Attention | The context window is all attention can see. The n² cost explains why long histories hurt. Attention has no trusted/untrusted split, which is why injection works |
-| ← | §6 The Transformer | The decoder-only model and its generation loop are the inner loop. Prefix caching and the KV cache make repeated re-reading affordable |
-| ← | §7 Diffusion | A generative model can be a tool the agent calls |
-| ← | §8 Post-Training | Following tool schemas, knowing when to stop and thinking before acting are trained behaviors. The call format is learned, not hard-coded |
-| → | §10 Ops | Traces, evaluation, cost budgets and guardrails are what AgentOps exists to provide |
+| Earlier | [§2 RNN and LSTM]({{ '/sequence-models/' | relative_url }}) | The agent loop is recurrence at system level, with readable text as the state. Explicit external memory replaces the unreadable hidden state |
+| Earlier | [§3 Tokenization]({{ '/tokenization/' | relative_url }}) | Tool calls and observations are text tokenised by the frozen tokenizer; every step re-reads the transcript, metered in those tokens |
+| Earlier | [§4 From word2vec to Contextual Embeddings]({{ '/word2vec/' | relative_url }}) | RAG retrieval is learned-vector search: question and passages embedded the same way, nearest passages by similarity |
+| Earlier | [§5 Attention]({{ '/attention/' | relative_url }}) — cost | The context window is all attention can see, and its n² cost is why long histories hurt |
+| Earlier | [§5 Attention]({{ '/attention/' | relative_url }}) — security | Attention has no trusted/untrusted split in the context, which is why prompt injection works |
+| Earlier | [§6 The Transformer]({{ '/transformer/' | relative_url }}) | The decoder-only model and its generation loop are the inner step: each agent step is one §6 generation run returning a request or an answer |
+| Earlier | [§7 Diffusion Models]({{ '/diffusion/' | relative_url }}) | As a tool, a diffusion model returns a finished image after §7's repeated denoising passes — that latency and cost are the price of the one tool call, and the artifact enters the transcript as its result |
+| Earlier | [§8 Post-Training]({{ '/post-training/' | relative_url }}) | Following tool schemas, knowing when to stop and thinking before acting are trained behaviors. The call format is learned, not hard-coded |
+| Later | [§10 The Ops Landscape]({{ '/ops-landscape/' | relative_url }}) | Traces, evaluation, cost budgets and guardrails are what AgentOps provides; its serving budgets (KV cache, prefix caching) are what make repeated transcript re-reads affordable |
+| Later | [Appendix — Agents Guide]({{ '/extras/agents-guide/' | relative_url }}) | The long version of this chapter: patterns, protocols, RAG, memory, evaluation, security and production in full |
+| Later | [§11 Self-Check Exercises]({{ '/exercises/' | relative_url }}) | Tiered questions on this chapter — loop, costs, reliability, injection |
 
 ### Try it, then check yourself
 

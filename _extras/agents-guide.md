@@ -7,7 +7,7 @@ description: "The long version of the agents chapter: the loop and harness, patt
 
 # AI Agents: A Comprehensive Guide
 
-A long-form companion to §8: what an agent actually is, how the field got here, the design patterns, the protocols around it, and the engineering that makes it work - retrieval, memory, evaluation, security and deployment. It is meant to be read straight through or used as a reference.
+A long-form companion to §9: what an agent actually is, how the field got here, the design patterns, the protocols around it, and the engineering that makes it work - retrieval, memory, evaluation, security and deployment. It is meant to be read straight through or used as a reference.
 
 > **On fast-moving facts:** model names, benchmark scores, version numbers and similar details come from December 2026 sources and are marked *verify* where they may have changed. Concepts, patterns and code are stable.
 

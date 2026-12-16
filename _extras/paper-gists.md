@@ -147,6 +147,91 @@ One section per paper linked from the chapters, in the order they first appear. 
 
 **Worth remembering.** Over 1,000 tokens per second on an H100 - the number the book quotes.
 
+## Training Language Models to Follow Instructions with Human Feedback (Ouyang et al., 2022) {#ouyang2022}
+
+*arXiv:2203.02155 - InstructGPT.*
+
+**Gist.** Aligning a model with user intent is not a matter of scale: bigger models can be more untruthful, toxic or unhelpful. The paper fine-tunes GPT-3 with human feedback in three stages - demonstrations (SFT), rankings of model outputs (reward model), then RL against that reward model - producing InstructGPT. Evaluators preferred the 1.3B InstructGPT over the 175B GPT-3.
+
+* The three stages are the template every later pipeline reuses.
+* The RL stage used a small fraction of pretraining compute and data.
+* Truthfulness improved and toxic output fell, with minimal regressions on public NLP benchmarks; mixing pretraining data into the RL stage reduced the "alignment tax".
+* The preferences reflect a specific group of labelers and researchers, not everyone.
+
+**Worth remembering.** 1.3B beat 175B - post-training can outweigh a 100× parameter gap.
+
+## Direct Preference Optimization (Rafailov et al., 2023) {#rafailov2023}
+
+*arXiv:2305.18290.*
+
+**Gist.** RLHF is complex and unstable: fit a reward model, then run RL against it. DPO reparameterizes the RLHF reward so the optimal policy has a closed form, collapsing the whole problem into a simple classification loss over preference pairs. No reward model, no sampling from the model during fine-tuning.
+
+* The loss is `-ln σ(β × gap)`, where the gap compares how much the policy raised the chosen answer over the rejected one, each relative to the frozen reference.
+* β is the implicit KL leash: how far the policy may drift from the reference.
+* It beat PPO-based RLHF at controlling sentiment and matched or improved summarization and dialogue quality, while being far simpler to implement and train.
+* The trade-off: it learns from a fixed set of pairs, while online RL keeps generating fresh answers.
+
+**Worth remembering.** The preference loss *is* the algorithm - the reward model and the RL loop both disappear.
+
+## Constitutional AI: Harmlessness from AI Feedback (Bai et al., 2022) {#bai2022}
+
+*arXiv:2212.08073.*
+
+**Gist.** Train a harmless assistant without human labels of harmful outputs: the only human oversight is a written list of principles, the "constitution". In the supervised phase the model critiques and revises its own answers against the principles and is fine-tuned on the revisions. In the RL phase a model compares pairs of answers against the same principles, those AI-made labels train a preference model, and RL runs against it - "RL from AI Feedback" (RLAIF).
+
+* The target becomes explicit, readable and editable instead of buried in thousands of ratings.
+* Human labels were replaced for *harmlessness* only; helpfulness labels stayed human.
+* The assistant engages with harmful queries by objecting and explaining, rather than evading.
+
+**Worth remembering.** A written constitution replaces human harm labels.
+
+## DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning (DeepSeek-AI, 2025) {#deepseek2025}
+
+*arXiv:2501.12948.*
+
+**Gist.** Reasoning can be incentivized by pure RL with rule-based, verifiable rewards, without any human reasoning traces - the R1-Zero experiment. Self-reflection, verification and strategy adaptation emerged along the way. R1 then adds a cold start and a multi-stage recipe, and distils the result into smaller models.
+
+* R1-Zero: RL on a base model with accuracy and format rewards only.
+* R1: cold-start data, reasoning RL, rejection sampling plus SFT, then a final RL stage for helpfulness and harmlessness.
+* Distillation transfers the emergent patterns into much smaller models.
+
+**Worth remembering.** AIME 2024 for R1-Zero was reported to rise from 15.6% to 71.0% - the number the book labels "reported" because it comes from a secondary summary.
+
+## Understanding R1-Zero-Like Training: A Critical Perspective (Liu et al., 2025) {#liu2025r1}
+
+*arXiv:2503.20783.*
+
+**Gist.** A critical look at R1-Zero's two ingredients, the base model and the RL. DeepSeek-V3-Base already shows the "aha moment" behavior before any RL, and Qwen base models reason well even without prompt templates - pretraining biases matter. The paper also finds an optimization bias in GRPO that inflates response length, especially for incorrect answers, and proposes Dr. GRPO, an unbiased variant.
+
+* Dr. GRPO removes the normalization that causes the length bias, improving token efficiency at equal reasoning performance.
+* A minimalist recipe with a 7B base reaches 43.3% on AIME 2024.
+
+**Worth remembering.** RL may be amplifying what pretraining put there, and part of the apparent reasoning gain was an optimization artifact.
+
+## LoRA: Low-Rank Adaptation of Large Language Models (Hu et al., 2021) {#hu2021lora}
+
+*arXiv:2106.09685.*
+
+**Gist.** Freeze the pretrained weights and inject trainable low-rank matrices into each layer. On GPT-3 175B that means 10,000× fewer trainable parameters and 3× less GPU memory, with quality on par or better than full fine-tuning - and no extra inference latency, because the low-rank product can be merged back into the frozen weight.
+
+* The update is `W + B·A`, with rank *r* far below the dimension.
+* Adapters are small files: one base model, many swappable customizations.
+* The same adapter can be trained with SFT, DPO or RL.
+
+**Worth remembering.** 10,000× fewer trainable parameters at GPT-3 scale, at zero inference cost.
+
+## Reinforcement Learning from Human Feedback (Lambert, 2025) {#lambert2025}
+
+*arXiv:2504.12501 - a book-length overview.*
+
+**Gist.** A comprehensive introduction to post-training organized around the canonical RLHF recipe: instruction tuning, reward modeling, rejection sampling, RL, on-policy distillation and direct alignment algorithms, plus the origins of the ideas and the open questions.
+
+* Covers the whole post-training family, not just PPO-style RLHF.
+* Written for readers with a quantitative background; ships with code and a course.
+* Useful as the map for everything in §8.
+
+**Worth remembering.** It is a book, not a paper - the reference to reach for when a detail in §8 needs more depth.
+
 ## ReAct: Synergizing Reasoning and Acting in Language Models (Yao et al., 2022) {#yao2022}
 
 *arXiv:2210.03629 - ICLR 2023.*

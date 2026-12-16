@@ -154,12 +154,12 @@ Each could become a section.
 ### Where to start reading the sources
 
 * Hochreiter and Schmidhuber, *Long Short-Term Memory* (1997)
-* Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (2014)
-* Vaswani et al., [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017)
-* Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020)
-* Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (2022)
-* Yao et al., [ReAct](https://arxiv.org/abs/2210.03629) (2022)
-* DeepSeek-AI, [DeepSeek-R1](https://arxiv.org/abs/2501.12948) (2025)
+* Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (2014) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#bahdanau2014)
+* Vaswani et al., [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#vaswani2017)
+* Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ho2020)
+* Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ouyang2022)
+* Yao et al., [ReAct](https://arxiv.org/abs/2210.03629) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#yao2022)
+* DeepSeek-AI, [DeepSeek-R1](https://arxiv.org/abs/2501.12948) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#deepseek2025)
 * Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
 Each section lists its own further reading where it has one.
@@ -190,4 +190,5 @@ Sections get deepened one at a time. Add dated notes here.
 * 2026-12-15: **Agents guide** expanded: a plain-English note under Part 9 on what DSPy optimisers tune - demonstrations, instructions and weights - including the BootstrapFinetune loop, GRPO, BetterTogether and when weight tuning is worth it.
 * 2026-12-15: **Ops guide** added: the Ops Universe study notes rewritten as a neutral guide (Parts 1-11: the Ops family tree, DevOps, DevSecOps/GitOps/SRE/Platform/FinOps, DataOps/MLOps, LLMOps, AgentOps, AIOps, a whole-system story, comparison tables, Q&A and quick reference), with all first/second person and interview references removed. Linked from Chapter 9's title as "Go deeper".
 * 2026-12-16: **§8 Post-Training** added: the InstructGPT anchor, the SFT → preference tuning → RLVR pipeline, RLHF and DPO losses with worked numbers, Constitutional AI, GRPO, reasoning models, LoRA, and failure modes. **§1** rebuilt: new map with the Post-training box, an extended timeline, and a ninth recurring idea. Later chapters renumbered to §9-§11 with every cross-reference, chapter number and figure label updated; the Transformer figure order fixed.
+* 2026-12-16: **Paper Gists** extended: gists for the seven post-training papers (InstructGPT, DPO, Constitutional AI, DeepSeek-R1, the R1-Zero critique, LoRA, the RLHF book), and the gist links restored on the cover's source list after the §1 rebuild.
 

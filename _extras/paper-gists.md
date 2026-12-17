@@ -216,7 +216,7 @@ One section per paper linked from the topics, in the order they first appear —
 
 * R1-Zero: RL on a base model with accuracy and format rewards only.
 * R1: cold-start data, reasoning RL, rejection sampling plus SFT, then a final RL stage for helpfulness and harmlessness.
-* Distillation transfers the emergent patterns into much smaller models.
+* [Distillation]({{ '/extras/distillation/' | relative_url }}) transfers the emergent patterns into much smaller models.
 
 **Worth remembering.** AIME 2024 for R1-Zero was reported to rise from 15.6% to 71.0% - the number this presentation labels "reported" because it comes from a secondary summary.
 

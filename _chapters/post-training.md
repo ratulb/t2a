@@ -44,7 +44,7 @@ The usual order is SFT first, then preference tuning and/or RLVR. Recent surveys
 
 The prompt tokens go in, but they are **masked out of the loss**. The model is trained to produce the assistant's reply, including the end marker. That is how it learns when to stop.
 
-Where the data comes from: human-written demonstrations, synthetic data, and answers distilled from stronger models.
+Where the data comes from: human-written demonstrations, synthetic data, and answers [distilled]({{ '/extras/distillation/' | relative_url }}) from stronger models.
 
 SFT's limit is that it is **imitation**. The model learns to sound like the examples. That is not the same as giving the answers people would prefer, so it can copy the form perfectly and still make mistakes. It also cannot exceed its demonstrators, because there is no signal for "better than the example".
 

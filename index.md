@@ -145,7 +145,7 @@ Most topics end the same way: a collapsible **Connecting the dots** table that l
 This presentation follows the thread from tokens to agents. It leaves out several large topics that a complete picture would include:
 
 * **Pretraining at scale:** data pipelines, scaling laws, and how training is distributed over many GPUs.
-* **Post-training in depth:** how preference data is collected, safety training and red-teaming, and distilling a large model's behavior into a small one. Post-Training covers the methods, not the data work around them.
+* **Post-training in depth:** how preference data is collected, safety training and red-teaming, and [distilling]({{ '/extras/distillation/' | relative_url }}) a large model's behavior into a small one. Post-Training covers the methods, not the data work around them.
 * **Efficiency:** mixture-of-experts, quantization, speculative decoding. (LoRA is in [Post-Training]({{ '/post-training/' | relative_url }}).)
 * **Multimodal language models:** models that read images and audio as well as text.
 * **Evaluation in depth:** benchmarks, contamination, and judging model quality.

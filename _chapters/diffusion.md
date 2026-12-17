@@ -14,9 +14,9 @@ A GPT-style language model writes one token at a time. Each token is conditioned
 
 Images and video do not have that order. There is no natural first pixel or first patch that must come before all the others, so a one-token-at-a-time loop has nothing dependable to follow.
 
-Audio sits in between. A waveform is a time series, so it does have an order, and it can be generated left to right. It is also a continuous signal, which is what diffusion handles well.
+Audio sits in between. A waveform is a time series, so it does have an order, and it can be generated left to right. But it is also a continuous signal, so it can be treated as a whole instead.
 
-**Diffusion** takes a different approach. Start with the whole output as pure noise. Refine all of it, over and over, until a clean sample appears.
+**Diffusion** takes the second approach. Start with the whole output as pure noise. Refine all of it, over and over, until a clean sample appears.
 
 It is a **recipe, not an architecture**. Early diffusion models used convolutional networks called U-Nets. Many large image and video generators now use Transformers inside the same recipe. The recipe has even been applied to text, where it works by masking rather than noising. An older rule of thumb said "diffusion is not a Transformer". That was true of the U-Net era, and it is no longer a useful distinction.
 

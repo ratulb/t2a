@@ -17,9 +17,9 @@ Every question is tagged with the topics it draws on. When you miss one, follow 
 
 | Tier | Questions | What to do |
 |---|---|---|
-| **Recall** | R1 to R19 | Answer each in one or two sentences from memory |
+| **Recall** | R1 to R20 | Answer each in one or two sentences from memory |
 | **Compute** | C1 to C18 | Work them on paper first, then check against the code below |
-| **Explain and connect** | E1 to E13 | Three to five sentences each. Name the topics you are linking |
+| **Explain and connect** | E1 to E14 | Three to five sentences each. Name the topics you are linking |
 | **Scenarios** | S1 to S6 | Give a structured outline, not an essay. The answers are outlines, so there are other good answers |
 | **Drills** | 9 diagrams, 4 talks | Do them aloud or on a whiteboard |
 
@@ -101,6 +101,10 @@ Every question is tagged with the topics it draws on. When you miss one, follow 
 
 <details class="answer"><summary>Answer</summary><p>The whole bundle: model version, prompt, tool definitions, retrieval index, guardrail settings and the tokenizer. Version, test and roll them out together, with a one-step rollback.</p></details>
 
+**R20** · [Diffusion]({{ '/diffusion/' | relative_url }}) · In a diffusion language model, what plays the role of noise, and why can't words be noised like pixels?
+
+<details class="answer"><summary>Answer</summary><p>Masking. A pixel is a continuous number, so Gaussian noise makes sense. A token is discrete: there is no "slightly noised" version of a word. Replacing tokens with a MASK is a corruption that works for a finite vocabulary, and the model learns to restore the masked tokens.</p></details>
+
 
 ### Tier 2: Compute
 
@@ -132,13 +136,13 @@ Every question is tagged with the topics it draws on. When you miss one, follow 
 
 <details class="answer"><summary>Answer</summary><p>2 × 24 × 2,048 × 2 = <strong>196,608 bytes</strong> (192 KiB). The first 2 is for keys and values. The last 2 is bytes per number.</p></details>
 
-**C8** · [Diffusion]({{ '/diffusion/' | relative_url }}) · A 256×256×3 image is compressed to a 32×32×4 latent. By what factor?
+**C8** · [Diffusion]({{ '/diffusion/' | relative_url }}) · A 4,000-token answer is 35% masked. About how many tokens are masked?
 
-<details class="answer"><summary>Answer</summary><p>196,608 / 4,096 = <strong>48 times</strong> fewer numbers.</p></details>
+<details class="answer"><summary>Answer</summary><p>4,000 × 0.35 = <strong>1,400</strong> tokens.</p></details>
 
-**C9** · [Diffusion]({{ '/diffusion/' | relative_url }}) · Classifier-free guidance with ε_uncond = 0.2, ε_cond = 0.5 and w = 4. What is the guided prediction?
+**C9** · [Diffusion]({{ '/diffusion/' | relative_url }}), [Ops]({{ '/ops-landscape/' | relative_url }}) · Mercury emits about 1,000 tokens per second. A 7B autoregressive model at the memory-bandwidth ceiling emits about 140 (see Ops). How many times faster is Mercury?
 
-<details class="answer"><summary>Answer</summary><p>0.2 + 4 × (0.5 − 0.2) = <strong>1.4</strong>.</p></details>
+<details class="answer"><summary>Answer</summary><p>1,000 / 140 ≈ <strong>7 times</strong>. The comparison is rough: different models, hardware and quality, but it shows the size of the gap that parallel decoding is chasing.</p></details>
 
 **C10** · [Post-Training]({{ '/post-training/' | relative_url }}) · What is the reward-model loss when r_chosen = 2.0 and r_rejected = −1.0?
 
@@ -227,6 +231,10 @@ Every question is tagged with the topics it draws on. When you miss one, follow 
 
 <details class="answer"><summary>Answer</summary><p>Any three, for example: <strong>loops</strong> (RNN steps, generation, denoising, RL, the agent loop); <strong>repeated multiplication</strong> (gradients in <a href="{{ '/sequence-models/' | relative_url }}">Sequence Models</a>, reliability in <a href="{{ '/agents/' | relative_url }}">Agents</a>); <strong>additive paths</strong> (LSTM, residuals, LoRA); <strong>the n² cost</strong> (attention, patches, agent histories, KV cache); <strong>compress, then work</strong> (tokens, latents, adapters); <strong>freeze, then build</strong> (tokenizer, VAE, reference model); <strong>proxies get gamed</strong> (reward hacking, biased judges).</p></details>
 
+**E14** · [Diffusion]({{ '/diffusion/' | relative_url }}), [Transformer]({{ '/transformer/' | relative_url }}) · Why can a diffusion language model use bidirectional context while a GPT-style model cannot, and what does each gain and lose?
+
+<details class="answer"><summary>Answer</summary><p>A GPT-style model is trained causally: each token may see only the past, because generation appends tokens. A diffusion LM is trained on masked spans with no causal mask, so every position sees both sides. It gains editing, infilling and whole-output refinement. It loses the strict left-to-right dependency: tokens predicted in parallel do not condition on each other, and similar-size models still trail autoregressive quality.</p></details>
+
 **E13** · [Sequence Models]({{ '/sequence-models/' | relative_url }}), [Transformer]({{ '/transformer/' | relative_url }}), [Agents]({{ '/agents/' | relative_url }}) · Compare how an RNN, a Transformer and an agent each "remember".
 
 <details class="answer"><summary>Answer</summary><ul><li><strong>RNN:</strong> one fixed-size hidden state, overwritten at every step and unreadable.</li><li><strong>Transformer:</strong> the whole context stays visible through attention, and the KV cache grows with length.</li><li><strong>Agent:</strong> explicit text memory (the transcript, notes, retrieved documents) that can be read, searched and edited, bounded by the context window.</li></ul></details>
@@ -268,7 +276,7 @@ Every question is tagged with the topics it draws on. When you miss one, follow 
 * BPE run by hand on a small corpus. ([Tokenization]({{ '/tokenization/' | relative_url }}))
 * The attention pipeline with matrix shapes. ([Attention]({{ '/attention/' | relative_url }}))
 * One Transformer block with both residual paths. ([Transformer]({{ '/transformer/' | relative_url }}))
-* Diffusion's forward and reverse processes, then the latent pipeline. ([Diffusion]({{ '/diffusion/' | relative_url }}))
+* Diffusion's forward and reverse processes, then the masked version for text. ([Diffusion]({{ '/diffusion/' | relative_url }}))
 * The RLHF loop with the reference model and the KL leash. Then change one box to make it RLVR. ([Post-Training]({{ '/post-training/' | relative_url }}))
 * The agent loop. Mark what the model does and what the harness does. ([Agents]({{ '/agents/' | relative_url }}))
 * The Ops staircase, then one agent trace with its spans. ([Ops]({{ '/ops-landscape/' | relative_url }}))
@@ -300,8 +308,8 @@ print("C2", round(0.9 ** 50, 4))
 print("C4", 8000 ** 2, 16000 ** 2)
 print("C6", 12 * 1024 ** 2)
 print("C7", 2 * 24 * 2048 * 2)
-print("C8", (256 * 256 * 3) / (32 * 32 * 4))
-print("C9", 0.2 + 4 * (0.5 - 0.2))
+print("C8", 4000 * 0.35)
+print("C9", round(1000 / 140, 1))
 print("C10", round(-math.log(sigmoid(2.0 - (-1.0))), 3))
 
 r = np.array([1, 1, 1, 0], dtype=float)

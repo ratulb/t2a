@@ -39,7 +39,7 @@ Read the orange text as the problem and the next box as the answer.
 
 The order of topics follows the story, not the pipeline. A request actually flows the other way: tokenizer first, then the model, then the loop around it. [Tokenization]({{ '/tokenization/' | relative_url }}) sits after [Sequence Models]({{ '/sequence-models/' | relative_url }}) because the history makes more sense that way: you see what the sequence models struggled with before you meet the units they struggled over.
 
-[Diffusion]({{ '/diffusion/' | relative_url }}) is a side branch. If you are presenting the line from text to agents, present the [Transformer]({{ '/transformer/' | relative_url }}), then jump to [Post-Training]({{ '/post-training/' | relative_url }}).
+[Diffusion]({{ '/diffusion/' | relative_url }}) is the same recipe aimed at everything without a natural next token: images, and now text. It is where the Transformer becomes an engine inside another generative process, and where the generation loop changes shape.
 
 <details markdown="block">
 <summary>At a glance</summary>
@@ -51,7 +51,7 @@ The order of topics follows the story, not the pipeline. A request actually flow
 | **[Embeddings]({{ '/word2vec/' | relative_url }})** | Token ID → one row of table E → vector | word2vec proved vectors carry meaning. In an LLM the table is learned end to end, not fitted separately |
 | **[Attention]({{ '/attention/' | relative_url }})** | Every token reading every other | Direct paths, computed in parallel, at a cost that grows as *n*² |
 | **[Transformer]({{ '/transformer/' | relative_url }})** | Attention → Add & Norm → Feed-forward → Add & Norm, repeated | Communicate, then compute. Training is parallel. Generation is one token at a time |
-| **[Diffusion]({{ '/diffusion/' | relative_url }})** | Noisy → network → slightly cleaner, repeated | Refine the whole output from noise. Predicts noise or velocity, not the next token |
+| **[Diffusion]({{ '/diffusion/' | relative_url }})** | Noisy → network → slightly cleaner, repeated (or masked → network → fewer masks) | Refine the whole output instead of writing it left to right. Images denoise from noise; text unmasks. Not next-token prediction |
 | **[Post-training]({{ '/post-training/' | relative_url }})** | Base model → SFT → preference tuning → RL on checkable answers | Behavior, not knowledge. Pretraining supplies the facts. Post-training shapes how they are used |
 | **[Agents]({{ '/agents/' | relative_url }})** | Goal → LLM → tool → observation → LLM ... | The model chooses, the harness acts. Reliability multiplies across steps |
 | **[Ops]({{ '/ops-landscape/' | relative_url }})** | Staircase: DevOps → DataOps → MLOps → LLMOps → AgentOps | Each layer contains more uncertainty. Detect it, bound it, recover from it |
@@ -131,6 +131,7 @@ Three clashes to watch. *V* means vocabulary size in [Tokenization]({{ '/tokeniz
 | If you want... | Present |
 |---|---|
 | The 15-minute tour | Big Picture, then [Attention]({{ '/attention/' | relative_url }}), [Transformer]({{ '/transformer/' | relative_url }}), [Post-Training]({{ '/post-training/' | relative_url }}), [Agents]({{ '/agents/' | relative_url }}) |
+| The 45–60 minute deep dive | Big Picture, [Tokenization]({{ '/tokenization/' | relative_url }}), [Sequence Models]({{ '/sequence-models/' | relative_url }}), [Attention]({{ '/attention/' | relative_url }}), [Transformer]({{ '/transformer/' | relative_url }}), [Diffusion]({{ '/diffusion/' | relative_url }}), [Post-Training]({{ '/post-training/' | relative_url }}), [Agents]({{ '/agents/' | relative_url }}), [Ops]({{ '/ops-landscape/' | relative_url }}) |
 | To see why Transformers exist | [Sequence Models]({{ '/sequence-models/' | relative_url }}), [Attention]({{ '/attention/' | relative_url }}), [Transformer]({{ '/transformer/' | relative_url }}) |
 | To see how text enters a model | [Tokenization]({{ '/tokenization/' | relative_url }}), then [Transformer]({{ '/transformer/' | relative_url }}) |
 | To see how assistants and reasoning models are made | [Transformer]({{ '/transformer/' | relative_url }}), then [Post-Training]({{ '/post-training/' | relative_url }}) |

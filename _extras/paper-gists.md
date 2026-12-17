@@ -131,6 +131,7 @@ One section per paper linked from the topics, in the order they first appear —
 
 * Masking instead of Gaussian noise - the right corruption for discrete text.
 * Bidirectional attention over the whole sequence; any order of filling in.
+* No causal mask: each position sees both sides, which helps editing and infilling, but parallel predictions are less mutually constrained than left-to-right ones.
 * Challenges the assumption that LLM capabilities require autoregression.
 
 **Worth remembering.** LLaDA 8B ≈ LLaMA3 8B - the strongest open evidence that text diffusion can compete.

@@ -74,6 +74,18 @@ One section per paper linked from the topics, in the order they first appear —
 
 **Worth remembering.** The U shape with skip connections - context down, localization up - became the default denoiser in early diffusion models, and the "carry the detail across the bottleneck" idea echoes in every encoder-decoder since.
 
+## Auto-Encoding Variational Bayes (Kingma and Welling, 2013) {#kingma2013}
+
+*arXiv:1312.6114 - ICLR 2014.*
+
+**Gist.** How to train a generative model with continuous latent variables when the posterior is intractable. The paper introduces a recognition model (an encoder) that approximates the posterior, and shows the variational lower bound can be reparameterized so its gradient is estimated with ordinary backpropagation - the SGVB estimator. With neural networks as encoder and decoder, this is the variational autoencoder (VAE): encode to a distribution over latents, sample, decode, and train both ends against reconstruction plus a KL term that keeps the latent close to a prior.
+
+* The reparameterization trick: sample noise, then shift and scale it deterministically, so gradients flow through the sample.
+* The loss is reconstruction error plus a KL penalty - a regularized autoencoder.
+* Latents are continuous and low-dimensional, exactly what latent diffusion needs.
+
+**Worth remembering.** The reparameterization trick made sampling differentiable - the reason a VAE trains end to end, and the reason diffusion can run in its latent space.
+
 ## Denoising Diffusion Probabilistic Models (Ho, Jain and Abbeel, 2020) {#ho2020}
 
 *arXiv:2006.11239 - DDPM.*

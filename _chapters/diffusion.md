@@ -45,13 +45,13 @@ Start from pure noise. The network guesses the noise; subtract most of it. Repea
 
 Different starting noise gives different results. That is why a diffusion model creates pictures that never existed, rather than recovering its training examples.
 
-The loop is also the cost. One output takes many passes, not one.
+The loop is also the cost. One output takes many passes.
 
 ### The engine: U-Net to DiT
 
 Early diffusion models used a **[U-Net]({{ '/extras/paper-gists/' | relative_url }}#ronneberger2015)**: a convolutional network that shrinks the image, then expands it, with skip connections between matching levels.
 
-A **Diffusion Transformer (DiT)** does something closer to language. The image is cut into **patches**. Each patch becomes a token. Ordinary Transformer blocks process them (Peebles and Xie, 2022).
+A **[Diffusion Transformer (DiT)]({{ '/extras/paper-gists/' | relative_url }}#peebles2022)** does something closer to language. The image is cut into **patches**. Each patch becomes a token. Ordinary Transformer blocks process them.
 
 The switch has been decisive. Stable Diffusion 3, FLUX.1 and video generators such as Sora use Transformer denoisers. FLUX.1 has about 12 billion parameters.
 
@@ -63,7 +63,7 @@ What changed is the architecture. What did not change is the diffusion process a
 
 Pixels are expensive. A 512×512 colour image is 786,432 numbers.
 
-**Latent diffusion** compresses first. A **VAE** squeezes the image into a small latent, 48 times fewer numbers. Diffusion then runs entirely in that smaller space. Only at the end does the decoder expand the finished latent back into pixels.
+**Latent diffusion** compresses first. A **[VAE]({{ '/extras/paper-gists/' | relative_url }}#kingma2013)** squeezes the image into a small latent, 48 times fewer numbers. Diffusion then runs entirely in that smaller space. Only at the end does the decoder expand the finished latent back into pixels.
 
 <div class="fig"><svg viewBox="0 0 860 300" role="img" aria-label="Latent diffusion pipeline: text encoder, denoiser loop in latent space, decoder"><defs><marker id="f63a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="f63r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker></defs><rect x="10" y="36" width="130" height="52" rx="8" class="d-box"/><text x="75.0" y="59.0" text-anchor="middle" class="d-t">Prompt</text><text x="75.0" y="76.0" text-anchor="middle" class="d-ts">text</text><rect x="185" y="36" width="170" height="52" rx="8" class="d-box"/><text x="270.0" y="59.0" text-anchor="middle" class="d-t">Text encoder</text><text x="270.0" y="76.0" text-anchor="middle" class="d-ts">a Transformer</text><line x1="142" y1="62" x2="183" y2="62" class="d-line" marker-end="url(#f63a)"/><rect x="10" y="170" width="130" height="56" rx="8" class="d-box"/><text x="75.0" y="195.0" text-anchor="middle" class="d-t">Random noise</text><text x="75.0" y="212.0" text-anchor="middle" class="d-ts">latent 64×64×4</text><rect x="185" y="170" width="170" height="56" rx="8" class="d-hi"/><text x="270.0" y="195.0" text-anchor="middle" class="d-t">Denoiser</text><text x="270.0" y="212.0" text-anchor="middle" class="d-ts">DiT or U-Net</text><rect x="400" y="170" width="120" height="56" rx="8" class="d-box"/><text x="460.0" y="195.0" text-anchor="middle" class="d-t">Clean latent</text><text x="460.0" y="212.0" text-anchor="middle" class="d-ts">64×64×4</text><rect x="565" y="170" width="110" height="56" rx="8" class="d-box"/><text x="620.0" y="195.0" text-anchor="middle" class="d-t">VAE decoder</text><text x="620.0" y="212.0" text-anchor="middle" class="d-ts">latent → pixels</text><rect x="720" y="170" width="130" height="56" rx="8" class="d-box"/><text x="785.0" y="195.0" text-anchor="middle" class="d-t">Image</text><text x="785.0" y="212.0" text-anchor="middle" class="d-ts">512×512×3</text><line x1="142" y1="198" x2="183" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="357" y1="198" x2="398" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="522" y1="198" x2="563" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="677" y1="198" x2="718" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="270" y1="90" x2="270" y2="168" class="d-acc" marker-end="url(#f63r)"/><text x="282" y="132" text-anchor="start" class="d-ts">text enters by cross-attention (Attention)</text><path d="M335 228 V258 H205 V230" class="d-acc" fill="none" marker-end="url(#f63r)"/><text x="270" y="278" text-anchor="middle" class="d-ts">repeat for N steps, each one removes a little noise</text></svg><div class="figcap">A modern text-to-image system. The denoiser works in a compressed latent space. A decoder produces the final pixels.</div></div>
 
@@ -73,9 +73,7 @@ The VAE plays the role the tokenizer played in [Tokenization]({{ '/tokenization/
 
 A text encoder, itself a Transformer, turns the prompt into embeddings. The denoiser then uses **cross-attention**: the image asks, the words answer. Each region of the image looks up the words that matter to it.
 
-A dial called **guidance** tightens the prompt's grip. At each step the model also computes what it would produce without the prompt, then pushes the result further in the direction the prompt implies. Higher guidance follows the prompt more closely and reduces variety. Pushed too far, images look oversaturated and artificial. The price is a second pass per step.
-
-Other controls: start from a partly noised image instead of pure noise, so the output stays close to it (image-to-image); redo only a masked region (inpainting); or add a sketch, depth map or pose as an extra condition.
+A dial called **guidance** tightens the prompt's grip. At each step the model also computes what it would produce without the prompt, then pushes the result further in the direction the prompt implies - a deliberate overshoot. Higher guidance follows the prompt more closely and reduces variety. Pushed too far, images look oversaturated and artificial. The price is a second pass per step.
 
 ### Diffusion for language
 
@@ -103,7 +101,7 @@ This is **masked diffusion**, and it is a real probabilistic generative model, n
 
 **What it costs.** Tokens predicted together may not fit together. Similar-size comparisons still find masked diffusion models behind autoregressive ones on text quality. Deciding the output length is another open problem. The area is moving fast.
 
-**The models.** LLaDA is an 8B diffusion language model trained from scratch; it reports results competitive with LLaMA3 8B on several evaluations. Mercury (Inception Labs) is built for speed, reporting more than 1,000 tokens per second per user. Google has demonstrated Gemini Diffusion. The [paper gists]({{ '/extras/paper-gists/' | relative_url }}) cover the details of each.
+**The models.** [LLaDA]({{ '/extras/paper-gists/' | relative_url }}#nie2025) is an 8B diffusion language model trained from scratch; it reports results competitive with LLaMA3 8B on several evaluations. [Mercury]({{ '/extras/paper-gists/' | relative_url }}#mercury2025) (Inception Labs) is built for speed, reporting more than 1,000 tokens per second per user. Google has demonstrated Gemini Diffusion.
 
 | | Autoregressive LLM | Diffusion LM |
 |---|---|---|
@@ -131,16 +129,13 @@ Diffusion and Transformers are not competing technologies. They answer different
 
 Transformers appear in all three. The generation mechanism is what differs.
 
-One sentence to keep: diffusion is a way of generating by removing uncertainty, and the Transformer is one architecture that can learn how to do it.
+Diffusion is a way of generating by removing uncertainty. The Transformer is one architecture that can learn how to do it.
 
 ### Limits to know
 
 * **Latency.** Many sequential steps. Fewer-step models trade some quality for speed.
-* **Precise detail.** Legible text in images, exact counts and exact layouts have been persistent weak spots.
 * **Text quality.** Diffusion language models have not matched autoregressive models of similar size yet.
 * **Output length.** A diffusion language model must decide how long its answer is.
-* **Evaluation.** Standard image scores compare overall statistics, not whether an image matches its prompt. Human preference studies are still widely used.
-* **Training data and misuse.** Open questions remain about the rights to training data and about realistic fake imagery.
 
 <details markdown="block">
 <summary>Connecting the dots</summary>
@@ -159,6 +154,7 @@ One sentence to keep: diffusion is a way of generating by removing uncertainty, 
 ### Sources
 
 * Ronneberger, Fischer and Brox, [U-Net: Convolutional Networks for Biomedical Image Segmentation](https://arxiv.org/abs/1505.04597) (2015) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ronneberger2015)
+* Kingma and Welling, [Auto-Encoding Variational Bayes](https://arxiv.org/abs/1312.6114) (2013) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#kingma2013)
 * Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ho2020)
 * Rombach et al., [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752) (2021) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#rombach2021)
 * Peebles and Xie, [Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#peebles2022)

@@ -7,7 +7,7 @@ description: >
   A different generative paradigm: learn to denoise, from pure static back to an image.
 ---
 
-### Where this fits
+### No natural next token
 
 [Transformer]({{ '/transformer/' | relative_url }}) writes one token at a time and never goes back. Images, audio and video do not fit that mold. There is no natural "next pixel" order, and one early mistake cannot be repaired.
 

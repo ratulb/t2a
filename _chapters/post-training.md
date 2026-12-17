@@ -7,7 +7,7 @@ description: >
   A pretrained model only continues text. SFT, preference tuning, RLVR and reasoning models are what turn it into an assistant.
 ---
 
-### Where this fits
+### A predictor is not an assistant
 
 [Transformer]({{ '/transformer/' | relative_url }}) ended with a next-token predictor. Ask a freshly pretrained model "What is the capital of France?" and it may well continue with more quiz questions. That is what text shaped like a question is often followed by. It is not trying to help. It is trying to continue.
 

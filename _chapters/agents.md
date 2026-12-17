@@ -9,7 +9,7 @@ description: >
 ---
 
 
-### Where this fits
+### A talker is not an agent
 
 Everything so far builds one thing: a model that reads text and writes the next token ([Transformer]({{ '/transformer/' | relative_url }})), shaped into an assistant by post-training ([Post-Training]({{ '/post-training/' | relative_url }})). On its own, that is a talker. It cannot look anything up, run code or change anything in the world.
 

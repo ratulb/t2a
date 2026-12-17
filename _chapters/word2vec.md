@@ -8,7 +8,7 @@ description: >
   and why the embedding table at the bottom of a Transformer is trained rather than designed.
 ---
 
-### Where this fits
+### Taking the lookup seriously
 
 [Tokenization]({{ '/tokenization/' | relative_url }}) ended with integer token IDs and a lookup: each ID selects one row of an embedding matrix. This topic takes that lookup seriously. It starts with word2vec, the 2013 result that made dense word vectors mainstream, separates what it did from what modern tokenizers do, and follows the embedding table into a [Transformer]({{ '/transformer/' | relative_url }}), where it is trained end to end. [Attention]({{ '/attention/' | relative_url }}) then shows what happens to those vectors once attention starts mixing them across positions.
 

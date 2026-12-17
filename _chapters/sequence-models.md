@@ -8,7 +8,7 @@ description: >
 ---
 
 
-### Where this fits
+### Where the story starts
 
 This is where the story starts.
 

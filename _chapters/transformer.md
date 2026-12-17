@@ -8,7 +8,7 @@ description: >
 ---
 
 
-### Where this fits
+### One layer is not enough
 
 [Attention]({{ '/attention/' | relative_url }}) gave us one attention layer. It is powerful, and it is incomplete:
 

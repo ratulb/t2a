@@ -8,7 +8,7 @@ description: >
 ---
 
 
-### Where this fits
+### Text is not numbers
 
 Neural networks do arithmetic. Text is not numbers. Something has to turn one into the other, and that something is the **tokenizer**.
 

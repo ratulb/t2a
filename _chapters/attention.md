@@ -8,7 +8,7 @@ description: >
 ---
 
 
-### Where this fits
+### Two things already on the table
 
 Two things are already on the table.
 

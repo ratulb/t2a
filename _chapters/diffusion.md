@@ -151,7 +151,8 @@ Diffusion is a way of generating by removing uncertainty. The Transformer is one
 
 </details>
 
-### Sources
+<details markdown="block">
+<summary>Sources</summary>
 
 * Ronneberger, Fischer and Brox, [U-Net: Convolutional Networks for Biomedical Image Segmentation](https://arxiv.org/abs/1505.04597) (2015) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ronneberger2015)
 * Kingma and Welling, [Auto-Encoding Variational Bayes](https://arxiv.org/abs/1312.6114) (2013) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#kingma2013)
@@ -162,5 +163,7 @@ Diffusion is a way of generating by removing uncertainty. The Transformer is one
 * Ho and Salimans, [Classifier-Free Diffusion Guidance](https://arxiv.org/abs/2207.12598) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ho2022cfg)
 * Nie et al., [Large Language Diffusion Models (LLaDA)](https://arxiv.org/abs/2502.09992) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#nie2025)
 * Inception Labs, [Mercury: Ultra-Fast Language Models Based on Diffusion](https://arxiv.org/abs/2506.17298) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#mercury2025)
+
+</details>
 
 ---

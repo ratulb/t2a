@@ -14,7 +14,7 @@ description: >
 
 ### The short version
 
-word2vec (Mikolov et al., 2013) learns a dense vector for each word by training a shallow network to predict the words around it. It showed that these vectors carry meaning - similar words land near each other, and simple arithmetic on them captures analogies - and that learned representations beat one-hot encoding. It is not, however, what modern tokenizers do. Tokenizers such as those in the tiktoken family split text into subword pieces with a statistical merge procedure (byte pair encoding, [Tokenization]({{ '/tokenization/' | relative_url }})), and that step is deterministic and frozen before any model is trained. word2vec's real legacy is conceptual: it established learned distributed representations as the way to encode meaning. That idea now lives in the embedding layer of the [Transformer]({{ '/transformer/' | relative_url }}), which is trained with the rest of the network instead of being fitted separately.
+The word2vec method (Mikolov et al., 2013) learns a dense vector for each word by training a shallow network to predict the words around it. It showed that these vectors carry meaning - similar words land near each other, and simple arithmetic on them captures analogies - and that learned representations beat one-hot encoding. It is not, however, what modern tokenizers do. Tokenizers such as those in the tiktoken family split text into subword pieces with a statistical merge procedure (byte pair encoding, [Tokenization]({{ '/tokenization/' | relative_url }})), and that step is deterministic and frozen before any model is trained. Word2vec's real legacy is conceptual: it established learned distributed representations as the way to encode meaning. That idea now lives in the embedding layer of the [Transformer]({{ '/transformer/' | relative_url }}), which is trained with the rest of the network instead of being fitted separately.
 
 ### word2vec: meaning from context
 
@@ -38,7 +38,7 @@ word2vec (Mikolov et al., 2013) learns a dense vector for each word by training 
 
 ### word2vec is not a tokenizer
 
-A common conflation: word2vec learned representations, while modern tokenizers do something else entirely. Tokenizers in the tiktoken family are subword tokenization algorithms - byte pair encoding and its variants - not neural embedding methods.
+A common conflation is to treat the two as the same thing: word2vec learned representations, while modern tokenizers do something else entirely. Tokenizers in the tiktoken family are subword tokenization algorithms - byte pair encoding and its variants - not neural embedding methods.
 
 | | word2vec | Modern tokenizer (e.g. tiktoken/BPE) |
 |---|---|---|

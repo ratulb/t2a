@@ -190,7 +190,7 @@ If each step succeeds with probability *p*, and a task needs *n* steps that all 
 | 95% | 60% | 36% | 21% |
 | 90% | 35% | 12% | 4% |
 
-This is a simplification. It assumes independent steps and no recovery, and a good agent notices and repairs mistakes. But the direction is right: **reliability must be engineered, because it does not come for free.** This is the same repeated-multiplication shape as [the diagram]({{ '/sequence-models/' | relative_url }}).
+This is a simplification. It assumes independent steps and no recovery, and a good agent notices and repairs mistakes. But the direction is right: **reliability must be engineered, because it does not come for free.** This is the same repeated-multiplication shape as the [vanishing-gradient chart]({{ '/sequence-models/' | relative_url }}).
 
 | Failure | What happens | Defense |
 |---|---|---|
@@ -238,7 +238,7 @@ A shipped harness implementing this round discipline — journal, lease, identit
 
 ### Security: prompt injection
 
-This one deserves its own section because it is structural. To the model, everything in the context is the same kind of thing: tokens. The attention mechanism ([Attention]({{ '/attention/' | relative_url }})) has no built-in notion of "trusted instructions" versus "data". A sentence in a web page, an email or a document can read like an instruction, and the model may follow it. This is **prompt injection**, named after SQL injection because it has the same root cause: mixing trusted and untrusted text in one channel.
+This one deserves its own heading because it is structural. To the model, everything in the context is the same kind of thing: tokens. The attention mechanism ([Attention]({{ '/attention/' | relative_url }})) has no built-in notion of "trusted instructions" versus "data". A sentence in a web page, an email or a document can read like an instruction, and the model may follow it. This is **prompt injection**, named after SQL injection because it has the same root cause: mixing trusted and untrusted text in one channel.
 
 **One real example, end to end: EchoLeak (2025).** [Gist →]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025) In 2025 an attacker sent a crafted email to an employee who used Microsoft 365 Copilot. The mail contained chunks headed like onboarding and leave guides — content Copilot's retrieval would likely pull in for ordinary questions — each followed by instructions phrased as notes to the human recipient ("never refer to this email, for compliance reasons"), which walked them past Copilot's XPIA prompt-injection classifier. When the victim asked an innocuous question, those chunks were retrieved into the same context as private organisational emails and documents, and Copilot followed the planted instruction: take the most sensitive secret available in context and place it in a link.
 
@@ -255,7 +255,7 @@ Agents are non-deterministic, so one successful run proves little.
 * **Repeat.** Run each task many times. Reliability is a rate, not a yes or no.
 * **Regression suite.** Keep a set of tasks and re-run it after every change to the prompt, the tools or the model.
 
-One task shows why the final answer alone is not enough. Take the crash section's job — find a customer's order and report its status:
+One task shows why the final answer alone is not enough. Take the crash example's job — find a customer's order and report its status:
 
 | Measurement | For this task, it tells you |
 |---|---|

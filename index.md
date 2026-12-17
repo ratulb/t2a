@@ -138,7 +138,7 @@ Three clashes to watch. *V* means vocabulary size in [Tokenization]({{ '/tokeniz
 | To understand image and video generation | [Attention]({{ '/attention/' | relative_url }}) and [Transformer]({{ '/transformer/' | relative_url }}) first, then [Diffusion]({{ '/diffusion/' | relative_url }}) |
 | To test yourself | [Self-Check Exercises]({{ '/exercises/' | relative_url }}), then revisit the topic each miss points to |
 
-Every topic ends the same way: a collapsible **Connecting the dots** table that links it to its neighbors, and a **Try it** block with code you can run and questions to answer from memory.
+Most topics end the same way: a collapsible **Connecting the dots** table that links the topic to its neighbors, and a **Try it** block with code you can run and questions to answer from memory. Self-Check Exercises is the exception — it is those questions, collected in one place.
 
 ### Not covered yet
 

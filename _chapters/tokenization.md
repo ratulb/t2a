@@ -12,7 +12,7 @@ description: >
 
 Neural networks do arithmetic. Text is not numbers. Something has to turn one into the other, and that something is the **tokenizer**.
 
-It sits in front of everything else, and it quietly sets numbers that later sections depend on:
+It sits in front of everything else, and it quietly sets numbers that later topics depend on:
 
 * How many tokens a text becomes: this is *n* in [Attention]({{ '/attention/' | relative_url }}). Attention cost grows with *n*².
 * How many distinct tokens exist: this is *V* in the [Transformer]({{ '/transformer/' | relative_url }}). It sets the size of the embedding table and the output layer.
@@ -167,7 +167,7 @@ Notice the division of labor. The **tokenizer** is statistics, and it is fixed. 
 
 ### Quirks you will meet
 
-Most strange model behavior around text has the tokenizer behind it.
+Most strange behavior around text traces back to the tokenizer.
 
 * **Spaces are part of tokens.** `" cat"` (with a leading space) and `"cat"` are different tokens with different IDs. A stray trailing space in a prompt can change the output.
 * **Models do not see letters.** Asking how many r's are in "strawberry" asks about characters the model never saw. It saw a few chunks.

@@ -58,9 +58,9 @@ SFT's limit is that it is **imitation**. The model learns to sound like the exam
 loss = − ln σ( r_chosen − r_rejected )
 ```
 
-where σ is the sigmoid function and *r* is the reward model's score. **Worked example.** The chosen answer scores 1.2 and the rejected one 0.4. The gap is 0.8, σ(0.8) = 0.690, and the loss is **0.371**. If the model had it backwards (1.2 for the rejected, 0.4 for the chosen), the gap would be −0.8 and the loss would be **1.171**. Getting the order wrong is penalized more than three times as hard.
+where σ is the sigmoid function and *r* is the reward model's score. **Worked example.** The chosen answer scores 1.2 and the rejected one 0.4. The gap is 0.8, σ(0.8) = 0.690, and the loss is **0.371**. If the model had it backwards (1.2 for the rejected, 0.4 for the chosen), the gap would be −0.8 and the loss would be **1.171**. Getting the order wrong costs more than three times as much.
 
-**Stage B: optimize the policy.** The language model, now called the **policy**, generates answers. The reward model scores them. A reinforcement-learning algorithm, historically **[PPO]({{ '/extras/paper-gists/' | relative_url }}#schulman2017)**, nudges the policy towards higher scores (the diagram).
+**Stage B: optimize the policy.** The language model, now called the **policy**, generates answers. The reward model scores them. A reinforcement-learning algorithm, historically **[PPO]({{ '/extras/paper-gists/' | relative_url }}#schulman2017)**, nudges the policy towards higher scores (the diagram below).
 
 <div class="fig"><svg viewBox="0 0 780 290" role="img" aria-label="Reinforcement learning loop for language models: sample answers, score them, update the policy, with a KL leash to a frozen reference model"><defs><marker id="fp2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="fp2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker><marker id="fp2d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker></defs><rect x="10" y="50" width="110" height="56" rx="8" class="d-box"/><text x="65.0" y="83.0" text-anchor="middle" class="d-t">Prompt</text><rect x="170" y="50" width="150" height="56" rx="8" class="d-hi"/><text x="245.0" y="75.0" text-anchor="middle" class="d-t">Policy</text><text x="245.0" y="92.0" text-anchor="middle" class="d-ts">the model being tuned</text><rect x="370" y="50" width="130" height="56" rx="8" class="d-box"/><text x="435.0" y="75.0" text-anchor="middle" class="d-t">Answers</text><text x="435.0" y="92.0" text-anchor="middle" class="d-ts">several samples</text><rect x="550" y="50" width="210" height="56" rx="8" class="d-box"/><text x="655.0" y="75.0" text-anchor="middle" class="d-t">Score each answer</text><text x="655.0" y="92.0" text-anchor="middle" class="d-ts">reward model or verifier</text><line x1="122" y1="78" x2="168" y2="78" class="d-line" marker-end="url(#fp2a)"/><line x1="322" y1="78" x2="368" y2="78" class="d-line" marker-end="url(#fp2a)"/><line x1="502" y1="78" x2="548" y2="78" class="d-line" marker-end="url(#fp2a)"/><rect x="550" y="200" width="210" height="56" rx="8" class="d-box"/><text x="655.0" y="225.0" text-anchor="middle" class="d-t">Update the policy</text><text x="655.0" y="242.0" text-anchor="middle" class="d-ts">PPO or GRPO</text><line x1="655" y1="108" x2="655" y2="198" class="d-line" marker-end="url(#fp2a)"/><path d="M548 214 H250 V108" class="d-acc" marker-end="url(#fp2r)"/><text x="400" y="206" text-anchor="middle" class="d-ts">better policy</text><rect x="10" y="215" width="150" height="56" rx="8" class="d-box"/><text x="85.0" y="240.0" text-anchor="middle" class="d-t">Reference model</text><text x="85.0" y="257.0" text-anchor="middle" class="d-ts">frozen copy of SFT</text><path d="M162 243 H546" class="d-dashl" fill="none" marker-end="url(#fp2d)"/><text x="354" y="262" text-anchor="middle" class="d-ts">KL leash: do not drift far from the reference</text></svg><div class="figcap">The feedback loop behind RLHF and RLVR. They differ in how answers are scored. The reference model keeps the policy from drifting too far.</div></div>
 
@@ -77,7 +77,7 @@ modest change:   reward 2.0, KL  5   ->  2.0 − 0.1 ×  5 = 1.5
 drifts far:      reward 3.0, KL 30   ->  3.0 − 0.1 × 30 = 0.0
 ```
 
-The second policy found a higher reward, and the leash makes it a worse deal.
+The second policy finds a higher raw reward, but the leash wipes out the gain: its objective falls to zero, below the modest policy's 1.5.
 
 **The cost.** PPO-based RLHF is heavy. It holds four models in memory at once: the policy, the reference, the reward model and a value model. It also needs fresh samples from the policy at every step.
 
@@ -126,7 +126,7 @@ A reward model is a proxy and can be gamed. Some tasks need no proxy. If the ans
 * code that must pass unit tests
 * a puzzle with a checkable solution, or an output format that can be validated
 
-**[RLVR]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)** trains with rewards from such a verifier. Compared with RLHF it is cheaper (no human raters or reward model), objective, and easy to scale.
+**[RLVR]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)** trains with rewards from such a verifier. Compared with RLHF, it is cheaper (no human raters, no reward model), fully objective, and easy to scale.
 
 **[GRPO]({{ '/extras/paper-gists/' | relative_url }}#shao2024)** (group relative policy optimization) is the algorithm most associated with it. For each prompt:
 
@@ -160,7 +160,7 @@ A careful follow-up adds two cautions. Many base models already show some of the
 
 ### Reasoning models and thinking time
 
-An RLVR-trained model learns that writing out intermediate steps before the final answer pays off. The result is a [**reasoning model**]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models): before answering, it produces a long chain of thought. Accuracy on hard problems can rise with the amount of thinking, which is called **test-time compute**.
+Training with verifiable rewards teaches a model that writing out intermediate steps before the final answer pays off. The result is a [**reasoning model**]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models): before answering, it produces a long chain of thought. Accuracy on hard problems can rise with the amount of thinking, which is called **test-time compute**.
 
 The cost is tokens. **Worked example.** A direct answer is 200 tokens. A reasoning model spends 5,000 tokens thinking and answering.
 
@@ -170,7 +170,7 @@ time at the Ops ceiling of ~140 tokens per second:
               200 tokens -> 1.4 s     5,000 tokens -> 35 s
 ```
 
-Every one of those tokens is billed, occupies the context window and the KV cache ([Transformer]({{ '/transformer/' | relative_url }})), and takes time. So thinking effort becomes a knob, and a cost, in the [Ops]({{ '/ops-landscape/' | relative_url }}) and [Agents]({{ '/agents/' | relative_url }}) sections that follow.
+Every one of those tokens is billed, occupies the context window and the KV cache ([Transformer]({{ '/transformer/' | relative_url }})), and takes time. So thinking effort becomes a knob, and a cost, in the [Ops]({{ '/ops-landscape/' | relative_url }}) and [Agents]({{ '/agents/' | relative_url }}) topics that follow.
 
 ### Cheap fine-tuning: LoRA
 
@@ -195,7 +195,7 @@ Adapters are small files. One frozen base model can serve many customizations by
 
 | Problem | What happens | Typical defense |
 |---|---|---|
-| **Reward hacking** | The policy exploits quirks of the proxy. The score keeps rising while real quality falls. This is Goodhart's law: a measure that becomes a target stops being a good measure | The KL leash, more varied reward data, held-out evaluations, stopping early |
+| **Reward hacking** | The policy exploits quirks of the proxy. The score keeps rising while real quality falls. This is Goodhart's law — when a measure becomes a target, it stops being a good measure | The KL leash, more varied reward data, held-out evaluations, stopping early |
 | **Length bias** | Reward models tend to score longer answers higher, so models grow verbose | Length-controlled evaluation, length penalties |
 | **Sycophancy** | Agreeing with the user earns higher ratings than correcting them | Preference data that rewards honest disagreement, targeted tests |
 | **Alignment tax** | Fine-tuning degrades some earlier skills | Mix in pretraining data, small updates, LoRA |

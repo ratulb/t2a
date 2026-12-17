@@ -10,13 +10,11 @@ description: >
 
 ### Where the story starts
 
-This is where the story starts.
-
 Language is a **sequence**. Order matters ("dog bites man" is not "man bites dog"). Length varies. A model has to read inputs of any length using a fixed set of weights.
 
 The first serious answer was **recurrence**: read one token at a time and carry a summary forward. It worked well enough to power the first generation of neural translation and speech systems.
 
-Its failures are the reason everything in [Attention]({{ '/attention/' | relative_url }}) and the [Transformer]({{ '/transformer/' | relative_url }}) exists. Read this section as a list of problems, because attention is the answer to each.
+Its failures are the reason everything in [Attention]({{ '/attention/' | relative_url }}) and the [Transformer]({{ '/transformer/' | relative_url }}) exists. Read this topic as a list of problems, because attention is the answer to each.
 
 Each token arrives as a vector. [Tokenization]({{ '/tokenization/' | relative_url }}) explains how text becomes those vectors.
 
@@ -94,13 +92,13 @@ Now the same thing in reverse. When the model learns, the error signal must trav
 
 The gradient reaching step 1 is under 5% of its original size. Step 1's own factor, 0.0353, is not in the product: it would apply only if the gradient kept travelling from step 1 to step 0.
 
-Notice why the factors sit near 0.5 and not near 1. After step 1 the state is small, so `tanh` is in its near-linear zone, `1 - h² ≈ 1`, and the weight 0.5 does the shrinking. Step 1 itself, saturated at 0.9640, has the smallest derivative of all - if the state stayed saturated, the product would collapse even faster.
+Notice why the factors sit near 0.5 and not near 1. From step 2 on, the state has decayed enough that `tanh` is in its near-linear zone, `1 - h² ≈ 1`, so the weight 0.5 does the shrinking. Step 1 itself, saturated at 0.9640, has the smallest derivative of all - if the state stayed saturated, the product would collapse even faster.
 
 For a sequence of *k* steps the product is roughly `0.5^k`: `0.5^10 ≈ 0.001`. That single line is the vanishing gradient. And if `|W_h|` were greater than 1, the factors could exceed 1 and the same product would grow - the exploding gradient.
 
 ### Training and the vanishing gradient
 
-RNNs are trained by **backpropagation through time (BPTT)**. Unroll the loop across the sequence (the diagram), and you get a very deep network in which every layer shares the same weights. Then run ordinary backpropagation through it.
+RNNs are trained by **backpropagation through time (BPTT)**. Unroll the loop across the sequence (the unrolled diagram above), and you get a very deep network in which every layer shares the same weights. Then run ordinary backpropagation through it.
 
 The gradient from step *t* back to step *t-k* is a product of *k* factors. If they are typically below 1, the product shrinks. If above 1, it grows.
 
@@ -174,7 +172,7 @@ The cell kept 90% of its old memory and wrote a little of the new candidate.
 
 **Why this fixes vanishing gradients.** Look at the update: `c(t) = f ⊙ c(t-1) + ...`. The memory is updated by *adding*, and the old memory is carried through, scaled by *f*. The gradient along the cell path is a product of *f* values, not of repeatedly squashed matrix products.
 
-If the forget gate stays near 1, the signal survives. Over 100 steps, `0.99^100 = 0.366`, compared with `0.9^100 = 0.00003` in the diagram. And the network *learns* the gate values, separately for each memory slot and each input.
+If the forget gate stays near 1, the signal survives. Over 100 steps, `0.99^100 = 0.366`, compared with `0.9^100 = 0.00003` in the chart above. And the network *learns* the gate values, separately for each memory slot and each input.
 
 This additive path is the same idea as a **residual connection** in the [Transformer]({{ '/transformer/' | relative_url }}): `output = x + Sublayer(x)`. The route that makes deep Transformers trainable is the route the LSTM found for long sequences.
 
@@ -211,7 +209,7 @@ The last two rows are worth a second look. The Transformer paid for its power wi
 | Direction | Topic | Link |
 |---|---|---|
 | → | [Tokenization]({{ '/tokenization/' | relative_url }}) | Each x(t) is one token's embedding. When tokens were characters, sequences were long and every extra step cost an RNN dearly |
-| → | [Attention]({{ '/attention/' | relative_url }}) | Attention began as a fix for the one-vector bottleneck (the diagram). Self-attention then replaced the recurrence entirely |
+| → | [Attention]({{ '/attention/' | relative_url }}) | Attention began as a fix for the one-vector bottleneck (the bottleneck diagram above). Self-attention then replaced the recurrence entirely |
 | → | [The Transformer]({{ '/transformer/' | relative_url }}) | The LSTM's additive cell path and the Transformer's residual connections are the same idea. Positional encoding exists because recurrence gave order for free and attention does not. Parallel training removes the sequential limit |
 | → | [Agents]({{ '/agents/' | relative_url }}) | An RNN's hidden state is memory that is implicit and fixed in size. Agents make memory explicit and external |
 | → | [Ops]({{ '/ops-landscape/' | relative_url }}) | A recurrent model needs constant memory per step. A Transformer's KV cache grows. That difference drives serving cost for long inputs |

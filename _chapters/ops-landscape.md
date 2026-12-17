@@ -13,14 +13,14 @@ description: >
 
 A model on a whiteboard is worth nothing until it runs reliably for real users. **Ops** is the discipline of keeping a system alive after it ships.
 
-The earlier sections each left a bill:
+The earlier topics each left a bill:
 
 * **[Tokenization]({{ '/tokenization/' | relative_url }}):** every request is metered in tokens.
 * **[Attention]({{ '/attention/' | relative_url }}):** a longer context costs more than proportionally.
 * **[Transformer]({{ '/transformer/' | relative_url }}):** the weights and the KV cache must fit in memory.
 * **[Agents]({{ '/agents/' | relative_url }}):** an agent loop can run away, or act when it should not.
 
-This section is where those bills come due.
+This topic is where those bills come due.
 
 ### The stack: one problem per layer
 
@@ -78,7 +78,7 @@ MLOps adds experiment tracking, a **model registry** (a versioned catalog of tra
 | 5 | 10% | 20% | 0.069 |
 | **PSI** | | | **0.136** |
 
-A common rule of thumb reads below 0.1 as stable, 0.1 to 0.25 as a moderate shift, and above 0.25 as a major shift. So 0.136 says: look into it. Note what it does *not* say. Input drift is an **early warning**, not proof that accuracy fell. Labels often arrive late, so drift on inputs is frequently the only signal you have in time.
+A common rule of thumb treats below 0.1 as stable, 0.1 to 0.25 as a moderate shift, and above 0.25 as a major shift. So 0.136 says: look into it. Note what it does *not* say. Input drift is an **early warning**, not proof that accuracy fell. Labels often arrive late, so drift on inputs is frequently the only signal you have in time.
 
 ### LLMOps: tokens, memory and safety
 
@@ -147,7 +147,7 @@ A warning: a trace contains prompts, user data and tool results. **Treat traces 
 42,500 x $3 / 1M  +  2,000 x $15 / 1M  =  $0.1275 + $0.030  =  $0.1575 per run
 ```
 
-If only 60% of runs succeed, the cost of one *successful* result is $$0.1575 / 0.6 = **$$0.2625**. Track cost per success, not cost per run. Raising reliability lowers it, just as cutting tokens does.
+If only 60% of runs succeed, the cost of one *successful* result is \$0.1575 / 0.6 = **\$0.2625**. Track cost per success, not cost per run. Raising reliability lowers it, just as cutting tokens does.
 
 ### Evaluation and release as a pipeline
 

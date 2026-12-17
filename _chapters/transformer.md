@@ -105,7 +105,7 @@ The gradient has a direct path straight through the stack. This is why networks 
 
 **Layer normalization.** Rescale each token's vector so its *d* numbers have mean 0 and standard deviation 1. Then apply a learned scale and shift. It keeps activations in a stable range from layer to layer.
 
-Example. Take the vector [1, 2, 3, 4]. Its mean is 2.5 and its standard deviation is 1.118.
+**Example.** Take the vector [1, 2, 3, 4]. Its mean is 2.5 and its standard deviation is 1.118.
 
 ```
 ([1, 2, 3, 4] - 2.5) / 1.118  =  [-1.342, -0.447, 0.447, 1.342]
@@ -125,7 +125,7 @@ The block is the same. What differs is the attention and the wiring.
 
 A decoder block has three sublayers: masked self-attention, then cross-attention (only in encoder-decoder models), then the feed-forward network. Each is wrapped in a residual connection and a norm.
 
-Most current LLMs are **decoder-only**. When later sections say "the LLM", this is what they mean.
+Most current LLMs are **decoder-only**. When later topics say "the LLM", this is what they mean.
 
 ### Training versus generation
 
@@ -137,7 +137,7 @@ The loss is cross-entropy. If the model gave the correct next token probability 
 
 <div class="fig"><svg viewBox="0 0 800 215" role="img" aria-label="Generation loop: model, probabilities, choose a token, append, repeat"><defs><marker id="f54a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="f54r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker></defs><rect x="10" y="40" width="125" height="56" rx="8" class="d-box"/><text x="72.5" y="65.0" text-anchor="middle" class="d-t">Prompt</text><text x="72.5" y="82.0" text-anchor="middle" class="d-ts">token IDs</text><line x1="137" y1="68" x2="162" y2="68" class="d-line" marker-end="url(#f54a)"/><rect x="165" y="40" width="125" height="56" rx="8" class="d-hi"/><text x="227.5" y="65.0" text-anchor="middle" class="d-t">Transformer</text><text x="227.5" y="82.0" text-anchor="middle" class="d-ts">one forward pass</text><line x1="292" y1="68" x2="317" y2="68" class="d-line" marker-end="url(#f54a)"/><rect x="320" y="40" width="125" height="56" rx="8" class="d-box"/><text x="382.5" y="65.0" text-anchor="middle" class="d-t">Probabilities</text><text x="382.5" y="82.0" text-anchor="middle" class="d-ts">over the vocabulary</text><line x1="447" y1="68" x2="472" y2="68" class="d-line" marker-end="url(#f54a)"/><rect x="475" y="40" width="125" height="56" rx="8" class="d-box"/><text x="537.5" y="65.0" text-anchor="middle" class="d-t">Choose a token</text><text x="537.5" y="82.0" text-anchor="middle" class="d-ts">argmax or sample</text><line x1="602" y1="68" x2="627" y2="68" class="d-line" marker-end="url(#f54a)"/><rect x="630" y="40" width="125" height="56" rx="8" class="d-box"/><text x="692.5" y="65.0" text-anchor="middle" class="d-t">Append</text><text x="692.5" y="82.0" text-anchor="middle" class="d-ts">to the input</text><path d="M692 98 V165 H227 V100" class="d-acc" marker-end="url(#f54r)"/><text x="460" y="188" text-anchor="middle" class="d-ts">repeat until an end-of-text token or a length limit</text></svg><div class="figcap">Generation is a loop. Each pass produces one token, which becomes part of the next input.</div></div>
 
-Parallelism lives *inside* one forward pass, not across passes.
+Training gets its parallelism inside one forward pass, across positions. Generation cannot be parallelized the same way, because each token depends on the last.
 
 **KV cache.** In a given pass, the keys and values of earlier tokens do not change. So they are stored. Each new step computes only the new token's query, key and value, and reuses the cache for the rest. This makes generation fast, and it makes memory the bottleneck: the cache grows with every token.
 

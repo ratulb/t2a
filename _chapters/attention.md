@@ -10,8 +10,6 @@ description: >
 
 ### Two things already on the table
 
-Two things are already on the table.
-
 From **[Sequence Models]({{ '/sequence-models/' | relative_url }})**: an RNN passes information along one step at a time. Token 50 hears about token 1 only after 49 handoffs. It is also slow, because step *t* must wait for step *t-1*.
 
 From **[Tokenization]({{ '/tokenization/' | relative_url }})**: text has become integer IDs, and each ID has become an embedding vector. Those vectors are what attention works on.
@@ -57,7 +55,7 @@ Attention(Q, K, V) = softmax(Q·K^T / √d_k) · V
 
 **What comes out.** The output has the same shape as the input: *n* vectors of *d* numbers. But each vector is now *context-aware*. The vector for "bank" differs depending on whether "river" or "money" sits nearby.
 
-**Why divide by √d_k?** A dot product of two random vectors with *d* components has variance that grows with *d*. Large scores push softmax towards one-hot, where the gradient almost vanishes. Dividing by √d_k keeps the scores in a range where softmax still learns.
+**Why divide by √d_k?** A dot product of two random vectors with *d* components has variance that grows with *d*. Large scores push softmax towards one-hot, where the gradient almost vanishes. Dividing by √d_k keeps the scores in a range where softmax has not collapsed to one-hot and gradients still flow.
 
 ### A worked example
 

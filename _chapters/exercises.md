@@ -9,11 +9,11 @@ description: >
 ---
 
 
-### How to use this section
+### How to use these exercises
 
 Cover the answer. Write or say yours. Then open it.
 
-Every question is tagged with the topics it draws on. When you miss one, follow its tags back to those topics, re-read them, then try again the next day. The tiers get harder: recall, then arithmetic, then explanation across sections, then scenarios.
+Every question is tagged with the topics it draws on. When you miss one, follow its tags back to those topics, re-read them, then try again the next day. The tiers get harder: recall, then arithmetic, then explanation across topics, then scenarios.
 
 | Tier | Questions | What to do |
 |---|---|---|
@@ -51,7 +51,7 @@ Every question is tagged with the topics it draws on. When you miss one, follow 
 
 **R7** · [Attention]({{ '/attention/' | relative_url }}) · Why are attention scores divided by √d_k?
 
-<details class="answer"><summary>Answer</summary><p>A dot product of two d-dimensional vectors has a variance that grows with d. Large scores push softmax towards one-hot, where the gradient nearly vanishes. Dividing by √d_k keeps the scores where softmax still learns.</p></details>
+<details class="answer"><summary>Answer</summary><p>A dot product of two d-dimensional vectors has a variance that grows with d. Large scores push softmax towards one-hot, where the gradient nearly vanishes. Dividing by √d_k keeps the scores in a range where softmax has not collapsed to one-hot and gradients still flow.</p></details>
 
 **R8** · [Transformer]({{ '/transformer/' | relative_url }}) · What are the two steps in "communicate, then compute"?
 
@@ -87,7 +87,7 @@ Every question is tagged with the topics it draws on. When you miss one, follow 
 
 **R16** · [Agents]({{ '/agents/' | relative_url }}) · The model chooses a tool call. Who actually runs it?
 
-<details class="answer"><summary>Answer</summary><p>The harness, which is the program around the model. The model only emits text. The harness parses it, checks the arguments, runs the tool and appends the result to the context.</p></details>
+<details class="answer"><summary>Answer</summary><p>The harness, which is the program around the model. The model only emits the request. The harness parses and checks it, runs the tool, and appends the result to the context.</p></details>
 
 **R17** · [Agents]({{ '/agents/' | relative_url }}) · What are the three legs of the lethal trifecta?
 
@@ -263,15 +263,15 @@ Every question is tagged with the topics it draws on. When you miss one, follow 
 
 **Draw from memory.** One diagram each, labelled, with the key numbers.
 
-* An RNN unrolled over four steps. Mark what is shared. (Sequence Models)
-* An LSTM cell. Say what each gate does. (Sequence Models)
-* BPE run by hand on a small corpus. (Tokenization)
-* The attention pipeline with matrix shapes. (Attention)
-* One Transformer block with both residual paths. (Transformer)
-* Diffusion's forward and reverse processes, then the latent pipeline. (Diffusion)
-* The RLHF loop with the reference model and the KL leash. Then change one box to make it RLVR. (Post-Training)
-* The agent loop. Mark what the model does and what the harness does. (Agents)
-* The Ops staircase, then one agent trace with its spans. (Ops)
+* An RNN unrolled over four steps. Mark what is shared. ([Sequence Models]({{ '/sequence-models/' | relative_url }}))
+* An LSTM cell. Say what each gate does. ([Sequence Models]({{ '/sequence-models/' | relative_url }}))
+* BPE run by hand on a small corpus. ([Tokenization]({{ '/tokenization/' | relative_url }}))
+* The attention pipeline with matrix shapes. ([Attention]({{ '/attention/' | relative_url }}))
+* One Transformer block with both residual paths. ([Transformer]({{ '/transformer/' | relative_url }}))
+* Diffusion's forward and reverse processes, then the latent pipeline. ([Diffusion]({{ '/diffusion/' | relative_url }}))
+* The RLHF loop with the reference model and the KL leash. Then change one box to make it RLVR. ([Post-Training]({{ '/post-training/' | relative_url }}))
+* The agent loop. Mark what the model does and what the harness does. ([Agents]({{ '/agents/' | relative_url }}))
+* The Ops staircase, then one agent trace with its spans. ([Ops]({{ '/ops-landscape/' | relative_url }}))
 
 **Explain aloud in two minutes, without jargon.**
 
@@ -322,4 +322,4 @@ print("C17", 0.20 / 0.8)
 print("C18", round(8000 / 140))
 ```
 
-C3 and C5 are easiest to verify with the BPE trainer in Tokenization and the attention example in Attention.
+C3 and C5 are easiest to verify with the BPE trainer in [Tokenization]({{ '/tokenization/' | relative_url }}) and the attention example in [Attention]({{ '/attention/' | relative_url }}).

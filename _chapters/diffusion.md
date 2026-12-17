@@ -98,9 +98,9 @@ for t = T, T-1, ..., 1:
 
 Here α_t = 1 − β_t, and *z* is fresh random noise, left out on the last step. Read it as: subtract the noise the network predicts, then add back a small amount of new noise.
 
-Why add noise back? It keeps the process a proper random walk, so different starting noise gives different, varied results. Variants such as **DDIM** drop the fresh noise. The same seed then always gives the same image, and you can skip steps.
+Why add noise back? It keeps the process a proper random walk, so different starting noise gives different, varied results. Variants such as **DDIM** (denoising diffusion implicit models) drop the fresh noise. The same seed then always gives the same image, and you can skip steps.
 
-You will run this loop in the code at the end of the section.
+You will run this loop in the code at the end.
 
 ### What the network is
 
@@ -129,7 +129,7 @@ Pixels are expensive. A 512×512 colour image has 512 × 512 × 3 = **786,432** 
 
 <div class="fig"><svg viewBox="0 0 860 300" role="img" aria-label="Latent diffusion pipeline: text encoder, denoiser loop in latent space, decoder"><defs><marker id="f63a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="f63r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker></defs><rect x="10" y="36" width="130" height="52" rx="8" class="d-box"/><text x="75.0" y="59.0" text-anchor="middle" class="d-t">Prompt</text><text x="75.0" y="76.0" text-anchor="middle" class="d-ts">text</text><rect x="185" y="36" width="170" height="52" rx="8" class="d-box"/><text x="270.0" y="59.0" text-anchor="middle" class="d-t">Text encoder</text><text x="270.0" y="76.0" text-anchor="middle" class="d-ts">a Transformer (Transformer)</text><line x1="142" y1="62" x2="183" y2="62" class="d-line" marker-end="url(#f63a)"/><rect x="10" y="170" width="130" height="56" rx="8" class="d-box"/><text x="75.0" y="195.0" text-anchor="middle" class="d-t">Random noise</text><text x="75.0" y="212.0" text-anchor="middle" class="d-ts">latent 64×64×4</text><rect x="185" y="170" width="170" height="56" rx="8" class="d-hi"/><text x="270.0" y="195.0" text-anchor="middle" class="d-t">Denoiser</text><text x="270.0" y="212.0" text-anchor="middle" class="d-ts">DiT or U-Net</text><rect x="400" y="170" width="120" height="56" rx="8" class="d-box"/><text x="460.0" y="195.0" text-anchor="middle" class="d-t">Clean latent</text><text x="460.0" y="212.0" text-anchor="middle" class="d-ts">64×64×4</text><rect x="565" y="170" width="110" height="56" rx="8" class="d-box"/><text x="620.0" y="195.0" text-anchor="middle" class="d-t">VAE decoder</text><text x="620.0" y="212.0" text-anchor="middle" class="d-ts">latent → pixels</text><rect x="720" y="170" width="130" height="56" rx="8" class="d-box"/><text x="785.0" y="195.0" text-anchor="middle" class="d-t">Image</text><text x="785.0" y="212.0" text-anchor="middle" class="d-ts">512×512×3</text><line x1="142" y1="198" x2="183" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="357" y1="198" x2="398" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="522" y1="198" x2="563" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="677" y1="198" x2="718" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="270" y1="90" x2="270" y2="168" class="d-acc" marker-end="url(#f63r)"/><text x="282" y="132" text-anchor="start" class="d-ts">text enters by cross-attention (Attention)</text><path d="M335 228 V258 H205 V230" class="d-acc" fill="none" marker-end="url(#f63r)"/><text x="270" y="278" text-anchor="middle" class="d-ts">repeat for N steps, each one removes a little noise</text></svg><div class="figcap">A modern text-to-image system. The denoiser works in a compressed latent space. A decoder produces the final pixels.</div></div>
 
-The VAE plays the role that the tokenizer played in [Tokenization]({{ '/tokenization/' | relative_url }}). It is trained first, then frozen. Everything downstream works on its output. And as with tokenizers, it sets limits: fine detail the VAE cannot represent, the denoiser cannot draw.
+The VAE plays the role that the tokenizer played in [Tokenization]({{ '/tokenization/' | relative_url }}). It is trained first, then frozen. Everything downstream works on its output. And as with tokenizers, it sets limits on what can be drawn: fine detail the VAE cannot represent, the denoiser cannot draw.
 
 ### Steering the output: classifier-free guidance
 
@@ -205,7 +205,7 @@ The text side has its own version of this. In masked diffusion, many positions s
 
 ### Diffusion versus autoregressive
 
-| | Autoregressive Transformer (Transformer) | Diffusion |
+| | Autoregressive Transformer | Diffusion |
 |---|---|---|
 | **What happens each step** | Write one new token, never revised | Refine the whole output |
 | **Number of steps** | One per token | A fixed number of denoising steps |

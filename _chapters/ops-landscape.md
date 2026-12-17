@@ -176,7 +176,8 @@ Close the loop: **every production failure becomes a test case.** Then the offli
 
 An agent's failure is not a bad prediction. It is a bad plan, carried out. This table is how you detect it, bound it and recover from it.
 
-### Connecting the dots
+<details markdown="block">
+<summary>Connecting the dots</summary>
 
 | Direction | Topic | Link |
 |---|---|---|
@@ -188,6 +189,8 @@ An agent's failure is not a bad prediction. It is a bad plan, carried out. This 
 | ← | Agents | Step budgets, traces, evaluation and approval gates are the runtime half of the defenses described there |
 | → | Self-Check Exercises | A way to test yourself on the whole stack |
 | ← | Post-Training | Reasoning models spend many more tokens per answer. LoRA adapters belong in the release bundle. A provider's post-training update can change behavior, which is why versions are pinned |
+
+</details>
 
 ### Try it, then check yourself
 

@@ -172,7 +172,8 @@ Every line maps onto the steps: `c_attn` builds Q, K and V (step 1); `q.matmul(k
 
 **The reusable version.** tenmo ships the same attention as a library layer, with a runtime `causal` flag that switches between GPT-style causal and BERT-style bidirectional attention: [`tenmo/attention.mojo`, `SelfAttention._forward`](https://github.com/ratulb/tenmo/blob/main/tenmo/attention.mojo#L218). Same math - fused QKV, reshape into heads, masked softmax, concatenate, output projection - written for reuse rather than for reading.
 
-### Connecting the dots
+<details markdown="block">
+<summary>Connecting the dots</summary>
 
 | Direction | Topic | Link |
 |---|---|---|
@@ -182,6 +183,8 @@ Every line maps onto the steps: `c_attn` builds Q, K and V (step 1); `q.matmul(k
 | → | Diffusion | Attention appears inside diffusion models too. Cross-attention is how a text prompt steers image generation |
 | → | Agents | The context window is the agent's working memory. Quadratic cost is why it is limited, and why long-term memory and retrieval exist |
 | → | Ops | Context length drives latency and cost, which is what LLMOps spends its time managing |
+
+</details>
 
 ### Try it, then check yourself
 

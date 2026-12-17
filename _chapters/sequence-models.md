@@ -205,7 +205,8 @@ Why the state is unavoidable: in "hello", the first `l` is followed by `l`, the 
 
 The last two rows are worth a second look. The Transformer paid for its power with a state that grows. **Recurrence is not dead**: newer designs such as state-space models (Mamba) and RWKV revive it, keeping the fixed-size state while making training parallel.
 
-### Connecting the dots
+<details markdown="block">
+<summary>Connecting the dots</summary>
 
 | Direction | Topic | Link |
 |---|---|---|
@@ -215,6 +216,8 @@ The last two rows are worth a second look. The Transformer paid for its power wi
 | → | Agents | An RNN's hidden state is memory that is implicit and fixed in size. Agents make memory explicit and external |
 | → | Ops | A recurrent model needs constant memory per step. A Transformer's KV cache grows. That difference drives serving cost for long inputs |
 | → | Post-Training | Chat templates and role markers are special tokens. The tokenizer stays frozen while the model learns to follow them |
+
+</details>
 
 ### Try it, then check yourself
 

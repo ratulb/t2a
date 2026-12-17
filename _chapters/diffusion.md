@@ -229,7 +229,8 @@ Both families are iterative refinement with repeated network calls. They differ 
 * **Training data and misuse.** Open questions remain about the rights to training data and about realistic fake imagery.
 * **Evaluation.** Standard scores such as FID compare overall image statistics, not whether an image matches its prompt. Human preference studies are still widely used.
 
-### Connecting the dots
+<details markdown="block">
+<summary>Connecting the dots</summary>
 
 | Direction | Topic | Link |
 |---|---|---|
@@ -239,6 +240,8 @@ Both families are iterative refinement with repeated network calls. They differ 
 | ← | The Transformer | The text encoder and the DiT denoiser are Transformers. Training is regression, not cross-entropy |
 | → | Agents | A diffusion model can be a tool an agent calls. Diffusion language models could change the latency of the agent loop |
 | → | Ops | Cost is steps × passes. Memory is weights plus activations over all patches. Step count and guidance weight are release-controlled settings |
+
+</details>
 
 ### Try it, then check yourself
 

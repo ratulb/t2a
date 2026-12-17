@@ -176,7 +176,8 @@ Most strange model behavior around text has the tokenizer behind it.
 * **Under-trained tokens.** Some vocabulary entries appear in the vocabulary but almost never in the training data. They can behave erratically when they show up.
 * **Tokenizer and model are a pair.** Use the wrong tokenizer version and you get garbage with no error message. "The GPT-2 tokenizer" is three things together: the pre-tokenizer, the vocabulary, and the merge algorithm. Change any one and the IDs change.
 
-### Connecting the dots
+<details markdown="block">
+<summary>Connecting the dots</summary>
 
 | Direction | Topic | Link |
 |---|---|---|
@@ -186,6 +187,8 @@ Most strange model behavior around text has the tokenizer behind it.
 | → | Diffusion | Images get their own version of this step: pixels are cut into patches or compressed into latent codes before the model sees them |
 | → | Agents | The context window is measured in tokens. Tool-call formats rest on special tokens and templates |
 | → | Ops | Token counts drive cost and latency. The tokenizer version is part of the model artifact and must travel with it |
+
+</details>
 
 ### Try it, then check yourself
 

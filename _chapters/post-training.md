@@ -204,7 +204,8 @@ Adapters are small files. One frozen base model can serve many customizations by
 
 The KL leash helps, and it is not a complete fix. Theoretical work shows that when a reward model's errors are heavy-tailed, KL regularization alone may fail to prevent a policy from collecting high reward without real gains.
 
-### Connecting the dots
+<details markdown="block">
+<summary>Connecting the dots</summary>
 
 | Direction | Topic | Link |
 |---|---|---|
@@ -213,6 +214,8 @@ The KL leash helps, and it is not a complete fix. Theoretical work shows that wh
 | → | Agents | Following tool schemas, calling tools, knowing when to stop and thinking before acting are trained behaviors. Tasks with checkable outcomes, such as passing tests, suit RLVR |
 | → | Ops | Reasoning multiplies tokens and latency. LoRA adapters belong in the release bundle. A provider's post-training update can change behavior, which is why versions are pinned. LLM judges inherit the biases above |
 | → | Self-Check Exercises | Questions that cut across the whole guide |
+
+</details>
 
 ### Try it, then check yourself
 

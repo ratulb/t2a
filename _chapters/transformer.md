@@ -164,7 +164,8 @@ The quoted size of GPT-2 small is about 124 million. The formula lands on it, an
 
 Two things to notice. First, the embedding table from Tokenization is almost a third of this model, so vocabulary size is a real cost. Second, parameter count times bytes per parameter gives the memory needed just to hold the weights. At 2 bytes each (fp16), that is about 250 MB here.
 
-### Connecting the dots
+<details markdown="block">
+<summary>Connecting the dots</summary>
 
 | Direction | Topic | Link |
 |---|---|---|
@@ -175,6 +176,8 @@ Two things to notice. First, the embedding table from Tokenization is almost a t
 | → | Agents | A decoder-only LLM is the agent's brain. Its generation loop is the inner step of the agent loop |
 | → | Ops | Weight memory, KV-cache memory and tokens per request are the quantities LLMOps budgets |
 | → | Post-Training | A freshly pretrained decoder only continues text. Post-training turns it into an assistant and a reasoner |
+
+</details>
 
 ### Try it, then check yourself
 

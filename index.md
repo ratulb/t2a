@@ -138,7 +138,7 @@ Three clashes to watch. *V* means vocabulary size in Tokenization and the Transf
 | To understand image and video generation | Attention and Transformer first, then Diffusion |
 | To test yourself | Self-Check Exercises, then revisit the topic each miss points to |
 
-Every topic ends the same way: a **Connecting the dots** table that links it to its neighbors, and a **Try it** block with code you can run and questions to answer from memory.
+Every topic ends the same way: a collapsible **Connecting the dots** table that links it to its neighbors, and a **Try it** block with code you can run and questions to answer from memory.
 
 ### Not covered yet
 

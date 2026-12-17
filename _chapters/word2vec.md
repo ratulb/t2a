@@ -134,13 +134,16 @@ Embeddings updated to be more useful for next-token prediction
 
 The random vectors become useful because the training signal repeatedly tells them how to help predict the next token. Over time the space organizes so that similar-context words cluster together, each vector encodes the word's role in the language, and the table becomes a compressed distributed representation of everything the model has learned about each token.
 
-### Connecting the dots
+<details markdown="block">
+<summary>Connecting the dots</summary>
 
 | Direction | Topic | Link |
 |---|---|---|
 | ← | Tokenization | The tokenizer fixes the units; the embedding table has one row per unit |
 | → | Attention | Contextualization: the static row becomes a context-dependent vector |
 | → | The Transformer | The embedding table is the first layer and, tied, the last. In GPT-2 small it is nearly a third of the parameters |
+
+</details>
 
 ### Sources
 

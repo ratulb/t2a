@@ -15,10 +15,10 @@ A model on a whiteboard is worth nothing until it runs reliably for real users. 
 
 The earlier sections each left a bill:
 
-* **Tokenization:** every request is metered in tokens.
-* **Attention:** a longer context costs more than proportionally.
-* **Transformer:** the weights and the KV cache must fit in memory.
-* **Agents:** an agent loop can run away, or act when it should not.
+* **[Tokenization]({{ '/tokenization/' | relative_url }}):** every request is metered in tokens.
+* **[Attention]({{ '/attention/' | relative_url }}):** a longer context costs more than proportionally.
+* **[Transformer]({{ '/transformer/' | relative_url }}):** the weights and the KV cache must fit in memory.
+* **[Agents]({{ '/agents/' | relative_url }}):** an agent loop can run away, or act when it should not.
 
 This section is where those bills come due.
 
@@ -49,7 +49,7 @@ So the question that matters at every layer is the same: *how fast can you detec
 * **Observability:** metrics, logs and traces.
 * **Rollback:** any release can be undone quickly.
 
-**DataOps** applies the same discipline to data: schema and range checks, freshness alerts, versioned datasets, and **lineage** (knowing where each number came from). In the LLM era, "data" also means the documents behind retrieval (Agents). Stale, duplicated or private text in that index is a DataOps failure.
+**DataOps** applies the same discipline to data: schema and range checks, freshness alerts, versioned datasets, and **lineage** (knowing where each number came from). In the LLM era, "data" also means the documents behind retrieval ([Agents]({{ '/agents/' | relative_url }})). Stale, duplicated or private text in that index is a DataOps failure.
 
 ### MLOps: models decay
 
@@ -82,7 +82,7 @@ A common rule of thumb reads below 0.1 as stable, 0.1 to 0.25 as a moderate shif
 
 ### LLMOps: tokens, memory and safety
 
-**What changes.** You usually do not train the model. Your artifacts are a *bundle*: the model version, the prompt, the tool definitions, the retrieval index, the guardrail settings, and the tokenizer (Tokenization). A change to any of them changes behavior, so **version them together**.
+**What changes.** You usually do not train the model. Your artifacts are a *bundle*: the model version, the prompt, the tool definitions, the retrieval index, the guardrail settings, and the tokenizer ([Tokenization]({{ '/tokenization/' | relative_url }})). A change to any of them changes behavior, so **version them together**.
 
 Hosted models are updated and retired by their providers. **Pin the exact model version**, and re-run your tests before you move to a new one.
 
@@ -95,22 +95,22 @@ Three concerns dominate.
 | | What happens | What limits it |
 |---|---|---|
 | **Time to first token** | The whole prompt is processed in parallel | Compute. Grows with prompt length |
-| **Time per output token** | One token at a time (Transformer's generation loop) | Memory bandwidth |
+| **Time per output token** | One token at a time ([Transformer]({{ '/transformer/' | relative_url }})'s generation loop) | Memory bandwidth |
 
 Why memory bandwidth? Each generated token requires reading every weight once. **Worked example.** A 7-billion-parameter model in fp16 is 14 GB of weights. A GPU with about 2 TB/s of memory bandwidth reads that in 14 / 2,000 = 7 ms. So one request tops out near 140 tokens per second, and a 300-token answer takes about 2.1 seconds after the first token. Serving many requests together shares each weight read across all of them, which is why batching raises throughput.
 
-Capacity is the KV cache from the Transformer. For this model (32 layers, hidden size 4,096), each token needs 2 × 32 × 4,096 × 2 bytes = 524,288 bytes of cache. A 4,096-token request holds about 2.1 GB.
+Capacity is the KV cache from the [Transformer]({{ '/transformer/' | relative_url }}). For this model (32 layers, hidden size 4,096), each token needs 2 × 32 × 4,096 × 2 bytes = 524,288 bytes of cache. A 4,096-token request holds about 2.1 GB.
 
 <div class="fig"><svg viewBox="0 0 830 255" role="img" aria-label="GPU memory split between model weights and KV cache for 8, 16 and 30 concurrent requests"><text x="10" y="24" text-anchor="start" class="d-h">One 80 GB GPU serving a 7B model: weights are fixed, the KV cache grows with every request</text><text x="178" y="74" text-anchor="end" class="d-t">8 requests</text><rect x="190" y="52" width="520" height="34" rx="6" class="d-box"/><rect x="190" y="52" width="91.0" height="34" rx="6" class="d-bar"/><rect x="281.0" y="52" width="111.7" height="34" rx="6" class="d-seg2"/><text x="235.5" y="74" text-anchor="middle" class="d-ts">weights 14 GB</text><text x="336.834574848" y="74" text-anchor="middle" class="d-t">KV cache 17 GB</text><text x="720.0" y="74" text-anchor="start" class="d-t">31 GB</text><text x="178" y="126" text-anchor="end" class="d-t">16 requests</text><rect x="190" y="104" width="520" height="34" rx="6" class="d-box"/><rect x="190" y="104" width="91.0" height="34" rx="6" class="d-bar"/><rect x="281.0" y="104" width="223.3" height="34" rx="6" class="d-seg2"/><text x="235.5" y="126" text-anchor="middle" class="d-ts">weights 14 GB</text><text x="392.669149696" y="126" text-anchor="middle" class="d-t">KV cache 34 GB</text><text x="720.0" y="126" text-anchor="start" class="d-t">48 GB</text><text x="178" y="178" text-anchor="end" class="d-t">30 requests</text><rect x="190" y="156" width="520" height="34" rx="6" class="d-box"/><rect x="190" y="156" width="91.0" height="34" rx="6" class="d-bar"/><rect x="281.0" y="156" width="418.8" height="34" rx="6" class="d-seg2"/><text x="235.5" y="178" text-anchor="middle" class="d-ts">weights 14 GB</text><text x="490.37965568000004" y="178" text-anchor="middle" class="d-t">KV cache 64 GB</text><text x="720.0" y="178" text-anchor="start" class="d-t">78 GB</text><text x="10" y="230" text-anchor="start" class="d-ts">Each request holds 4,096 tokens, about 2.1 GB of cache. fp16, 32 layers, hidden size 4,096. Ignores activations and overhead.</text></svg><div class="figcap">Capacity planning for one GPU. The weights cost the same however many users there are. The KV cache from the Transformer does not.</div></div>
 
-On an 80 GB GPU, 14 GB goes to weights. The remaining 66 GB holds about 30 requests of that length. Real systems fit somewhat fewer, because activations and overhead take their share. Techniques that shrink the cache, such as grouped-query attention (sharing keys and values across attention heads) and quantizing the cache, raise the number. Longer contexts lower it. This is Attention's cost and Transformer's memory, turned into a capacity plan.
+On an 80 GB GPU, 14 GB goes to weights. The remaining 66 GB holds about 30 requests of that length. Real systems fit somewhat fewer, because activations and overhead take their share. Techniques that shrink the cache, such as grouped-query attention (sharing keys and values across attention heads) and quantizing the cache, raise the number. Longer contexts lower it. This is [Attention]({{ '/attention/' | relative_url }})'s cost and [Transformer]({{ '/transformer/' | relative_url }})'s memory, turned into a capacity plan.
 
 **3. Quality and safety.** Many LLM outputs have no single correct answer, so evaluation is harder than in classic ML. The toolkit:
 
 * **Golden sets:** fixed inputs with known good outputs or checkable properties.
 * **LLM-as-judge:** another model grades the output. It is cheap and scalable, and it has known biases, such as favoring longer answers. Calibrate it against human labels.
 * **Human review** of samples.
-* **Red-teaming** for jailbreaks and the injection attacks of Agents.
+* **Red-teaming** for jailbreaks and the injection attacks of [Agents]({{ '/agents/' | relative_url }}).
 * **Guardrails** at runtime: input and output filters, private-data scrubbing, schema checks on structured output.
 
 ### AgentOps: observability for runs, not requests
@@ -139,9 +139,9 @@ A warning: a trace contains prompts, user data and tool results. **Treat traces 
 | **Step-budget hits** | Runaway loops | Rising count |
 | **Approval requests and denials** | Overreach | Unusual patterns |
 
-**Controls, not just dashboards.** The defenses from Agents live in the harness and run at runtime: a step budget, a spend cap, a tool allowlist, approval gates for risky actions. Observability tells you what happened. Controls limit what *can* happen.
+**Controls, not just dashboards.** The defenses from [Agents]({{ '/agents/' | relative_url }}) live in the harness and run at runtime: a step budget, a spend cap, a tool allowlist, approval gates for risky actions. Observability tells you what happened. Controls limit what *can* happen.
 
-**Worked example: cost per success.** Use the run from Agents: 42,500 input tokens and about 2,000 output tokens. With made-up prices of $3 per million input tokens and $15 per million output tokens:
+**Worked example: cost per success.** Use the run from [Agents]({{ '/agents/' | relative_url }}): 42,500 input tokens and about 2,000 output tokens. With made-up prices of $3 per million input tokens and $15 per million output tokens:
 
 ```
 42,500 x $3 / 1M  +  2,000 x $15 / 1M  =  $0.1275 + $0.030  =  $0.1575 per run
@@ -181,14 +181,14 @@ An agent's failure is not a bad prediction. It is a bad plan, carried out. This 
 
 | Direction | Topic | Link |
 |---|---|---|
-| ← | RNN and LSTM | A recurrent model keeps a fixed-size state, so its memory need per request is constant. A Transformer's KV cache grows, which is what the diagram prices |
-| ← | Tokenization | Tokens are the unit of billing. The tokenizer version belongs in the release bundle |
-| ← | Attention | Context length drives both prompt-processing time and cache size |
-| ← | The Transformer | Weights plus KV cache set capacity. The sequential generation loop sets per-token speed |
-| ← | Diffusion | Image generation repeats a network pass for many denoising steps, so its cost scales with the step count in the same way |
-| ← | Agents | Step budgets, traces, evaluation and approval gates are the runtime half of the defenses described there |
-| → | Self-Check Exercises | A way to test yourself on the whole stack |
-| ← | Post-Training | Reasoning models spend many more tokens per answer. LoRA adapters belong in the release bundle. A provider's post-training update can change behavior, which is why versions are pinned |
+| ← | [RNN and LSTM]({{ '/sequence-models/' | relative_url }}) | A recurrent model keeps a fixed-size state, so its memory need per request is constant. A Transformer's KV cache grows, which is what the diagram prices |
+| ← | [Tokenization]({{ '/tokenization/' | relative_url }}) | Tokens are the unit of billing. The tokenizer version belongs in the release bundle |
+| ← | [Attention]({{ '/attention/' | relative_url }}) | Context length drives both prompt-processing time and cache size |
+| ← | [The Transformer]({{ '/transformer/' | relative_url }}) | Weights plus KV cache set capacity. The sequential generation loop sets per-token speed |
+| ← | [Diffusion]({{ '/diffusion/' | relative_url }}) | Image generation repeats a network pass for many denoising steps, so its cost scales with the step count in the same way |
+| ← | [Agents]({{ '/agents/' | relative_url }}) | Step budgets, traces, evaluation and approval gates are the runtime half of the defenses described there |
+| → | [Self-Check Exercises]({{ '/exercises/' | relative_url }}) | A way to test yourself on the whole stack |
+| ← | [Post-Training]({{ '/post-training/' | relative_url }}) | Reasoning models spend many more tokens per answer. LoRA adapters belong in the release bundle. A provider's post-training update can change behavior, which is why versions are pinned |
 
 </details>
 

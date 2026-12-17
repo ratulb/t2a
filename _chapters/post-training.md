@@ -9,7 +9,7 @@ description: >
 
 ### Where this fits
 
-Transformer ended with a next-token predictor. Ask a freshly pretrained model "What is the capital of France?" and it may well continue with more quiz questions. That is what text shaped like a question is often followed by. It is not trying to help. It is trying to continue.
+[Transformer]({{ '/transformer/' | relative_url }}) ended with a next-token predictor. Ask a freshly pretrained model "What is the capital of France?" and it may well continue with more quiz questions. That is what text shaped like a question is often followed by. It is not trying to help. It is trying to continue.
 
 **Post-training** is everything that happens after pretraining to turn that predictor into something people can use: an assistant that follows instructions, declines some requests, and keeps a consistent tone. More recently it also produces **reasoning models** that think before they answer.
 
@@ -23,7 +23,7 @@ Hold that as the working picture: **pretraining supplies knowledge, and post-tra
 
 | Stage | Learns from | Objective | Teaches |
 |---|---|---|---|
-| **Pretraining** (Transformer) | Web text, code | Predict the next token | Knowledge, language |
+| **Pretraining** ([Transformer]({{ '/transformer/' | relative_url }})) | Web text, code | Predict the next token | Knowledge, language |
 | **SFT** (supervised fine-tuning) | Pairs of a prompt and an ideal answer | Predict the next token, on the answer only | Format, instruction following |
 | **Preference tuning** | Pairs: a better and a worse answer | RLHF (reward model plus RL) or DPO (direct) | Helpfulness, tone, refusals |
 | **RLVR** (RL with verifiable rewards) | Problems whose answers a program can check | Reinforcement learning against a verifier | Reasoning, math, code, tool use |
@@ -32,7 +32,7 @@ The usual order is SFT first, then preference tuning and/or RLVR. Recent surveys
 
 ### Step 1: Supervised fine-tuning (SFT)
 
-SFT is ordinary training (Transformer) on a different dataset: conversations written to show the behavior you want. Each conversation becomes one token sequence, using a **chat template**. The role markers are special tokens (Tokenization). The names differ between models. These are generic:
+SFT is ordinary training ([Transformer]({{ '/transformer/' | relative_url }})) on a different dataset: conversations written to show the behavior you want. Each conversation becomes one token sequence, using a **chat template**. The role markers are special tokens ([Tokenization]({{ '/tokenization/' | relative_url }})). The names differ between models. These are generic:
 
 ```
 <|system|>     You are a helpful assistant.
@@ -170,7 +170,7 @@ time at the Ops ceiling of ~140 tokens per second:
               200 tokens -> 1.4 s     5,000 tokens -> 35 s
 ```
 
-Every one of those tokens is billed, occupies the context window and the KV cache (Transformer), and takes time. So thinking effort becomes a knob, and a cost, in the Ops and agent sections that follow.
+Every one of those tokens is billed, occupies the context window and the KV cache ([Transformer]({{ '/transformer/' | relative_url }})), and takes time. So thinking effort becomes a knob, and a cost, in the [Ops]({{ '/ops-landscape/' | relative_url }}) and [Agents]({{ '/agents/' | relative_url }}) sections that follow.
 
 ### Cheap fine-tuning: LoRA
 
@@ -209,11 +209,11 @@ The KL leash helps, and it is not a complete fix. Theoretical work shows that wh
 
 | Direction | Topic | Link |
 |---|---|---|
-| ← | Tokenization | Chat templates and role markers are special tokens. The tokenizer stays frozen while the model learns to follow them |
-| ← | The Transformer | The same network and the same next-token machinery. SFT is the pretraining loss on different data. The generation loop produces the answers that RL scores. The reference model supplies the KL term |
-| → | Agents | Following tool schemas, calling tools, knowing when to stop and thinking before acting are trained behaviors. Tasks with checkable outcomes, such as passing tests, suit RLVR |
-| → | Ops | Reasoning multiplies tokens and latency. LoRA adapters belong in the release bundle. A provider's post-training update can change behavior, which is why versions are pinned. LLM judges inherit the biases above |
-| → | Self-Check Exercises | Questions that cut across the whole guide |
+| ← | [Tokenization]({{ '/tokenization/' | relative_url }}) | Chat templates and role markers are special tokens. The tokenizer stays frozen while the model learns to follow them |
+| ← | [The Transformer]({{ '/transformer/' | relative_url }}) | The same network and the same next-token machinery. SFT is the pretraining loss on different data. The generation loop produces the answers that RL scores. The reference model supplies the KL term |
+| → | [Agents]({{ '/agents/' | relative_url }}) | Following tool schemas, calling tools, knowing when to stop and thinking before acting are trained behaviors. Tasks with checkable outcomes, such as passing tests, suit RLVR |
+| → | [Ops]({{ '/ops-landscape/' | relative_url }}) | Reasoning multiplies tokens and latency. LoRA adapters belong in the release bundle. A provider's post-training update can change behavior, which is why versions are pinned. LLM judges inherit the biases above |
+| → | [Self-Check Exercises]({{ '/exercises/' | relative_url }}) | Questions that cut across the whole guide |
 
 </details>
 

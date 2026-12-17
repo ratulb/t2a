@@ -16,9 +16,9 @@ Language is a **sequence**. Order matters ("dog bites man" is not "man bites dog
 
 The first serious answer was **recurrence**: read one token at a time and carry a summary forward. It worked well enough to power the first generation of neural translation and speech systems.
 
-Its failures are the reason everything in Attention and the Transformer exists. Read this section as a list of problems, because attention is the answer to each.
+Its failures are the reason everything in [Attention]({{ '/attention/' | relative_url }}) and the [Transformer]({{ '/transformer/' | relative_url }}) exists. Read this section as a list of problems, because attention is the answer to each.
 
-Each token arrives as a vector. Tokenization explains how text becomes those vectors.
+Each token arrives as a vector. [Tokenization]({{ '/tokenization/' | relative_url }}) explains how text becomes those vectors.
 
 ### The idea: a running summary
 
@@ -37,7 +37,7 @@ Two properties define an RNN:
 * **Shared weights.** The same `W_x` and `W_h` are used at every step. That is how one set of weights handles any length.
 * **State is the only memory.** Whatever the next step needs must fit inside *h*.
 
-For language modeling, the model reads tokens 1 to *t* and predicts token *t+1*. This is the same objective that the Transformer uses.
+For language modeling, the model reads tokens 1 to *t* and predicts token *t+1*. This is the same objective that the [Transformer]({{ '/transformer/' | relative_url }}) uses.
 
 ### A worked example: a tiny RNN forgets
 
@@ -137,7 +137,7 @@ A common workaround is **truncated BPTT**: backpropagate through only the last *
 
 <div class="fig"><svg viewBox="0 0 830 236" role="img" aria-label="Encoder-decoder RNN with a single context vector, and attention looking back at every encoder state"><defs><marker id="f23a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="f23r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker></defs><rect x="10" y="62" width="82" height="46" rx="8" class="d-box"/><text x="51.0" y="90.0" text-anchor="middle" class="d-t">The</text><rect x="108" y="62" width="82" height="46" rx="8" class="d-box"/><text x="149.0" y="90.0" text-anchor="middle" class="d-t">cat</text><rect x="206" y="62" width="82" height="46" rx="8" class="d-box"/><text x="247.0" y="90.0" text-anchor="middle" class="d-t">sat</text><rect x="304" y="62" width="82" height="46" rx="8" class="d-box"/><text x="345.0" y="90.0" text-anchor="middle" class="d-t">down</text><line x1="94" y1="85" x2="105" y2="85" class="d-line" marker-end="url(#f23a)"/><line x1="192" y1="85" x2="203" y2="85" class="d-line" marker-end="url(#f23a)"/><line x1="290" y1="85" x2="301" y2="85" class="d-line" marker-end="url(#f23a)"/><line x1="388" y1="85" x2="400" y2="85" class="d-line" marker-end="url(#f23a)"/><rect x="402" y="56" width="110" height="58" rx="8" class="d-hi"/><text x="457.0" y="82.0" text-anchor="middle" class="d-t">one vector</text><text x="457.0" y="99.0" text-anchor="middle" class="d-ts">whole sentence</text><line x1="514" y1="85" x2="537" y2="85" class="d-line" marker-end="url(#f23a)"/><rect x="540" y="62" width="82" height="46" rx="8" class="d-box"/><text x="581.0" y="90.0" text-anchor="middle" class="d-t">y1</text><rect x="638" y="62" width="82" height="46" rx="8" class="d-box"/><text x="679.0" y="90.0" text-anchor="middle" class="d-t">y2</text><rect x="736" y="62" width="82" height="46" rx="8" class="d-box"/><text x="777.0" y="90.0" text-anchor="middle" class="d-t">y3</text><line x1="624" y1="85" x2="635" y2="85" class="d-line" marker-end="url(#f23a)"/><line x1="722" y1="85" x2="733" y2="85" class="d-line" marker-end="url(#f23a)"/><text x="173" y="48" text-anchor="middle" class="d-h">Encoder RNN reads the source</text><text x="457" y="40" text-anchor="middle" class="d-h">bottleneck</text><text x="681" y="48" text-anchor="middle" class="d-h">Decoder RNN writes the output</text><path d="M51 110 Q352 240 652 111" class="d-att" stroke-dasharray="5 4" marker-end="url(#f23r)"/><path d="M149 110 Q410 223 670 111" class="d-att" stroke-dasharray="5 4" marker-end="url(#f23r)"/><path d="M247 110 Q468 205 688 111" class="d-att" stroke-dasharray="5 4" marker-end="url(#f23r)"/><path d="M345 110 Q526 187 706 111" class="d-att" stroke-dasharray="5 4" marker-end="url(#f23r)"/><text x="415" y="218" text-anchor="middle" class="d-ts">Attention (added to RNNs in 2014): a decoder step may look back at every encoder state</text></svg><div class="figcap">The encoder-decoder RNN forces the whole source sentence through one vector. Attention was added to fix that.</div></div>
 
-The fix, proposed in 2014, was to let the decoder look back at *every* encoder state and weight them by relevance. That is attention. It first appeared as an add-on to RNNs. Three years later the Transformer showed that the RNN underneath was no longer needed (Attention and Transformer).
+The fix, proposed in 2014, was to let the decoder look back at *every* encoder state and weight them by relevance. That is attention. It first appeared as an add-on to RNNs. Three years later the Transformer showed that the RNN underneath was no longer needed ([Attention]({{ '/attention/' | relative_url }}) and [Transformer]({{ '/transformer/' | relative_url }})).
 
 ### LSTM: gates and a conveyor belt
 
@@ -176,7 +176,7 @@ The cell kept 90% of its old memory and wrote a little of the new candidate.
 
 If the forget gate stays near 1, the signal survives. Over 100 steps, `0.99^100 = 0.366`, compared with `0.9^100 = 0.00003` in the diagram. And the network *learns* the gate values, separately for each memory slot and each input.
 
-This additive path is the same idea as a **residual connection** in the Transformer: `output = x + Sublayer(x)`. The route that makes deep Transformers trainable is the route the LSTM found for long sequences.
+This additive path is the same idea as a **residual connection** in the [Transformer]({{ '/transformer/' | relative_url }}): `output = x + Sublayer(x)`. The route that makes deep Transformers trainable is the route the LSTM found for long sequences.
 
 **What it costs.** Four weight sets instead of one. With 128 inputs and a hidden size of 256, a plain RNN layer has 98,560 parameters and an LSTM layer has 394,240.
 
@@ -210,12 +210,12 @@ The last two rows are worth a second look. The Transformer paid for its power wi
 
 | Direction | Topic | Link |
 |---|---|---|
-| → | Tokenization | Each x(t) is one token's embedding. When tokens were characters, sequences were long and every extra step cost an RNN dearly |
-| → | Attention | Attention began as a fix for the one-vector bottleneck (the diagram). Self-attention then replaced the recurrence entirely |
-| → | The Transformer | The LSTM's additive cell path and the Transformer's residual connections are the same idea. Positional encoding exists because recurrence gave order for free and attention does not. Parallel training removes the sequential limit |
-| → | Agents | An RNN's hidden state is memory that is implicit and fixed in size. Agents make memory explicit and external |
-| → | Ops | A recurrent model needs constant memory per step. A Transformer's KV cache grows. That difference drives serving cost for long inputs |
-| → | Post-Training | Chat templates and role markers are special tokens. The tokenizer stays frozen while the model learns to follow them |
+| → | [Tokenization]({{ '/tokenization/' | relative_url }}) | Each x(t) is one token's embedding. When tokens were characters, sequences were long and every extra step cost an RNN dearly |
+| → | [Attention]({{ '/attention/' | relative_url }}) | Attention began as a fix for the one-vector bottleneck (the diagram). Self-attention then replaced the recurrence entirely |
+| → | [The Transformer]({{ '/transformer/' | relative_url }}) | The LSTM's additive cell path and the Transformer's residual connections are the same idea. Positional encoding exists because recurrence gave order for free and attention does not. Parallel training removes the sequential limit |
+| → | [Agents]({{ '/agents/' | relative_url }}) | An RNN's hidden state is memory that is implicit and fixed in size. Agents make memory explicit and external |
+| → | [Ops]({{ '/ops-landscape/' | relative_url }}) | A recurrent model needs constant memory per step. A Transformer's KV cache grows. That difference drives serving cost for long inputs |
+| → | [Post-Training]({{ '/post-training/' | relative_url }}) | Chat templates and role markers are special tokens. The tokenizer stays frozen while the model learns to follow them |
 
 </details>
 

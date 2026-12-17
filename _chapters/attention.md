@@ -12,11 +12,11 @@ description: >
 
 Two things are already on the table.
 
-From **Sequence Models**: an RNN passes information along one step at a time. Token 50 hears about token 1 only after 49 handoffs. It is also slow, because step *t* must wait for step *t-1*.
+From **[Sequence Models]({{ '/sequence-models/' | relative_url }})**: an RNN passes information along one step at a time. Token 50 hears about token 1 only after 49 handoffs. It is also slow, because step *t* must wait for step *t-1*.
 
-From **Tokenization**: text has become integer IDs, and each ID has become an embedding vector. Those vectors are what attention works on.
+From **[Tokenization]({{ '/tokenization/' | relative_url }})**: text has become integer IDs, and each ID has become an embedding vector. Those vectors are what attention works on.
 
-Attention is the fix for the sequence-model wall, applied to the Tokenization vectors.
+Attention is the fix for the sequence-model wall, applied to the [Tokenization]({{ '/tokenization/' | relative_url }}) vectors.
 
 ### The idea
 
@@ -120,7 +120,7 @@ The mechanism is fixed. What changes is where Q, K and V come from.
 
 ### Limits to know
 
-* **Order-blind.** Attention treats its input as a bag of vectors. Shuffle the tokens and you get the same outputs, shuffled. Order must be injected separately (positional encoding, in the Transformer).
+* **Order-blind.** Attention treats its input as a bag of vectors. Shuffle the tokens and you get the same outputs, shuffled. Order must be injected separately (positional encoding, in the [Transformer]({{ '/transformer/' | relative_url }})).
 * **Quadratic cost.** The score grid is *n×n*. Double the context length and the grid grows 4×. A 1,000-token input means a million scores per head per layer. A 100,000-token input means ten billion. Implementations such as FlashAttention avoid storing the grid, but the compute still grows quadratically.
 * **Weights are not explanations.** A high weight shows where information flowed. It does not prove why the model made a decision.
 
@@ -128,7 +128,7 @@ The mechanism is fixed. What changes is where Q, K and V come from.
 
 The pieces above are not a toy. Two companion sources implement exactly this. The excerpts are cut verbatim - elisions marked `...` - with links to the exact lines.
 
-**The embedding lookup**, from [`chargpt.mojo`, `CharGPT.__call__`, lines 550-561](https://github.com/ratulb/chargpt/blob/main/chargpt.mojo#L550-L561). It is the Tokenization lookup, plus a learned vector per position:
+**The embedding lookup**, from [`chargpt.mojo`, `CharGPT.__call__`, lines 550-561](https://github.com/ratulb/chargpt/blob/main/chargpt.mojo#L550-L561). It is the [Tokenization]({{ '/tokenization/' | relative_url }}) lookup, plus a learned vector per position:
 
 ```mojo
 # Look up token and absolute position embeddings, then add (broadcasts).
@@ -168,7 +168,7 @@ var weighted_values = attenuated_attn.matmul(
 return self.c_proj(values)
 ```
 
-Every line maps onto the steps: `c_attn` builds Q, K and V (step 1); `q.matmul(k)` is the score grid (step 2); `inv_scale` is the 1/√d_k (step 3); the mask hides the future and softmax turns each row into weights (step 4); `matmul(v)` is the weighted mix (step 5). `c_proj` is the piece the Transformer adds: one more linear layer that mixes the heads back together.
+Every line maps onto the steps: `c_attn` builds Q, K and V (step 1); `q.matmul(k)` is the score grid (step 2); `inv_scale` is the 1/√d_k (step 3); the mask hides the future and softmax turns each row into weights (step 4); `matmul(v)` is the weighted mix (step 5). `c_proj` is the piece the [Transformer]({{ '/transformer/' | relative_url }}) adds: one more linear layer that mixes the heads back together.
 
 **The reusable version.** tenmo ships the same attention as a library layer, with a runtime `causal` flag that switches between GPT-style causal and BERT-style bidirectional attention: [`tenmo/attention.mojo`, `SelfAttention._forward`](https://github.com/ratulb/tenmo/blob/main/tenmo/attention.mojo#L218). Same math - fused QKV, reshape into heads, masked softmax, concatenate, output projection - written for reuse rather than for reading.
 
@@ -177,12 +177,12 @@ Every line maps onto the steps: `c_attn` builds Q, K and V (step 1); `q.matmul(k
 
 | Direction | Topic | Link |
 |---|---|---|
-| ← | RNN and LSTM | Attention removes the sequential bottleneck by giving every token a direct path to every other |
-| ← | Tokenization | Tokens become IDs, then embeddings. Attention operates on those vectors, so the choice of tokenizer sets the units attention works with |
-| → | The Transformer | One attention layer plus a feed-forward layer, wrapped in residual connections and normalization, is a block. Multi-head means several attention computations in parallel. Positional encoding fixes the order-blindness |
-| → | Diffusion | Attention appears inside diffusion models too. Cross-attention is how a text prompt steers image generation |
-| → | Agents | The context window is the agent's working memory. Quadratic cost is why it is limited, and why long-term memory and retrieval exist |
-| → | Ops | Context length drives latency and cost, which is what LLMOps spends its time managing |
+| ← | [RNN and LSTM]({{ '/sequence-models/' | relative_url }}) | Attention removes the sequential bottleneck by giving every token a direct path to every other |
+| ← | [Tokenization]({{ '/tokenization/' | relative_url }}) | Tokens become IDs, then embeddings. Attention operates on those vectors, so the choice of tokenizer sets the units attention works with |
+| → | [The Transformer]({{ '/transformer/' | relative_url }}) | One attention layer plus a feed-forward layer, wrapped in residual connections and normalization, is a block. Multi-head means several attention computations in parallel. Positional encoding fixes the order-blindness |
+| → | [Diffusion]({{ '/diffusion/' | relative_url }}) | Attention appears inside diffusion models too. Cross-attention is how a text prompt steers image generation |
+| → | [Agents]({{ '/agents/' | relative_url }}) | The context window is the agent's working memory. Quadratic cost is why it is limited, and why long-term memory and retrieval exist |
+| → | [Ops]({{ '/ops-landscape/' | relative_url }}) | Context length drives latency and cost, which is what LLMOps spends its time managing |
 
 </details>
 

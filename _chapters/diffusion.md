@@ -9,7 +9,7 @@ description: >
 
 ### Where this fits
 
-Transformer writes one token at a time and never goes back. Images, audio and video do not fit that mold. There is no natural "next pixel" order, and one early mistake cannot be repaired.
+[Transformer]({{ '/transformer/' | relative_url }}) writes one token at a time and never goes back. Images, audio and video do not fit that mold. There is no natural "next pixel" order, and one early mistake cannot be repaired.
 
 **Diffusion** takes the opposite approach. Start with the whole output as pure noise. Refine all of it, over and over, until a clean sample appears.
 
@@ -83,7 +83,7 @@ perfect guess  ε̂ = −0.5  ->  x̂₀ = (0.212 + 0.354) / 0.707 = 0.8   (exac
 guess          ε̂ = −0.3  ->  x̂₀ = (0.212 + 0.212) / 0.707 = 0.6   (off by 0.2)
 ```
 
-Compare with Transformer. A language model is trained as a **classification** problem: pick the next token out of *V*, scored by cross-entropy. A diffusion model is trained as a **regression** problem: predict continuous numbers, scored by squared error. Other targets exist, such as predicting the clean image or a "velocity" (see flow matching below).
+Compare with [Transformer]({{ '/transformer/' | relative_url }}). A language model is trained as a **classification** problem: pick the next token out of *V*, scored by cross-entropy. A diffusion model is trained as a **regression** problem: predict continuous numbers, scored by squared error. Other targets exist, such as predicting the clean image or a "velocity" (see flow matching below).
 
 ### Sampling: from noise to data
 
@@ -111,15 +111,15 @@ Two main designs:
 
 | | U-Net | Diffusion Transformer (DiT) |
 |---|---|---|
-| **Shape** | Convolutional encoder and decoder. Shrinks the image, then expands it, with skip connections between matching levels. Attention at low resolutions | The image is cut into **patches**. Each patch becomes a token. Ordinary Transformer blocks (Transformer) process them |
+| **Shape** | Convolutional encoder and decoder. Shrinks the image, then expands it, with skip connections between matching levels. Attention at low resolutions | The image is cut into **patches**. Each patch becomes a token. Ordinary [Transformer]({{ '/transformer/' | relative_url }}) blocks process them |
 | **Used by** | DDPM, Stable Diffusion 1.x and 2.x | Stable Diffusion 3, FLUX.1, and video generators such as Sora |
 | **Condition on step and prompt** | Injected into blocks | Injected into every block. Text can also join the same attention layer as image tokens |
 
 Transformer denoisers have replaced U-Nets in most large image and video generators. They scale well: FLUX.1 has about 12 billion parameters.
 
-**Tokens and the n² cost return.** A 64×64 latent cut into 2×2 patches gives 32 × 32 = 1,024 tokens. Self-attention (Attention) then scores 1,024² ≈ 1 million pairs per head per layer. Double the resolution and you get 4,096 tokens, and the grid grows 16 times.
+**Tokens and the n² cost return.** A 64×64 latent cut into 2×2 patches gives 32 × 32 = 1,024 tokens. [Self-attention]({{ '/attention/' | relative_url }}) then scores 1,024² ≈ 1 million pairs per head per layer. Double the resolution and you get 4,096 tokens, and the grid grows 16 times.
 
-**How the prompt gets in.** A text encoder (itself a Transformer, Transformer) turns the prompt into a sequence of embeddings. The denoiser then uses **cross-attention** (Attention): the queries come from the image, and the keys and values come from the text. Each image region can look up the words that matter to it.
+**How the prompt gets in.** A text encoder (itself a [Transformer]({{ '/transformer/' | relative_url }})) turns the prompt into a sequence of embeddings. The denoiser then uses **[cross-attention]({{ '/attention/' | relative_url }})**: the queries come from the image, and the keys and values come from the text. Each image region can look up the words that matter to it.
 
 ### Latent diffusion: work in a smaller space
 
@@ -129,7 +129,7 @@ Pixels are expensive. A 512×512 colour image has 512 × 512 × 3 = **786,432** 
 
 <div class="fig"><svg viewBox="0 0 860 300" role="img" aria-label="Latent diffusion pipeline: text encoder, denoiser loop in latent space, decoder"><defs><marker id="f63a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="f63r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker></defs><rect x="10" y="36" width="130" height="52" rx="8" class="d-box"/><text x="75.0" y="59.0" text-anchor="middle" class="d-t">Prompt</text><text x="75.0" y="76.0" text-anchor="middle" class="d-ts">text</text><rect x="185" y="36" width="170" height="52" rx="8" class="d-box"/><text x="270.0" y="59.0" text-anchor="middle" class="d-t">Text encoder</text><text x="270.0" y="76.0" text-anchor="middle" class="d-ts">a Transformer (Transformer)</text><line x1="142" y1="62" x2="183" y2="62" class="d-line" marker-end="url(#f63a)"/><rect x="10" y="170" width="130" height="56" rx="8" class="d-box"/><text x="75.0" y="195.0" text-anchor="middle" class="d-t">Random noise</text><text x="75.0" y="212.0" text-anchor="middle" class="d-ts">latent 64×64×4</text><rect x="185" y="170" width="170" height="56" rx="8" class="d-hi"/><text x="270.0" y="195.0" text-anchor="middle" class="d-t">Denoiser</text><text x="270.0" y="212.0" text-anchor="middle" class="d-ts">DiT or U-Net</text><rect x="400" y="170" width="120" height="56" rx="8" class="d-box"/><text x="460.0" y="195.0" text-anchor="middle" class="d-t">Clean latent</text><text x="460.0" y="212.0" text-anchor="middle" class="d-ts">64×64×4</text><rect x="565" y="170" width="110" height="56" rx="8" class="d-box"/><text x="620.0" y="195.0" text-anchor="middle" class="d-t">VAE decoder</text><text x="620.0" y="212.0" text-anchor="middle" class="d-ts">latent → pixels</text><rect x="720" y="170" width="130" height="56" rx="8" class="d-box"/><text x="785.0" y="195.0" text-anchor="middle" class="d-t">Image</text><text x="785.0" y="212.0" text-anchor="middle" class="d-ts">512×512×3</text><line x1="142" y1="198" x2="183" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="357" y1="198" x2="398" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="522" y1="198" x2="563" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="677" y1="198" x2="718" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="270" y1="90" x2="270" y2="168" class="d-acc" marker-end="url(#f63r)"/><text x="282" y="132" text-anchor="start" class="d-ts">text enters by cross-attention (Attention)</text><path d="M335 228 V258 H205 V230" class="d-acc" fill="none" marker-end="url(#f63r)"/><text x="270" y="278" text-anchor="middle" class="d-ts">repeat for N steps, each one removes a little noise</text></svg><div class="figcap">A modern text-to-image system. The denoiser works in a compressed latent space. A decoder produces the final pixels.</div></div>
 
-The VAE plays the role that the tokenizer played in Tokenization. It is trained first, then frozen. Everything downstream works on its output. And as with tokenizers, it sets limits: fine detail the VAE cannot represent, the denoiser cannot draw.
+The VAE plays the role that the tokenizer played in [Tokenization]({{ '/tokenization/' | relative_url }}). It is trained first, then frozen. Everything downstream works on its output. And as with tokenizers, it sets limits: fine detail the VAE cannot represent, the denoiser cannot draw.
 
 ### Steering the output: classifier-free guidance
 
@@ -183,16 +183,16 @@ Straight paths tolerate big steps, which is why few-step sampling works well her
 
 The cost of one image is roughly **steps × passes per step × cost per pass**. With 50 steps and CFG (two passes per step), that is 100 network passes.
 
-Compare with Transformer and Ops. A 300-token reply is 300 passes. But the passes are not alike:
+Compare with [Transformer]({{ '/transformer/' | relative_url }}) and [Ops]({{ '/ops-landscape/' | relative_url }}). A 300-token reply is 300 passes. But the passes are not alike:
 
 * An LLM pass handles **one new token**, and reuses the KV cache for the past.
 * A diffusion pass handles **every patch**, every time. Its input changes at each step, so there is no simple cache.
 
-Video adds time as a third dimension. The token count, and therefore Attention's quadratic cost, grows with it.
+Video adds time as a third dimension. The token count, and therefore [Attention]({{ '/attention/' | relative_url }})'s quadratic cost, grows with it.
 
 ### Cutting the attention bill
 
-The `n²` in Attention's cost is paid on every pass. For video, and for high-resolution images, that is the dominant bill: a few seconds of video is hundreds of thousands of patches, each attending to all others, at every denoising step. A body of recent work attacks exactly that term. The recurring finding is that **diffusion attention is very sparse and very structured**: most of each query's weight lands on a small set of key blocks, and which blocks depends on the head and barely changes between steps.
+The `n²` in [Attention]({{ '/attention/' | relative_url }})'s cost is paid on every pass. For video, and for high-resolution images, that is the dominant bill: a few seconds of video is hundreds of thousands of patches, each attending to all others, at every denoising step. A body of recent work attacks exactly that term. The recurring finding is that **diffusion attention is very sparse and very structured**: most of each query's weight lands on a small set of key blocks, and which blocks depends on the head and barely changes between steps.
 
 * **Exploit sparsity without retraining.** Find the heavy blocks cheaply and compute attention only there. In video DiTs, heads split into *spatial* ones (looking within a frame) and *temporal* ones (looking across frames), so each head gets the pattern it actually uses. Sparse VideoGen does this and reports about 2.3× end-to-end speedup on video models with unchanged quality. The risk is the mismatch: the pattern is chosen after training, so at high sparsity the model is evaluated in a regime it never learned.
 * **Train the sparsity in.** The same idea, learned end to end. VSA trains the sparse pattern with the model and cuts training FLOPs by about 2.5× with no change in diffusion loss - the model adapts to the sparse view instead of being squeezed into it afterwards.
@@ -234,12 +234,12 @@ Both families are iterative refinement with repeated network calls. They differ 
 
 | Direction | Topic | Link |
 |---|---|---|
-| ← | RNN and LSTM | Another sequential loop: an RNN steps over positions, diffusion steps over noise levels. Both pay for sequential depth |
-| ← | Tokenization | The prompt is tokenized and embedded. Images get their own tokenizer: the VAE latent, then patches |
-| ← | Attention | Cross-attention injects the prompt. Self-attention runs over patches, so the n² cost applies to the patch count |
-| ← | The Transformer | The text encoder and the DiT denoiser are Transformers. Training is regression, not cross-entropy |
-| → | Agents | A diffusion model can be a tool an agent calls. Diffusion language models could change the latency of the agent loop |
-| → | Ops | Cost is steps × passes. Memory is weights plus activations over all patches. Step count and guidance weight are release-controlled settings |
+| ← | [RNN and LSTM]({{ '/sequence-models/' | relative_url }}) | Another sequential loop: an RNN steps over positions, diffusion steps over noise levels. Both pay for sequential depth |
+| ← | [Tokenization]({{ '/tokenization/' | relative_url }}) | The prompt is tokenized and embedded. Images get their own tokenizer: the VAE latent, then patches |
+| ← | [Attention]({{ '/attention/' | relative_url }}) | Cross-attention injects the prompt. Self-attention runs over patches, so the n² cost applies to the patch count |
+| ← | [The Transformer]({{ '/transformer/' | relative_url }}) | The text encoder and the DiT denoiser are Transformers. Training is regression, not cross-entropy |
+| → | [Agents]({{ '/agents/' | relative_url }}) | A diffusion model can be a tool an agent calls. Diffusion language models could change the latency of the agent loop |
+| → | [Ops]({{ '/ops-landscape/' | relative_url }}) | Cost is steps × passes. Memory is weights plus activations over all patches. Step count and guidance weight are release-controlled settings |
 
 </details>
 

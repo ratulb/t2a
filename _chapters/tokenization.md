@@ -14,11 +14,11 @@ Neural networks do arithmetic. Text is not numbers. Something has to turn one in
 
 It sits in front of everything else, and it quietly sets numbers that later sections depend on:
 
-* How many tokens a text becomes: this is *n* in Attention. Attention cost grows with *n*².
-* How many distinct tokens exist: this is *V* in the Transformer. It sets the size of the embedding table and the output layer.
-* What each request costs in Ops, because providers meter tokens.
+* How many tokens a text becomes: this is *n* in [Attention]({{ '/attention/' | relative_url }}). Attention cost grows with *n*².
+* How many distinct tokens exist: this is *V* in the [Transformer]({{ '/transformer/' | relative_url }}). It sets the size of the embedding table and the output layer.
+* What each request costs in [Ops]({{ '/ops-landscape/' | relative_url }}), because providers meter tokens.
 
-The unit also mattered in Sequence Models. A sequential RNN pays for every extra step, so shorter sequences were always worth chasing.
+The unit also mattered in [Sequence Models]({{ '/sequence-models/' | relative_url }}). A sequential RNN pays for every extra step, so shorter sequences were always worth chasing.
 
 ### The pipeline
 
@@ -135,8 +135,8 @@ Unigram keeps probabilities, so one word can have several valid splits. It picks
 
 | | Small *V* | Large *V* |
 |---|---|---|
-| Tokens per text (*n*) | More. Attention cost grows as *n*² (Attention) | Fewer. More text fits in the context window |
-| Embedding and output tables (Transformer) | Small | Large: *V* rows of *d* numbers each |
+| Tokens per text (*n*) | More. Attention cost grows as *n*² ([Attention]({{ '/attention/' | relative_url }})) | Fewer. More text fits in the context window |
+| Embedding and output tables ([Transformer]({{ '/transformer/' | relative_url }})) | Small | Large: *V* rows of *d* numbers each |
 | Rare tokens | Few | Many, each seen only a handful of times in training, so poorly learned |
 
 For English text, GPT-style tokenizers produce very roughly one token per 0.75 words. Languages and scripts that were thin in the tokenizer's corpus need many more tokens for the same meaning. That means higher cost and less usable context for those users.
@@ -154,7 +154,7 @@ ID 13 (low)  ->  E[13] = [ 0.31, -0.52, 0.08]
 ID 11 (est)  ->  E[11] = [-0.17,  0.44, 0.90]
 ```
 
-Stack the rows and you have **X**, a 2×3 matrix. This is exactly the input that Attention starts from. (These values are made up. In a real model they are learned during training.)
+Stack the rows and you have **X**, a 2×3 matrix. This is exactly the input that [Attention]({{ '/attention/' | relative_url }}) starts from. (These values are made up. In a real model they are learned during training.)
 
 Notice the division of labor. The **tokenizer** is statistics, and it is fixed. The **embeddings** are learned, and they keep changing until training ends. You cannot swap in a different tokenizer later: every row of **E** was learned for a specific token.
 
@@ -181,12 +181,12 @@ Most strange model behavior around text has the tokenizer behind it.
 
 | Direction | Topic | Link |
 |---|---|---|
-| ← | RNN and LSTM | Sequential models pay for every step, so the choice of unit (characters vs words vs subwords) set how hard long sequences hurt |
-| → | Attention | *n* is the number of tokens. A more efficient tokenizer shrinks the *n*² grid directly |
-| → | The Transformer | The embedding table is the first layer. Vocabulary size sets it and the output layer. In GPT-2 small it is nearly a third of all parameters |
-| → | Diffusion | Images get their own version of this step: pixels are cut into patches or compressed into latent codes before the model sees them |
-| → | Agents | The context window is measured in tokens. Tool-call formats rest on special tokens and templates |
-| → | Ops | Token counts drive cost and latency. The tokenizer version is part of the model artifact and must travel with it |
+| ← | [RNN and LSTM]({{ '/sequence-models/' | relative_url }}) | Sequential models pay for every step, so the choice of unit (characters vs words vs subwords) set how hard long sequences hurt |
+| → | [Attention]({{ '/attention/' | relative_url }}) | *n* is the number of tokens. A more efficient tokenizer shrinks the *n*² grid directly |
+| → | [The Transformer]({{ '/transformer/' | relative_url }}) | The embedding table is the first layer. Vocabulary size sets it and the output layer. In GPT-2 small it is nearly a third of all parameters |
+| → | [Diffusion]({{ '/diffusion/' | relative_url }}) | Images get their own version of this step: pixels are cut into patches or compressed into latent codes before the model sees them |
+| → | [Agents]({{ '/agents/' | relative_url }}) | The context window is measured in tokens. Tool-call formats rest on special tokens and templates |
+| → | [Ops]({{ '/ops-landscape/' | relative_url }}) | Token counts drive cost and latency. The tokenizer version is part of the model artifact and must travel with it |
 
 </details>
 

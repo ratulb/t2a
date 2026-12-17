@@ -10,7 +10,7 @@ description: >
 
 ### Where this fits
 
-Attention gave us one attention layer. It is powerful, and it is incomplete:
+[Attention]({{ '/attention/' | relative_url }}) gave us one attention layer. It is powerful, and it is incomplete:
 
 * It is **order-blind**. Shuffle the tokens and the outputs shuffle with them.
 * It gives **one view**. Each token gets a single set of weights.
@@ -30,7 +30,7 @@ Two ideas, repeated:
 
 Two details keep deep stacks trainable: **residual connections** and **layer normalization**.
 
-Stack the block *N* times. Embeddings go in at the bottom. A probability for every vocabulary token comes out at the top.
+Stack the block *N* times. [Embeddings]({{ '/word2vec/' | relative_url }}) go in at the bottom. A probability for every vocabulary token comes out at the top.
 
 <div class="fig"><svg viewBox="0 0 760 450" role="img" aria-label="The whole Transformer on the left, one block expanded on the right"><defs><marker id="f51a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="f51r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker></defs><rect x="25" y="395" width="170" height="34" rx="8" class="d-box"/><text x="110.0" y="417.0" text-anchor="middle" class="d-t">Token IDs</text><rect x="25" y="325" width="170" height="46" rx="8" class="d-box"/><text x="110.0" y="345.0" text-anchor="middle" class="d-t">Embedding</text><text x="110.0" y="362.0" text-anchor="middle" class="d-ts">+ position</text><rect x="25" y="185" width="170" height="110" rx="8" class="d-hi"/><text x="110.0" y="237.0" text-anchor="middle" class="d-t">Transformer block</text><text x="110.0" y="254.0" text-anchor="middle" class="d-ts">repeated × N</text><rect x="25" y="125" width="170" height="34" rx="8" class="d-box"/><text x="110.0" y="147.0" text-anchor="middle" class="d-t">Linear → vocabulary</text><rect x="25" y="70" width="170" height="34" rx="8" class="d-box"/><text x="110.0" y="92.0" text-anchor="middle" class="d-t">Softmax</text><text x="110" y="48" text-anchor="middle" class="d-ts">next-token probabilities</text><line x1="110" y1="393" x2="110" y2="373" class="d-line" marker-end="url(#f51a)"/><line x1="110" y1="323" x2="110" y2="297" class="d-line" marker-end="url(#f51a)"/><line x1="110" y1="183" x2="110" y2="161" class="d-line" marker-end="url(#f51a)"/><line x1="110" y1="123" x2="110" y2="106" class="d-line" marker-end="url(#f51a)"/><line x1="110" y1="68" x2="110" y2="56" class="d-line" marker-end="url(#f51a)"/><line x1="195" y1="185" x2="395" y2="55" class="d-dashl"/><line x1="195" y1="295" x2="395" y2="430" class="d-dashl"/><rect x="395" y="55" width="350" height="375" rx="10" class="d-dash"/><text x="570" y="76" text-anchor="middle" class="d-h">One block, zoomed in</text><text x="520" y="420" text-anchor="middle" class="d-ts">input (n×d)</text><rect x="420" y="335" width="200" height="40" rx="8" class="d-box"/><text x="520.0" y="360.0" text-anchor="middle" class="d-t">Multi-head attention</text><rect x="420" y="265" width="200" height="34" rx="8" class="d-box"/><text x="520.0" y="287.0" text-anchor="middle" class="d-t">Add &amp; Norm</text><rect x="420" y="195" width="200" height="40" rx="8" class="d-box"/><text x="520.0" y="220.0" text-anchor="middle" class="d-t">Feed-forward</text><rect x="420" y="125" width="200" height="34" rx="8" class="d-box"/><text x="520.0" y="147.0" text-anchor="middle" class="d-t">Add &amp; Norm</text><text x="520" y="108" text-anchor="middle" class="d-ts">output (n×d)</text><line x1="520" y1="406" x2="520" y2="377" class="d-line" marker-end="url(#f51a)"/><line x1="520" y1="335" x2="520" y2="301" class="d-line" marker-end="url(#f51a)"/><line x1="520" y1="265" x2="520" y2="237" class="d-line" marker-end="url(#f51a)"/><line x1="520" y1="195" x2="520" y2="161" class="d-line" marker-end="url(#f51a)"/><line x1="520" y1="125" x2="520" y2="114" class="d-line" marker-end="url(#f51a)"/><path d="M520 392 H665 V282 H622" class="d-acc" marker-end="url(#f51r)"/><path d="M520 250 H665 V142 H622" class="d-acc" marker-end="url(#f51r)"/><circle cx="520" cy="392" r="3.5" class="d-dot"/><circle cx="520" cy="250" r="3.5" class="d-dot"/><text x="673" y="340" text-anchor="start" class="d-ts">residual</text><text x="673" y="200" text-anchor="start" class="d-ts">residual</text></svg><div class="figcap">The whole model on the left, one block on the right. The accent paths are residual connections.</div></div>
 
@@ -162,20 +162,20 @@ total                        = 124,318,464
 
 The quoted size of GPT-2 small is about 124 million. The formula lands on it, and the small remainder is biases and norms. The output layer reuses the embedding matrix, so it adds nothing.
 
-Two things to notice. First, the embedding table from Tokenization is almost a third of this model, so vocabulary size is a real cost. Second, parameter count times bytes per parameter gives the memory needed just to hold the weights. At 2 bytes each (fp16), that is about 250 MB here.
+Two things to notice. First, the embedding table from [Tokenization]({{ '/tokenization/' | relative_url }}) is almost a third of this model, so vocabulary size is a real cost. Second, parameter count times bytes per parameter gives the memory needed just to hold the weights. At 2 bytes each (fp16), that is about 250 MB here.
 
 <details markdown="block">
 <summary>Connecting the dots</summary>
 
 | Direction | Topic | Link |
 |---|---|---|
-| ← | RNN and LSTM | Training is parallel across positions, which the RNN could not do. Generation is still one token at a time |
-| ← | Tokenization | The embedding table is the first layer and the output layer's twin. Vocabulary size sets both |
-| ← | Attention | Multi-head attention is Attention run *h* times. The causal mask from Attention is what makes decoder-only generation work |
-| → | Diffusion | Modern diffusion models use attention layers inside the denoiser, and some use Transformer blocks throughout |
-| → | Agents | A decoder-only LLM is the agent's brain. Its generation loop is the inner step of the agent loop |
-| → | Ops | Weight memory, KV-cache memory and tokens per request are the quantities LLMOps budgets |
-| → | Post-Training | A freshly pretrained decoder only continues text. Post-training turns it into an assistant and a reasoner |
+| ← | [RNN and LSTM]({{ '/sequence-models/' | relative_url }}) | Training is parallel across positions, which the RNN could not do. Generation is still one token at a time |
+| ← | [Tokenization]({{ '/tokenization/' | relative_url }}) | The embedding table is the first layer and the output layer's twin. Vocabulary size sets both |
+| ← | [Attention]({{ '/attention/' | relative_url }}) | Multi-head attention is Attention run *h* times. The causal mask from Attention is what makes decoder-only generation work |
+| → | [Diffusion]({{ '/diffusion/' | relative_url }}) | Modern diffusion models use attention layers inside the denoiser, and some use Transformer blocks throughout |
+| → | [Agents]({{ '/agents/' | relative_url }}) | A decoder-only LLM is the agent's brain. Its generation loop is the inner step of the agent loop |
+| → | [Ops]({{ '/ops-landscape/' | relative_url }}) | Weight memory, KV-cache memory and tokens per request are the quantities LLMOps budgets |
+| → | [Post-Training]({{ '/post-training/' | relative_url }}) | A freshly pretrained decoder only continues text. Post-training turns it into an assistant and a reasoner |
 
 </details>
 

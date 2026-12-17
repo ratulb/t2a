@@ -9,7 +9,7 @@ description: >
 
 ### A predictor is not an assistant
 
-[Transformer]({{ '/transformer/' | relative_url }}) ended with a next-token predictor. Ask a freshly pretrained model "What is the capital of France?" and it may well continue with more quiz questions. That is what text shaped like a question is often followed by. It is not trying to help. It is trying to continue.
+[Transformer]({{ '/transformer/' | relative_url }}) ended with a next-token predictor. Ask a freshly pretrained model, "What is the capital of France?" and it will probably respond with another question — the next one on the quiz. In the text it was trained on, a question like that is usually followed by more questions, not by answers. It is not trying to help; it is trying to continue.
 
 **Post-training** is everything that happens after pretraining to turn that predictor into something people can use: an assistant that follows instructions, declines some requests, and keeps a consistent tone. More recently it also produces **[reasoning models]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)** that think before they answer.
 

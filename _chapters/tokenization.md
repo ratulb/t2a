@@ -122,7 +122,7 @@ BPE is not the only way to choose pieces.
 | Method | Direction | How pieces are chosen | Seen in |
 |---|---|---|---|
 | **BPE** | Bottom-up | Merge the most frequent pair | GPT-2 onwards, Llama 3 (byte-level) |
-| **WordPiece** | Bottom-up | Merge the pair with the best score: count(ab) / (count(a) × count(b)). It favors pairs whose parts rarely appear apart | BERT. Continuation pieces are marked with `##` |
+| **WordPiece** | Bottom-up | Merge the pair with the best score: count(ab) / (count(a) × count(b)). It favors pairs whose parts rarely appear apart | [BERT]({{ '/extras/bert/' | relative_url }}). Continuation pieces are marked with `##` |
 | **Unigram** | Top-down | Start with a large vocabulary. Repeatedly drop the tokens whose removal hurts corpus likelihood least | T5 and others, via SentencePiece |
 
 **SentencePiece** is a library that trains BPE or Unigram directly on raw text. It treats whitespace as an ordinary symbol, so it needs no language-specific pre-tokenization.

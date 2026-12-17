@@ -250,6 +250,6 @@ Then answer without looking back:
 ### Sources
 
 * OpenTelemetry, [Semantic conventions for generative AI agent spans](https://opentelemetry.io/docs/specs/semconv/gen-ai/gen-ai-agent-spans/)
-* Dong, Lu and Zhu, [AgentOps: Enabling Observability of LLM Agents](https://arxiv.org/abs/2411.05285) (2024) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#dong2024)
+* Dong, Lu and Zhu, [AgentOps: Enabling Observability of LLM Agents](https://arxiv.org/abs/2411.05285) (2024)
 * Sculley et al., *Hidden technical debt in machine learning systems* (NeurIPS 2015)
 

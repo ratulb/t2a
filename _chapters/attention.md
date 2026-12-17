@@ -121,7 +121,7 @@ The mechanism is fixed. What changes is where Q, K and V come from.
 ### Limits to know
 
 * **Order-blind.** Attention treats its input as a bag of vectors. Shuffle the tokens and you get the same outputs, shuffled. Order must be injected separately (positional encoding, in the [Transformer]({{ '/transformer/' | relative_url }})).
-* **Quadratic cost.** The score grid is *n×n*. Double the context length and the grid grows 4×. A 1,000-token input means a million scores per head per layer. A 100,000-token input means ten billion. Implementations such as FlashAttention avoid storing the grid, but the compute still grows quadratically.
+* **Quadratic cost.** The score grid is *n×n*. Double the context length and the grid grows 4×. A 1,000-token input means a million scores per head per layer. A 100,000-token input means ten billion. Implementations such as [FlashAttention]({{ '/extras/flashattention/' | relative_url }}) avoid storing the grid, but the compute still grows quadratically.
 * **Weights are not explanations.** A high weight shows where information flowed. It does not prove why the model made a decision.
 
 ### The mechanism in real code
@@ -170,7 +170,7 @@ return self.c_proj(values)
 
 Every line maps onto the steps: `c_attn` builds Q, K and V (step 1); `q.matmul(k)` is the score grid (step 2); `inv_scale` is the 1/√d_k (step 3); the mask hides the future and softmax turns each row into weights (step 4); `matmul(v)` is the weighted mix (step 5). `c_proj` is the piece the [Transformer]({{ '/transformer/' | relative_url }}) adds: one more linear layer that mixes the heads back together.
 
-**The reusable version.** tenmo ships the same attention as a library layer, with a runtime `causal` flag that switches between GPT-style causal and BERT-style bidirectional attention: [`tenmo/attention.mojo`, `SelfAttention._forward`](https://github.com/ratulb/tenmo/blob/main/tenmo/attention.mojo#L218). Same math - fused QKV, reshape into heads, masked softmax, concatenate, output projection - written for reuse rather than for reading.
+**The reusable version.** tenmo ships the same attention as a library layer, with a runtime `causal` flag that switches between GPT-style causal and [BERT]({{ '/extras/bert/' | relative_url }})-style bidirectional attention: [`tenmo/attention.mojo`, `SelfAttention._forward`](https://github.com/ratulb/tenmo/blob/main/tenmo/attention.mojo#L218). Same math - fused QKV, reshape into heads, masked softmax, concatenate, output projection - written for reuse rather than for reading.
 
 <details markdown="block">
 <summary>Connecting the dots</summary>

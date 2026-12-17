@@ -11,9 +11,9 @@ description: >
 
 [Transformer]({{ '/transformer/' | relative_url }}) ended with a next-token predictor. Ask a freshly pretrained model "What is the capital of France?" and it may well continue with more quiz questions. That is what text shaped like a question is often followed by. It is not trying to help. It is trying to continue.
 
-**Post-training** is everything that happens after pretraining to turn that predictor into something people can use: an assistant that follows instructions, declines some requests, and keeps a consistent tone. More recently it also produces **reasoning models** that think before they answer.
+**Post-training** is everything that happens after pretraining to turn that predictor into something people can use: an assistant that follows instructions, declines some requests, and keeps a consistent tone. More recently it also produces **[reasoning models]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)** that think before they answer.
 
-How much does post-training add? The InstructGPT work (2022) is the clearest early evidence. Its human evaluators preferred outputs from a 1.3-billion-parameter InstructGPT model over those of the 175-billion-parameter GPT-3, despite 100 times fewer parameters. The reinforcement-learning stage used less than 2% of the compute and data of pretraining. The authors described the method as unlocking capabilities GPT-3 already had, and noted that it has limited ability to teach genuinely new ones.
+How much does post-training add? The [InstructGPT]({{ '/extras/paper-gists/' | relative_url }}#ouyang2022) work (2022) is the clearest early evidence. Its human evaluators preferred outputs from a 1.3-billion-parameter InstructGPT model over those of the 175-billion-parameter GPT-3, despite 100 times fewer parameters. The reinforcement-learning stage used less than 2% of the compute and data of pretraining. The authors described the method as unlocking capabilities GPT-3 already had, and noted that it has limited ability to teach genuinely new ones.
 
 Hold that as the working picture: **pretraining supplies knowledge, and post-training shapes how it is used.** Modern pipelines are larger, and how much post-training can *add*, especially for reasoning, is an active research question.
 
@@ -24,15 +24,15 @@ Hold that as the working picture: **pretraining supplies knowledge, and post-tra
 | Stage | Learns from | Objective | Teaches |
 |---|---|---|---|
 | **Pretraining** ([Transformer]({{ '/transformer/' | relative_url }})) | Web text, code | Predict the next token | Knowledge, language |
-| **SFT** (supervised fine-tuning) | Pairs of a prompt and an ideal answer | Predict the next token, on the answer only | Format, instruction following |
-| **Preference tuning** | Pairs: a better and a worse answer | RLHF (reward model plus RL) or DPO (direct) | Helpfulness, tone, refusals |
-| **RLVR** (RL with verifiable rewards) | Problems whose answers a program can check | Reinforcement learning against a verifier | Reasoning, math, code, tool use |
+| **[SFT]({{ '/extras/sft/' | relative_url }})** (supervised fine-tuning) | Pairs of a prompt and an ideal answer | Predict the next token, on the answer only | Format, instruction following |
+| **Preference tuning** | Pairs: a better and a worse answer | [RLHF]({{ '/extras/paper-gists/' | relative_url }}#ouyang2022) (reward model plus RL) or [DPO]({{ '/extras/paper-gists/' | relative_url }}#rafailov2023) (direct) | Helpfulness, tone, refusals |
+| **[RLVR]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)** (RL with verifiable rewards) | Problems whose answers a program can check | Reinforcement learning against a verifier | Reasoning, math, code, tool use |
 
 The usual order is SFT first, then preference tuning and/or RLVR. Recent surveys describe SFT followed by RL as the dominant recipe, often with an optional DPO stage in between. The exact mix varies between labs, and the details of frontier recipes are largely unpublished.
 
 ### Step 1: Supervised fine-tuning (SFT)
 
-SFT is ordinary training ([Transformer]({{ '/transformer/' | relative_url }})) on a different dataset: conversations written to show the behavior you want. Each conversation becomes one token sequence, using a **chat template**. The role markers are special tokens ([Tokenization]({{ '/tokenization/' | relative_url }})). The names differ between models. These are generic:
+[SFT]({{ '/extras/sft/' | relative_url }}) is ordinary training ([Transformer]({{ '/transformer/' | relative_url }})) on a different dataset: conversations written to show the behavior you want. Each conversation becomes one token sequence, using a **chat template**. The role markers are special tokens ([Tokenization]({{ '/tokenization/' | relative_url }})). The names differ between models. These are generic:
 
 ```
 <|system|>     You are a helpful assistant.
@@ -50,7 +50,7 @@ SFT's limit is that it is **imitation**. The model learns to sound like the exam
 
 ### Step 2: Learning from preferences (RLHF)
 
-"Write a good poem" has no single correct answer. But people can usually say which of two poems is better. **Reinforcement learning from human feedback (RLHF)** turns those comparisons into a training signal.
+"Write a good poem" has no single correct answer. But people can usually say which of two poems is better. **[Reinforcement learning from human feedback (RLHF)]({{ '/extras/paper-gists/' | relative_url }}#ouyang2022)** turns those comparisons into a training signal.
 
 **Stage A: train a reward model.** For a prompt, sample several answers and have people pick the better one. Train a model to score answers so the chosen one scores higher. The standard loss, for one comparison:
 
@@ -60,17 +60,17 @@ loss = − ln σ( r_chosen − r_rejected )
 
 where σ is the sigmoid function and *r* is the reward model's score. **Worked example.** The chosen answer scores 1.2 and the rejected one 0.4. The gap is 0.8, σ(0.8) = 0.690, and the loss is **0.371**. If the model had it backwards (1.2 for the rejected, 0.4 for the chosen), the gap would be −0.8 and the loss would be **1.171**. Getting the order wrong is penalized more than three times as hard.
 
-**Stage B: optimize the policy.** The language model, now called the **policy**, generates answers. The reward model scores them. A reinforcement-learning algorithm, historically **PPO**, nudges the policy towards higher scores (the diagram).
+**Stage B: optimize the policy.** The language model, now called the **policy**, generates answers. The reward model scores them. A reinforcement-learning algorithm, historically **[PPO]({{ '/extras/paper-gists/' | relative_url }}#schulman2017)**, nudges the policy towards higher scores (the diagram).
 
 <div class="fig"><svg viewBox="0 0 780 290" role="img" aria-label="Reinforcement learning loop for language models: sample answers, score them, update the policy, with a KL leash to a frozen reference model"><defs><marker id="fp2a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="fp2r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker><marker id="fp2d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker></defs><rect x="10" y="50" width="110" height="56" rx="8" class="d-box"/><text x="65.0" y="83.0" text-anchor="middle" class="d-t">Prompt</text><rect x="170" y="50" width="150" height="56" rx="8" class="d-hi"/><text x="245.0" y="75.0" text-anchor="middle" class="d-t">Policy</text><text x="245.0" y="92.0" text-anchor="middle" class="d-ts">the model being tuned</text><rect x="370" y="50" width="130" height="56" rx="8" class="d-box"/><text x="435.0" y="75.0" text-anchor="middle" class="d-t">Answers</text><text x="435.0" y="92.0" text-anchor="middle" class="d-ts">several samples</text><rect x="550" y="50" width="210" height="56" rx="8" class="d-box"/><text x="655.0" y="75.0" text-anchor="middle" class="d-t">Score each answer</text><text x="655.0" y="92.0" text-anchor="middle" class="d-ts">reward model or verifier</text><line x1="122" y1="78" x2="168" y2="78" class="d-line" marker-end="url(#fp2a)"/><line x1="322" y1="78" x2="368" y2="78" class="d-line" marker-end="url(#fp2a)"/><line x1="502" y1="78" x2="548" y2="78" class="d-line" marker-end="url(#fp2a)"/><rect x="550" y="200" width="210" height="56" rx="8" class="d-box"/><text x="655.0" y="225.0" text-anchor="middle" class="d-t">Update the policy</text><text x="655.0" y="242.0" text-anchor="middle" class="d-ts">PPO or GRPO</text><line x1="655" y1="108" x2="655" y2="198" class="d-line" marker-end="url(#fp2a)"/><path d="M548 214 H250 V108" class="d-acc" marker-end="url(#fp2r)"/><text x="400" y="206" text-anchor="middle" class="d-ts">better policy</text><rect x="10" y="215" width="150" height="56" rx="8" class="d-box"/><text x="85.0" y="240.0" text-anchor="middle" class="d-t">Reference model</text><text x="85.0" y="257.0" text-anchor="middle" class="d-ts">frozen copy of SFT</text><path d="M162 243 H546" class="d-dashl" fill="none" marker-end="url(#fp2d)"/><text x="354" y="262" text-anchor="middle" class="d-ts">KL leash: do not drift far from the reference</text></svg><div class="figcap">The feedback loop behind RLHF and RLVR. They differ in how answers are scored. The reference model keeps the policy from drifting too far.</div></div>
 
-**The KL leash.** A reward model is only a proxy for what people want. Optimize hard against it and the policy finds its quirks. So the objective subtracts a penalty for drifting from the **reference model**, the frozen SFT model:
+**[The KL leash]({{ '/extras/paper-gists/' | relative_url }}#schulman2017).** A reward model is only a proxy for what people want. Optimize hard against it and the policy finds its quirks. So the objective subtracts a penalty for drifting from the **reference model**, the frozen SFT model:
 
 ```
 objective = reward − β × KL(policy ‖ reference)
 ```
 
-KL divergence measures how far the policy's token probabilities have moved. **Worked example** with β = 0.1:
+[KL divergence]({{ '/extras/paper-gists/' | relative_url }}#schulman2017) measures how far the policy's token probabilities have moved. **Worked example** with β = 0.1:
 
 ```
 modest change:   reward 2.0, KL  5   ->  2.0 − 0.1 ×  5 = 1.5
@@ -81,13 +81,13 @@ The second policy found a higher reward, and the leash makes it a worse deal.
 
 **The cost.** PPO-based RLHF is heavy. It holds four models in memory at once: the policy, the reference, the reward model and a value model. It also needs fresh samples from the policy at every step.
 
-**What InstructGPT found.** Beyond the headline result above, hallucination on its closed-domain tasks fell from 41% to 21%. It also found an **alignment tax**: performance dropped on some academic benchmarks. The fix was to mix a little of the original pretraining data back into the RL stage.
+**What InstructGPT found.** Beyond the headline result above, hallucination on its closed-domain tasks fell from 41% to 21%. It also found an **[alignment tax]({{ '/extras/paper-gists/' | relative_url }}#ouyang2022)**: performance dropped on some academic benchmarks. The fix was to mix a little of the original pretraining data back into the RL stage.
 
 **Whose preferences?** The result reflects the choices of the people who wrote the instructions and did the ranking. The InstructGPT authors say plainly that it aligns the model to a specific group of labelers and researchers, not to everyone.
 
 ### Skipping the reinforcement learning: DPO
 
-**Direct preference optimization (DPO)** gets much of RLHF's effect without a reward model or an RL loop. Train directly on the comparison pairs. For each pair, compare how much the policy has *raised* the probability of the chosen answer relative to the frozen reference, against how much it has raised the rejected one:
+**[Direct preference optimization (DPO)]({{ '/extras/paper-gists/' | relative_url }}#rafailov2023)** gets much of RLHF's effect without a reward model or an RL loop. Train directly on the comparison pairs. For each pair, compare how much the policy has *raised* the probability of the chosen answer relative to the frozen reference, against how much it has raised the rejected one:
 
 ```
 gap  = [ ln π(chosen) − ln π_ref(chosen) ]  −  [ ln π(rejected) − ln π_ref(rejected) ]
@@ -109,9 +109,9 @@ In practice DPO is close to SFT in cost: forward passes on the chosen and reject
 
 ### Feedback from AI and from rules
 
-Human comparisons are slow and expensive. **RLAIF** replaces some of them with AI judgments.
+Human comparisons are slow and expensive. **[RLAIF]({{ '/extras/paper-gists/' | relative_url }}#bai2022)** replaces some of them with AI judgments.
 
-**Constitutional AI** (Anthropic, 2022) is the best-known version. It has two phases:
+**[Constitutional AI]({{ '/extras/paper-gists/' | relative_url }}#bai2022)** (Anthropic, 2022) is the best-known version. It has two phases:
 
 1. **Critique and revise.** The model drafts an answer, critiques it against a written principle, and rewrites it. Fine-tune on the revised answers.
 2. **AI preferences.** The model compares pairs of answers against the principles. Those AI-made labels train a preference model, which then drives the RL stage.
@@ -126,9 +126,9 @@ A reward model is a proxy and can be gamed. Some tasks need no proxy. If the ans
 * code that must pass unit tests
 * a puzzle with a checkable solution, or an output format that can be validated
 
-**RLVR** trains with rewards from such a verifier. Compared with RLHF it is cheaper (no human raters or reward model), objective, and easy to scale.
+**[RLVR]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)** trains with rewards from such a verifier. Compared with RLHF it is cheaper (no human raters or reward model), objective, and easy to scale.
 
-**GRPO** (group relative policy optimization) is the algorithm most associated with it. For each prompt:
+**[GRPO]({{ '/extras/paper-gists/' | relative_url }}#shao2024)** (group relative policy optimization) is the algorithm most associated with it. For each prompt:
 
 1. Sample a group of *G* answers.
 2. Score each with the verifier.
@@ -154,9 +154,9 @@ The group average plays the role of a baseline, so GRPO needs **no separate valu
 
 Notice three things. A rare success gets a large boost. A wrong answer is penalized relative to the group, even though its raw reward is not negative. And when **all answers get the same reward**, every advantage is zero and there is no learning signal. Problems that are too easy or too hard waste compute, so choosing prompts of the right difficulty matters.
 
-**What happened when this was scaled.** DeepSeek-R1-Zero applied GRPO to a base model with only rule-based rewards, for answer accuracy and for output format. Its performance on a hard math contest, AIME 2024, was reported to rise from 15.6% to 71.0%. Along the way, outputs grew longer and began to show self-checking and revising of earlier steps.
+**What happened when this was scaled.** [DeepSeek-R1-Zero]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models) applied [GRPO]({{ '/extras/paper-gists/' | relative_url }}#shao2024) to a base model with only rule-based rewards, for answer accuracy and for output format. Its performance on a hard math contest, AIME 2024, was reported to rise from 15.6% to 71.0%. Along the way, outputs grew longer and began to show self-checking and revising of earlier steps.
 
-A careful follow-up adds two cautions. Many base models already show some of these "aha moment" behaviors before any RL, which suggests RL may be amplifying what pretraining put there. And plain GRPO has a bias that favors longer wrong answers, which later variants correct.
+A careful follow-up adds two cautions. Many base models already show some of these "[aha moment]({{ '/extras/paper-gists/' | relative_url }}#liu2025r1)" behaviors before any RL, which suggests RL may be amplifying what pretraining put there. And plain GRPO has a bias that favors longer wrong answers, which later variants correct.
 
 ### Reasoning models and thinking time
 
@@ -176,7 +176,7 @@ Every one of those tokens is billed, occupies the context window and the KV cach
 
 Fine-tuning every weight is expensive. Training needs memory for gradients and optimizer state on every parameter, which together take several times the memory of the weights alone.
 
-**LoRA** (low-rank adaptation) freezes the original matrix **W** and learns a small correction beside it. The correction is the product of two thin matrices, **B** and **A**, with a small **rank** *r*:
+**[LoRA]({{ '/extras/paper-gists/' | relative_url }}#hu2021lora)** (low-rank adaptation) freezes the original matrix **W** and learns a small correction beside it. The correction is the product of two thin matrices, **B** and **A**, with a small **rank** *r*:
 
 <div class="fig"><svg viewBox="0 0 760 270" role="img" aria-label="LoRA: a frozen weight matrix plus a small trainable low-rank path"><defs><marker id="fp4a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker></defs><rect x="10" y="100" width="70" height="50" rx="8" class="d-box"/><text x="45.0" y="122.0" text-anchor="middle" class="d-t">x</text><text x="45.0" y="139.0" text-anchor="middle" class="d-ts">input</text><rect x="150" y="30" width="270" height="72" rx="8" class="d-box"/><text x="285.0" y="63.0" text-anchor="middle" class="d-t">W (frozen)</text><text x="285.0" y="80.0" text-anchor="middle" class="d-ts">d × d = 16,777,216 numbers</text><rect x="150" y="176" width="115" height="56" rx="8" class="d-hi"/><text x="207.5" y="201.0" text-anchor="middle" class="d-t">A</text><text x="207.5" y="218.0" text-anchor="middle" class="d-ts">r × d = 8 × 4096</text><rect x="305" y="176" width="115" height="56" rx="8" class="d-hi"/><text x="362.5" y="201.0" text-anchor="middle" class="d-t">B</text><text x="362.5" y="218.0" text-anchor="middle" class="d-ts">d × r = 4096 × 8</text><line x1="82" y1="118" x2="148" y2="70" class="d-line" marker-end="url(#fp4a)"/><line x1="82" y1="134" x2="148" y2="198" class="d-line" marker-end="url(#fp4a)"/><line x1="267" y1="204" x2="303" y2="204" class="d-line" marker-end="url(#fp4a)"/><circle cx="510" cy="125" r="18" class="d-box"/><text x="510" y="130" text-anchor="middle" class="d-t">+</text><line x1="422" y1="68" x2="494" y2="115" class="d-line" marker-end="url(#fp4a)"/><line x1="422" y1="204" x2="494" y2="136" class="d-line" marker-end="url(#fp4a)"/><line x1="530" y1="125" x2="598" y2="125" class="d-line" marker-end="url(#fp4a)"/><rect x="600" y="100" width="100" height="50" rx="8" class="d-box"/><text x="650.0" y="122.0" text-anchor="middle" class="d-t">output</text><text x="650.0" y="139.0" text-anchor="middle" class="d-ts">W·x + B·A·x</text><text x="235" y="256" text-anchor="middle" class="d-ts">trained: 65,536 numbers, 256 times fewer than W</text></svg><div class="figcap">LoRA. The big matrix stays frozen. Only a small low-rank side path is trained.</div></div>
 
@@ -267,10 +267,12 @@ Then answer without looking back:
 
 ### Sources
 
+* Schulman et al., [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (PPO, 2017) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#schulman2017)
 * Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (InstructGPT, 2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ouyang2022)
 * Rafailov et al., [Direct Preference Optimization](https://arxiv.org/abs/2305.18290) (2023) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#rafailov2023)
 * Bai et al., [Constitutional AI: Harmlessness from AI Feedback](https://arxiv.org/abs/2212.08073) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#bai2022)
-* DeepSeek-AI, [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#deepseek2025)
+* DeepSeek-AI, [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)
+* Shao et al., [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300) (GRPO, 2024) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#shao2024)
 * Liu et al., [Understanding R1-Zero-Like Training: A Critical Perspective](https://arxiv.org/abs/2503.20783) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#liu2025r1)
 * Hu et al., [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685) (2021) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#hu2021lora)
 * Lambert, [Reinforcement Learning from Human Feedback](https://arxiv.org/abs/2504.12501) (a book-length overview, 2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#lambert2025)

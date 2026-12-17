@@ -64,7 +64,7 @@ The tokenizer decides what the units are ("un" + "believ" + "able"). The embeddi
 The conceptual legacy is the claim that learned distributed representations beat hand-crafted or sparse ones. That claim is now universal, but it lives in the embedding layer, not the tokenizer. The lineage:
 
 * **word2vec (2013)** showed that learned dense vectors capture word semantics.
-* **ELMo and BERT (2018)** made embeddings contextual: the same word gets different vectors depending on its surroundings.
+* **ELMo and [BERT]({{ '/extras/bert/' | relative_url }}) (2018)** made embeddings contextual: the same word gets different vectors depending on its surroundings.
 * **Modern LLMs** treat the embedding layer as the first layer of the network, learned jointly with everything else and optimized for next-token prediction rather than word similarity. The tokenizer remains a separate, deterministic step.
 
 ### Do the random embedding vectors change?

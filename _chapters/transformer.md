@@ -119,7 +119,7 @@ The block is the same. What differs is the attention and the wiring.
 
 | Family | Attention | Examples | Good at |
 |---|---|---|---|
-| **Encoder-only** | Bidirectional self-attention. Every token sees all others | BERT | Understanding: classification, search, embeddings |
+| **Encoder-only** | Bidirectional self-attention. Every token sees all others | [BERT]({{ '/extras/bert/' | relative_url }}) | Understanding: classification, search, embeddings |
 | **Decoder-only** | Causal self-attention. Tokens see only the past | GPT family, Llama | Generation: chat, code, agents |
 | **Encoder-decoder** | Encoder bidirectional. Decoder causal, plus cross-attention to the encoder | Original Transformer, T5 | Translation, summarization |
 

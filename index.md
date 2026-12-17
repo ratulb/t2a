@@ -160,7 +160,7 @@ Each could be added as a topic.
 * Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ho2020)
 * Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ouyang2022)
 * Yao et al., [ReAct](https://arxiv.org/abs/2210.03629) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#yao2022)
-* DeepSeek-AI, [DeepSeek-R1](https://arxiv.org/abs/2501.12948) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#deepseek2025)
+* DeepSeek-AI, [DeepSeek-R1](https://arxiv.org/abs/2501.12948) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)
 * Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
 Each topic lists its own sources where it has them.

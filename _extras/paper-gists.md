@@ -147,6 +147,18 @@ One section per paper linked from the topics, in the order they first appear —
 
 **Worth remembering.** Over 1,000 tokens per second on an H100 - the number quoted in the Diffusion discussion.
 
+## Proximal Policy Optimization Algorithms (Schulman et al., 2017) {#schulman2017}
+
+*arXiv:1707.06347.*
+
+**Gist.** Policy gradient can take one destructively large step and wreck the model. PPO makes updates safe to repeat: it clips the ratio between the new policy's probability for an action and the old policy's to `[1-ε, 1+ε]` (ε usually 0.2), so a good action's probability can only be pushed up a limited amount per update, and the same batch can be reused for several epochs. First-order minibatch training - no second-order trust-region machinery.
+
+* Objective: `min(ratio × advantage, clip(ratio, 1-ε, 1+ε) × advantage)` - improvements beyond the clip range earn no extra reward.
+* In RLHF, PPO maximizes reward-model score minus `β × KL(policy ‖ reference)`: clipping bounds each step, the KL term bounds total drift from the frozen SFT model - the "KL leash".
+* Cost: policy, reference, reward model and a value model in memory at once.
+
+**Worth remembering.** Two leashes, not one: clipping limits each step, KL limits how far the policy travels in total.
+
 ## Training Language Models to Follow Instructions with Human Feedback (Ouyang et al., 2022) {#ouyang2022}
 
 *arXiv:2203.02155 - InstructGPT.*
@@ -207,6 +219,19 @@ One section per paper linked from the topics, in the order they first appear —
 * Distillation transfers the emergent patterns into much smaller models.
 
 **Worth remembering.** AIME 2024 for R1-Zero was reported to rise from 15.6% to 71.0% - the number this presentation labels "reported" because it comes from a secondary summary.
+
+## DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models (Shao et al., 2024) {#shao2024}
+
+*arXiv:2402.03300 - introduces GRPO.*
+
+**Gist.** PPO needs a value (critic) model about as large as the policy just to baseline advantages. GRPO deletes it: for each prompt, sample a group of *G* completions, score each (verifier or reward model), and set each answer's advantage to `(reward − group mean) / group std`. The policy update is then PPO's clipped objective on those group-relative advantages, plus a KL-to-reference term in the loss.
+
+* The group mean is the baseline - no value network, so one less large model in memory.
+* Pairs naturally with verifiable rewards (correct/incorrect): DeepSeek-R1-Zero trained on rule-based rewards only.
+* A group where every answer scores the same gives zero advantages and no learning signal - prompt difficulty matters.
+* Known flaw: dividing by the group std biases toward longer wrong answers (see the Dr. GRPO critique below).
+
+**Worth remembering.** GRPO is PPO minus the critic, with the baseline read off the group itself - why verifiable-reward RL got cheap enough to scale.
 
 ## Understanding R1-Zero-Like Training: A Critical Perspective (Liu et al., 2025) {#liu2025r1}
 

@@ -36,7 +36,7 @@ x_t = √ᾱ_t · x_0  +  √(1 − ᾱ_t) · ε
 
 Here ᾱ_t ("alpha-bar") is the fraction of the original signal that survives after *t* steps. It starts near 1 and falls towards 0. The **trick** is that you can jump straight to any step *t* in a single operation, which makes training cheap.
 
-The original DDPM paper used *T* = 1,000 steps, with the per-step noise growing linearly from 0.0001 to 0.02. That gives:
+The original [DDPM]({{ '/extras/paper-gists/' | relative_url }}#ho2020) paper used *T* = 1,000 steps, with the per-step noise growing linearly from 0.0001 to 0.02. That gives:
 
 | Step *t* | ᾱ | Signal share √ᾱ | Noise share √(1 − ᾱ) |
 |---|---|---|---|
@@ -109,7 +109,7 @@ You will run this loop in the code at the end of the section.
 
 Two main designs:
 
-| | U-Net | Diffusion Transformer (DiT) |
+| | U-Net | Diffusion Transformer ([DiT]({{ '/extras/paper-gists/' | relative_url }}#peebles2022)) |
 |---|---|---|
 | **Shape** | Convolutional encoder and decoder. Shrinks the image, then expands it, with skip connections between matching levels. Attention at low resolutions | The image is cut into **patches**. Each patch becomes a token. Ordinary [Transformer]({{ '/transformer/' | relative_url }}) blocks process them |
 | **Used by** | DDPM, Stable Diffusion 1.x and 2.x | Stable Diffusion 3, FLUX.1, and video generators such as Sora |
@@ -125,7 +125,7 @@ Transformer denoisers have replaced U-Nets in most large image and video generat
 
 Pixels are expensive. A 512×512 colour image has 512 × 512 × 3 = **786,432** numbers.
 
-**Latent diffusion** compresses first. A **VAE** (variational autoencoder) is trained to squeeze an image into a small *latent*: its encoder cuts each side by 8, giving 64 × 64 × 4 = **16,384** numbers. That is **48 times fewer**. Diffusion then runs entirely on latents. Only at the end does the VAE's decoder turn the finished latent back into pixels.
+**[Latent diffusion]({{ '/extras/paper-gists/' | relative_url }}#rombach2021)** compresses first. A **VAE** (variational autoencoder) is trained to squeeze an image into a small *latent*: its encoder cuts each side by 8, giving 64 × 64 × 4 = **16,384** numbers. That is **48 times fewer**. Diffusion then runs entirely on latents. Only at the end does the VAE's decoder turn the finished latent back into pixels.
 
 <div class="fig"><svg viewBox="0 0 860 300" role="img" aria-label="Latent diffusion pipeline: text encoder, denoiser loop in latent space, decoder"><defs><marker id="f63a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head"/></marker><marker id="f63r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 z" class="d-head-acc"/></marker></defs><rect x="10" y="36" width="130" height="52" rx="8" class="d-box"/><text x="75.0" y="59.0" text-anchor="middle" class="d-t">Prompt</text><text x="75.0" y="76.0" text-anchor="middle" class="d-ts">text</text><rect x="185" y="36" width="170" height="52" rx="8" class="d-box"/><text x="270.0" y="59.0" text-anchor="middle" class="d-t">Text encoder</text><text x="270.0" y="76.0" text-anchor="middle" class="d-ts">a Transformer (Transformer)</text><line x1="142" y1="62" x2="183" y2="62" class="d-line" marker-end="url(#f63a)"/><rect x="10" y="170" width="130" height="56" rx="8" class="d-box"/><text x="75.0" y="195.0" text-anchor="middle" class="d-t">Random noise</text><text x="75.0" y="212.0" text-anchor="middle" class="d-ts">latent 64×64×4</text><rect x="185" y="170" width="170" height="56" rx="8" class="d-hi"/><text x="270.0" y="195.0" text-anchor="middle" class="d-t">Denoiser</text><text x="270.0" y="212.0" text-anchor="middle" class="d-ts">DiT or U-Net</text><rect x="400" y="170" width="120" height="56" rx="8" class="d-box"/><text x="460.0" y="195.0" text-anchor="middle" class="d-t">Clean latent</text><text x="460.0" y="212.0" text-anchor="middle" class="d-ts">64×64×4</text><rect x="565" y="170" width="110" height="56" rx="8" class="d-box"/><text x="620.0" y="195.0" text-anchor="middle" class="d-t">VAE decoder</text><text x="620.0" y="212.0" text-anchor="middle" class="d-ts">latent → pixels</text><rect x="720" y="170" width="130" height="56" rx="8" class="d-box"/><text x="785.0" y="195.0" text-anchor="middle" class="d-t">Image</text><text x="785.0" y="212.0" text-anchor="middle" class="d-ts">512×512×3</text><line x1="142" y1="198" x2="183" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="357" y1="198" x2="398" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="522" y1="198" x2="563" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="677" y1="198" x2="718" y2="198" class="d-line" marker-end="url(#f63a)"/><line x1="270" y1="90" x2="270" y2="168" class="d-acc" marker-end="url(#f63r)"/><text x="282" y="132" text-anchor="start" class="d-ts">text enters by cross-attention (Attention)</text><path d="M335 228 V258 H205 V230" class="d-acc" fill="none" marker-end="url(#f63r)"/><text x="270" y="278" text-anchor="middle" class="d-ts">repeat for N steps, each one removes a little noise</text></svg><div class="figcap">A modern text-to-image system. The denoiser works in a compressed latent space. A decoder produces the final pixels.</div></div>
 
@@ -133,7 +133,7 @@ The VAE plays the role that the tokenizer played in [Tokenization]({{ '/tokeniza
 
 ### Steering the output: classifier-free guidance
 
-A text-conditioned model can follow a prompt loosely. **Classifier-free guidance (CFG)** tightens it.
+A text-conditioned model can follow a prompt loosely. **[Classifier-free guidance (CFG)]({{ '/extras/paper-gists/' | relative_url }}#ho2022cfg)** tightens it.
 
 * **Training.** Randomly hide the prompt for a fraction of examples. One network learns both the *conditional* and the *unconditional* prediction.
 * **Sampling.** At every step, run both. Then **extrapolate** from the unconditional prediction towards the conditional one:
@@ -162,7 +162,7 @@ The cost problem is that 50 to 1,000 sequential passes per sample is slow. Three
 
 * **Better samplers.** Solvers such as DDIM reach good quality in perhaps 20 to 50 steps instead of 1,000.
 * **Distillation.** Train a student model to match a many-step teacher in 1 to 4 steps. Consistency models and "turbo" or "schnell" variants of popular models work this way.
-* **Flow matching (rectified flow).** Change what is learned. Stable Diffusion 3 and FLUX.1 are trained this way.
+* **[Flow matching]({{ '/extras/paper-gists/' | relative_url }}#lipman2022) (rectified flow).** Change what is learned. Stable Diffusion 3 and FLUX.1 are trained this way.
 
 **Flow matching in one example.** Instead of a curved noise schedule, connect a data point and a noise sample by a straight line, and learn the **velocity** along it. Using *x₀* = 0.8, ε = −0.5, at the halfway point *t* = 0.5:
 
@@ -216,7 +216,7 @@ The text side has its own version of this. In masked diffusion, many positions s
 
 **The lines are blurring.**
 
-* **Diffusion for text.** Replace Gaussian noise with *masking*. Start with every position masked. At each step, predict many tokens in parallel, keep the confident ones, and re-mask the rest. Examples include the open LLaDA models, Inception's Mercury, and Google's Gemini Diffusion. Mercury reports more than 1,000 tokens per second per user.
+* **Diffusion for text.** Replace Gaussian noise with *masking*. Start with every position masked. At each step, predict many tokens in parallel, keep the confident ones, and re-mask the rest. Examples include the open [LLaDA]({{ '/extras/paper-gists/' | relative_url }}#nie2025) models, Inception's [Mercury]({{ '/extras/paper-gists/' | relative_url }}#mercury2025), and Google's Gemini Diffusion. Mercury reports more than 1,000 tokens per second per user.
 * **The caveat.** Research comparing masked diffusion language models with similar-size autoregressive ones finds they still lag in quality. Predicting tokens in parallel weakens the dependencies between them. Autoregressive models remain dominant for text, and this area is moving fast.
 * **Autoregression for images.** Early systems such as the first DALL·E turned images into discrete tokens and generated them like text.
 
@@ -227,7 +227,7 @@ Both families are iterative refinement with repeated network calls. They differ 
 * **Latency.** Many sequential steps. Fewer-step models trade some quality for speed.
 * **Precise detail.** Legible text in images, exact counts and exact layouts have been persistent weak spots. Better text encoders and Transformer denoisers have helped.
 * **Training data and misuse.** Open questions remain about the rights to training data and about realistic fake imagery.
-* **Evaluation.** Standard scores such as FID compare overall image statistics, not whether an image matches its prompt. Human preference studies are still widely used.
+* **Evaluation.** Standard scores such as [FID](https://arxiv.org/abs/1706.08500) compare overall image statistics, not whether an image matches its prompt. Human preference studies are still widely used.
 
 <details markdown="block">
 <summary>Connecting the dots</summary>

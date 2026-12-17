@@ -10,13 +10,15 @@ description: >
 
 ### No natural next token
 
-[Transformer]({{ '/transformer/' | relative_url }}) writes one token at a time and never goes back. Images, audio and video do not fit that mold. There is no natural "next pixel" order, and one early mistake cannot be repaired.
+A GPT-style language model writes one token at a time. Each token is conditioned on everything before it, and nothing already written is ever revised. That works because text has a natural order: the next word.
 
-**Diffusion** takes the opposite approach. Start with the whole output as pure noise. Refine all of it, over and over, until a clean sample appears.
+Images and video do not have that order. There is no natural first pixel or first patch that must come before all the others, so a one-token-at-a-time loop has nothing dependable to follow.
+
+Audio sits in between. A waveform is a time series, so it does have an order, and it can be generated left to right. It is also a continuous signal, which is what diffusion handles well.
+
+**Diffusion** takes a different approach. Start with the whole output as pure noise. Refine all of it, over and over, until a clean sample appears.
 
 It is a **recipe, not an architecture**. Early diffusion models used convolutional networks called U-Nets. Many large image and video generators now use Transformers inside the same recipe. The recipe has even been applied to text, where it works by masking rather than noising. An older rule of thumb said "diffusion is not a Transformer". That was true of the U-Net era, and it is no longer a useful distinction.
-
-This page tells the story. The schedules, sampler math and derivations are in [the primer]({{ '/extras/diffusion/' | relative_url }}).
 
 ### The idea: destroy, then learn to undo
 
@@ -24,10 +26,10 @@ This page tells the story. The schedules, sampler math and derivations are in [t
 
 Two processes:
 
-* **Forward (destroy).** Add a little noise to a training example. Repeat until nothing is left but static. This needs no learning. It is a fixed schedule.
+* **Forward (destroy).** Add a little noise to a training example. Repeat until nothing is left but noise. This needs no learning. It is a fixed schedule.
 * **Reverse (create).** Train a network to undo *one small step* of that noising. To generate, start from pure noise and apply the network again and again.
 
-Why many small steps? Undoing a little noise is an easy problem. Going from static to a finished picture in one jump is not.
+Why many small steps? Undoing a little noise is an easy problem. Going from pure noise to a finished picture in one jump is not.
 
 The same recipe works for any data where you can define corruption. For pictures, corruption is noise. For text, as we will see, it is masking.
 
@@ -37,11 +39,9 @@ Show the network a real example at a random noise level. Ask it to guess the noi
 
 Over millions of examples it learns structure: edges, textures, how eyes sit relative to each other, how sentences hang together. None of that is programmed. It is read off the statistics of the data.
 
-Other targets exist. Some models predict the clean example instead of the noise, or a direction of travel between the two. They are different bookkeeping for the same reverse process.
-
 ### How it generates
 
-Start from pure static. The network guesses the noise; subtract most of it. Repeat. Each pass is a little cleaner.
+Start from pure noise. The network guesses the noise; subtract most of it. Repeat. Each pass is a little cleaner.
 
 Different starting noise gives different results. That is why a diffusion model creates pictures that never existed, rather than recovering its training examples.
 
@@ -49,7 +49,7 @@ The loop is also the cost. One output takes many passes, not one.
 
 ### The engine: U-Net to DiT
 
-Early diffusion models used a **U-Net**: a convolutional network that shrinks the image, then expands it, with skip connections between matching levels.
+Early diffusion models used a **[U-Net]({{ '/extras/paper-gists/' | relative_url }}#ronneberger2015)**: a convolutional network that shrinks the image, then expands it, with skip connections between matching levels.
 
 A **Diffusion Transformer (DiT)** does something closer to language. The image is cut into **patches**. Each patch becomes a token. Ordinary Transformer blocks process them (Peebles and Xie, 2022).
 
@@ -57,7 +57,7 @@ The switch has been decisive. Stable Diffusion 3, FLUX.1 and video generators su
 
 What changed is the architecture. What did not change is the diffusion process around it: the noising schedule, the training target, the repeated sampling. The Transformer became the engine inside the recipe.
 
-**The cost returns.** Patches are tokens, so [Attention]({{ '/attention/' | relative_url }}) applies: every patch compares with every other. A modest latent image is already about a thousand patches. Double the resolution and the number of patches grows about four times, and the comparison grid sixteen times. Video adds time as another dimension.
+**The attention cost returns.** Patches are tokens, so every patch compares with every other patch, exactly as tokens did in [Attention]({{ '/attention/' | relative_url }}). A modest latent image is already about a thousand patches. Double the resolution and there are about four times as many patches, so the number of comparisons grows sixteen times. Video adds frames, which multiplies it again.
 
 ### Compress first
 
@@ -114,7 +114,7 @@ This is **masked diffusion**, and it is a real probabilistic generative model, n
 | Can revise? | No | Yes |
 | Strength today | Quality, mature tooling | Parallelism, editing |
 
-**Why this matters later.** An [agent]({{ '/agents/' | relative_url }}) runs a loop of model calls: plan, call a tool, read the result, plan again. If a diffusion LM can draft several tool calls or a whole plan in one pass, the inner step of that loop changes shape. The [Ops]({{ '/ops-landscape/' | relative_url }}) topic's speed ceiling, one token at a time limited by memory bandwidth, is exactly what parallel decoding tries to beat.
+**Why this matters later.** An [agent]({{ '/agents/' | relative_url }}) runs a loop of model calls: plan, call a tool, read the result, plan again. If a diffusion LM can draft several tool calls or a whole plan in one pass, the inner step of that loop changes shape. The [Ops]({{ '/ops-landscape/' | relative_url }}) topic's speed ceiling - one token at a time, limited by memory bandwidth - is exactly what parallel decoding tries to beat.
 
 ### The engine and the driving style
 
@@ -158,6 +158,7 @@ One sentence to keep: diffusion is a way of generating by removing uncertainty, 
 
 ### Sources
 
+* Ronneberger, Fischer and Brox, [U-Net: Convolutional Networks for Biomedical Image Segmentation](https://arxiv.org/abs/1505.04597) (2015) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ronneberger2015)
 * Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ho2020)
 * Rombach et al., [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752) (2021) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#rombach2021)
 * Peebles and Xie, [Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#peebles2022)

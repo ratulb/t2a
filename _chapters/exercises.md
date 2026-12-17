@@ -69,13 +69,13 @@ Every question is tagged with the topics it draws on. When you miss one, follow 
 
 <details class="answer"><summary>Answer</summary><ul><li>Encoder-only (BERT): understanding, such as classification, search and embeddings.</li><li>Decoder-only (GPT family, Llama): generation, chat, code, agents.</li><li>Encoder-decoder (original Transformer, T5): translation and summarization.</li></ul></details>
 
-**R12** · [Diffusion]({{ '/diffusion/' | relative_url }}) · What does a diffusion network predict, and how is that scored?
+**R12** · [Diffusion]({{ '/diffusion/' | relative_url }}) · Why does diffusion undo the corruption in many small steps instead of one big jump?
 
-<details class="answer"><summary>Answer</summary><p>The noise that was added (or, in flow matching, a velocity). It is scored by mean squared error, a regression loss. This differs from the cross-entropy used for next-token prediction.</p></details>
+<details class="answer"><summary>Answer</summary><p>Undoing a little noise is an easy problem; going from pure static to a finished picture in one jump is not. Each step only has to make the sample slightly cleaner, and the network can be trained on that local task. The same holds for masking: filling in a few blanks is easier than filling in the whole sentence at once.</p></details>
 
-**R13** · [Diffusion]({{ '/diffusion/' | relative_url }}) · What does classifier-free guidance cost, and what does turning its weight up do?
+**R13** · [Diffusion]({{ '/diffusion/' | relative_url }}) · What does the guidance dial cost, and what does turning it up do?
 
-<details class="answer"><summary>Answer</summary><p>Two network passes per step, one conditional and one unconditional. A higher weight follows the prompt more closely and reduces variety. Too high, and images look oversaturated or artificial.</p></details>
+<details class="answer"><summary>Answer</summary><p>A second pass per step: the model computes both the prompt-guided prediction and the plain one. Turning it up follows the prompt more closely and reduces variety. Too high, and images look oversaturated or artificial.</p></details>
 
 **R14** · [Post-Training]({{ '/post-training/' | relative_url }}) · What does SFT learn from, and what does RLHF learn from?
 

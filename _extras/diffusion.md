@@ -487,6 +487,14 @@ A 2026 survey covers RL-driven diffusion models: using reinforcement learning as
 8. **Evaluation.** Standard image scores such as FID compare overall statistics, not whether an image matches its prompt. For text, the usual LLM benchmarks apply, but the speed-quality trade-off needs its own measurement.
 9. **Data and misuse.** Questions about the rights to training data, and about realistic synthetic media, remain open.
 
+## Check Yourself
+
+The mathematical versions of the checks that the presentation chapter can no longer ask:
+
+**What does a diffusion network predict, and how is that scored?** The noise that was added (or, in flow matching, a velocity). It is scored by mean squared error, a regression loss - unlike the cross-entropy used for next-token prediction.
+
+**What does classifier-free guidance cost, and what does turning its weight up do?** Two network passes per step, one conditional and one unconditional. A higher weight follows the prompt more closely and reduces variety; too high, and images look oversaturated or artificial.
+
 ## The One-Paragraph Summary
 
 A diffusion model learns to generate data by reversing a fixed corruption process. For images, the forward process gradually corrupts a clean image into pure Gaussian noise over $$T$$ steps (typically 1000), and the reverse process, a neural network trained to predict and remove the noise at each step, generates new data by starting from pure noise and denoising iteratively. For text, the corruption is masking: tokens are replaced by a MASK token, and the network learns to restore them, generating by iteratively unmasking. The key insight: decomposing the hard problem of generation into many easy steps makes training stable and outputs high-fidelity. Key variants: DDPM (original, 1000 steps), DDIM (faster sampling), Latent Diffusion (diffuse in compressed latent space, the architecture behind Stable Diffusion), Diffusion Transformers (Transformer backbone replacing U-Net, now standard for images and video), Flow Matching (learns a velocity field, converges faster with fewer steps, the current frontier), and masked diffusion (the text version). Classifier-Free Guidance controls generation by amplifying the difference between conditional and unconditional predictions. Diffusion is now dominant for image generation, the state of the art for video, emerging in scientific discovery (molecules, proteins), time series, and RL-driven refinement, and being actively explored for language. The persistent limitations: slow inference, training-sampling mismatch, computational cost, imperfect structural control, and - for language - quality behind autoregressive models.

@@ -61,6 +61,19 @@ One section per paper linked from the topics, in the order they first appear —
 
 **Worth remembering.** The block introduced here is the ancestor of every decoder-only LLM.
 
+## U-Net: Convolutional Networks for Biomedical Image Segmentation (Ronneberger, Fischer and Brox, 2015) {#ronneberger2015}
+
+*arXiv:1505.04597 - MICCAI 2015.*
+
+**Gist.** A segmentation network shaped like a U: a contracting path of convolutions and pooling that captures *what* is in the image, and a symmetric expanding path with upsampling that puts it back at full resolution to decide *where*. Skip connections copy the high-resolution features from each contracting level to the matching expanding level, so fine detail survives the trip down and back. Trained with heavy elastic data augmentation on very few annotated images, it won the ISBI 2012 EM segmentation challenge and the ISBI cell tracking challenge 2015 by large margins.
+
+* Contracting path: 3×3 convolutions, ReLU, 2×2 max-pooling; channels double at each level.
+* Expanding path: up-convolution, concatenation with the matching contracting features, two 3×3 convolutions.
+* No fully connected layers - fully convolutional, so it handles images of any size.
+* 23 convolutional layers; segmenting a 512×512 image took under a second on a 2015 GPU.
+
+**Worth remembering.** The U shape with skip connections - context down, localization up - became the default denoiser in early diffusion models, and the "carry the detail across the bottleneck" idea echoes in every encoder-decoder since.
+
 ## Denoising Diffusion Probabilistic Models (Ho, Jain and Abbeel, 2020) {#ho2020}
 
 *arXiv:2006.11239 - DDPM.*

@@ -273,20 +273,6 @@ OWASP's LLM Top 10 (2025) generalizes the pattern into two risks: LLM01, prompt 
 
 A closing transition to operations is natural: agents act in the world, so observation, budgets, and release discipline become first-order concerns — the subject of the Ops chapter.
 
-<details markdown="block">
-<summary>Connecting the dots</summary>
-
-| Direction | Topic | Link |
-|---|---|---|
-| Earlier | [Sequence Models]({{ '/sequence-models/' | relative_url }}) and [Attention]({{ '/attention/' | relative_url }}) | Recurrence returns at system level with readable text as state; attention bounds the visible window through cost and through the absence of a trusted/untrusted split |
-| Earlier | [Post-Training]({{ '/post-training/' | relative_url }}) | Schema following, stopping behaviour, and thinking between tool calls are trained behaviours; the call format is learned, not hard-coded |
-| Earlier | [Tokenization]({{ '/tokenization/' | relative_url }}) and [word2vec]({{ '/word2vec/' | relative_url }}) | Requests, observations, and retrievals are tokenised text; RAG nearest-passage search is learned-vector similarity |
-| Later | [The Ops Landscape]({{ '/ops-landscape/' | relative_url }}) | Traces, release bundles, retention, budgets, and cost-per-success operationalize the reliability, crash, and evaluation material |
-| Later | [Agents Guide]({{ '/extras/agents-guide/' | relative_url }}) | Extended treatment: patterns, protocols, SDKs, RAG variants, memory systems, benchmarks, and production deployment |
-| Later | [Self-Check Exercises]({{ '/exercises/' | relative_url }}) | Tiered questions on loop, costs, reliability, and injection |
-
-</details>
-
 ### Exercise
 
 A scripted stand-in plays the model, so the loop runs offline and deterministically. The stand-in returns the standard field shape from the Tools section — identifier, name, arguments — and the harness validates against an allowlist before dispatch. [tool_call_loop](https://github.com/ratulb/tool_call_loop) runs the same shape with a local model and a real HTTP tool. Boundaries of the teaching script are explicit: argument checking is the allowlist plus a try/except around dispatch, and durable state, journaling, and crash recovery are absent — harness additions treated in the crash section.

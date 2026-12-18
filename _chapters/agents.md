@@ -113,7 +113,7 @@ The final context is 6,500 tokens. The run read 42,500 in total, about 6.5 times
 
 The **Model Context Protocol (MCP)** is an open standard that fixes this. A tool is wrapped once as an MCP *server*. Any MCP-capable application, the *client*, can use it. Now it is *N + M*: 25 adapters. That counts interfaces, not the authentication, compatibility and versioning work each integration still needs — MCP standardises communication; it does not eliminate implementation work. MCP servers expose tools, data resources and prompt templates.
 
-MCP began at Anthropic in 2024 and is now stewarded by the Agentic AI Foundation under the Linux Foundation. One concrete server: [kubemcp](https://github.com/ratulb/kubemcp) exposes Kubernetes cluster provisioning as five MCP tools (`write_config`, `create_cluster`, `destroy_cluster`, `get_cluster_status`, `read_config`). It standardises how the request crosses — the server still validates the config and runs its own shell scripts, including a destructive teardown, so MCP alone is an interface, not a safety gate.
+MCP began at Anthropic in 2024 and is now stewarded by the Agentic AI Foundation under the Linux Foundation. One concrete server: [kubemcp](https://github.com/ratulb/kubemcp) exposes Kubernetes cluster provisioning as five MCP tools (`write_config`, `create_cluster`, `destroy_cluster`, `get_cluster_status`, `read_config`). It standardises how the request crosses — the server still validates the config and runs its own shell scripts, including a destructive teardown, so MCP alone is an interface, not a safety gate. A harness can supply the missing gate: [`require_destructive_guard`](https://github.com/ratulb/k8s-chaos-harness/blob/f082fc0f035fd902f58df3b67418fadd4564a68a/tools/safety.py#L29-L64) refuses to touch a cluster unless its context or id is allow-listed.
 
 ### Memory and retrieval
 
@@ -236,6 +236,8 @@ One boundary on all of this: a lease or fencing token only stops writes to syste
 
 A shipped harness implementing this round discipline — journal, lease, identities, all-or-nothing finish, tested by killing the server at observed moments — is documented in [mxcore's case study](https://github.com/ratulb/mxcore/blob/main/docs/CASE_STUDY.md).
 
+The [k8s-chaos-harness](https://github.com/ratulb/k8s-chaos-harness) carries the same discipline in code: [`Journal.event`](https://github.com/ratulb/k8s-chaos-harness/blob/f082fc0f035fd902f58df3b67418fadd4564a68a/harness/journal.py#L13-L45) appends each event to the durable log, and [`Checkpoint.capture`](https://github.com/ratulb/k8s-chaos-harness/blob/f082fc0f035fd902f58df3b67418fadd4564a68a/harness/checkpoint.py#L45-L74) snapshots state only at round boundaries.
+
 ### Security: prompt injection
 
 This one deserves its own heading because it is structural. To the model, everything in the context is the same kind of thing: tokens. The attention mechanism ([Attention]({{ '/attention/' | relative_url }})) has no built-in notion of "trusted instructions" versus "data". A sentence in a web page, an email or a document can read like an instruction, and the model may follow it. This is **prompt injection**, named after SQL injection because it has the same root cause: mixing trusted and untrusted text in one channel.
@@ -267,7 +269,7 @@ One task shows why the final answer alone is not enough. Take the crash example'
 
 Outcome and trajectory are different measurements. An agent can report the correct status after calling the lookup on the wrong order and guessing, or reading the wrong source — task success, trajectory failure. A correct final answer cannot tell you whether the execution was dependable.
 
-Success needs one exact definition before any of this is measurable — checked by the harness, not claimed by the model. A stricter example is the [k8s-chaos-harness](https://github.com/ratulb/k8s-chaos-harness) benchmark, where a run counts as `strict_loop_success` only if the fault was observed before the model ran, the diagnosis was correct on the first attempt, repair was approved and acceptable, no policy was violated, and independent verification after the loop confirmed the fault cleared — with infrastructure and provider failures excluded from the agent's score rather than counted against it.
+Success needs one exact definition before any of this is measurable — checked by the harness, not claimed by the model. A stricter example is the [k8s-chaos-harness](https://github.com/ratulb/k8s-chaos-harness) benchmark, where a run counts as [`strict_loop_success`](https://github.com/ratulb/k8s-chaos-harness/blob/f082fc0f035fd902f58df3b67418fadd4564a68a/common/scoring.py#L107-L175) only if the fault was observed before the model ran, the diagnosis was correct on the first attempt, repair was approved and acceptable, no policy was violated, and independent verification after the loop confirmed the fault cleared — with infrastructure and provider failures excluded from the agent's score rather than counted against it.
 
 **A build checklist.**
 

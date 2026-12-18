@@ -52,16 +52,21 @@ The loop itself has a short history. The conceptual step is ReAct (Yao et al., 2
 
 ### Tools: the request in standard shape
 
-A tool reaches the model as a definition: a name, a description, and a schema for the arguments.
+A tool declaration precedes every call: a name, a description, and a schema for the arguments. The declaration below comes from [tool_call_loop](https://github.com/ratulb/tool_call_loop), a minimal real loop carried through the rest of the section:
 
 ```json
 {
-  "name": "search",
-  "description": "Look up a fact on the web. Returns a short text snippet.",
-  "input_schema": {
-    "type": "object",
-    "properties": { "query": { "type": "string" } },
-    "required": ["query"]
+  "type": "function",
+  "function": {
+    "name": "get_weather",
+    "description": "Get the current weather for a city",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "city": { "type": "string", "description": "The city name" }
+      },
+      "required": ["city"]
+    }
   }
 }
 ```
@@ -70,25 +75,24 @@ The model returns a structured request instead of prose: a tool name plus argume
 
 Tools can be anything with an interface: search, a calculator, a database, a code interpreter, another model. An image generator ([Diffusion]({{ '/diffusion/' | relative_url }})) is another tool in the same sense.
 
-**A worked trace.** Goal: *How many years separate the Statue of Liberty's dedication from the Eiffel Tower's completion?*
+**A worked trace, from the same loop.** Goal: *What is the weather in Bengaluru right now?* Example output values vary with weather and sampling.
 
-| Step | The model outputs | The tool returns |
+| Step | Request (name + arguments) | Result returned |
 |---|---|---|
-| 1 | `search("Eiffel Tower completion year")` | 1889 |
-| 2 | `search("Statue of Liberty dedication year")` | 1886 |
-| 3 | `subtract(1889, 1886)` | 3 |
-| 4 | Final answer: "3 years" | |
+| 1 | `get_weather` with `{"city": "Bengaluru"}` | The current temperature in Bengaluru is 26.6 deg C (weather code: 53). |
+| 2 | Final answer, no tool call: "26.6°C with drizzle." | |
 
-The trace is shorthand. In API shape, the first step is a structured field set — one provider's spelling of a common form: an identifier, a function name, and arguments as a JSON string:
+Step 1 as structured fields on the response — one provider's spelling of a common form: an identifier, a function name, and arguments as a JSON string:
 
 ```json
 {"role": "assistant", "tool_calls": [{"id": "call_1", "type": "function",
-  "function": {"name": "search",
-               "arguments": "{\"query\": \"Eiffel Tower completion year\"}"}}]}
-{"role": "tool", "tool_call_id": "call_1", "content": "1889"}
+  "function": {"name": "get_weather",
+               "arguments": "{\"city\": \"Bengaluru\"}"}}]}
+{"role": "tool", "tool_call_id": "call_1",
+ "content": "The current temperature in Bengaluru is 26.6 deg C (weather code: 53)."}
 ```
 
-OpenAI's function-calling documentation calls the mechanism function calling; Anthropic's documentation calls the corresponding blocks tool use. Terminology differs. Structure does not: identifier, name, arguments, result linked back by identifier. The identifier permits several calls in one response. Strict or schema-constrained generation can guarantee valid argument shape; validity is not correctness, and harness validation remains necessary.
+OpenAI's function-calling documentation calls the mechanism function calling; Anthropic's documentation calls the corresponding blocks tool use (with `input_schema` as the schema field name). Terminology differs. Structure does not: identifier, name, arguments, result linked back by identifier. The identifier permits several calls in one response. Strict or schema-constrained generation can guarantee valid argument shape; validity is not correctness, and harness validation remains necessary. A longer task repeats the same cycle — request, execution, observation — until a final answer or a budget ends the run.
 
 Current provider APIs extend the basic shape in four directions:
 
@@ -275,67 +279,116 @@ A closing transition to operations is natural: agents act in the world, so obser
 
 ### Exercise
 
-A scripted stand-in plays the model, so the loop runs offline and deterministically. The stand-in returns the standard field shape from the Tools section — identifier, name, arguments — and the harness validates against an allowlist before dispatch. [tool_call_loop](https://github.com/ratulb/tool_call_loop) runs the same shape with a local model and a real HTTP tool. Boundaries of the teaching script are explicit: argument checking is the allowlist plus a try/except around dispatch, and durable state, journaling, and crash recovery are absent — harness additions treated in the crash section.
+The loop in [tool_call_loop](https://github.com/ratulb/tool_call_loop) runs locally with Ollama and one real HTTP tool: a 3B tool-tuned model on CPU, no account and no API key, live weather from the Open-Meteo API. Prerequisites: Ollama serving `refinedneuro/refinedtoolcallv5-3b`, plus the `openai` Python package. The script below is a trimmed version of the repository script; durable state, journaling, and crash recovery are absent — harness additions treated in the crash section.
 
 ```python
 import json
+import urllib.error
+import urllib.parse
+import urllib.request
 
-def search(query):
-    facts = {"eiffel tower completion year": "1889",
-             "statue of liberty dedication year": "1886"}
-    return facts.get(query.lower(), "no result")
+from openai import OpenAI
 
-def subtract(a, b):
-    return a - b
+MODEL = "refinedneuro/refinedtoolcallv5-3b"
 
-TOOLS = {"search": search, "subtract": subtract}
 
-def run_agent(llm, goal, max_steps=8):
-    messages = [{"role": "user", "content": goal}]
-    for _ in range(max_steps):
-        reply = llm(messages)      # {"id","name","arguments"} or {"final"}
-        messages.append({"role": "assistant", "content": json.dumps(reply)})
-        if "final" in reply:
-            return reply["final"], messages
-        name = reply.get("name")
-        if name not in TOOLS:      # allowlist check before dispatch
-            result = f"error: unknown tool {name!r}"
-        else:
-            try:
-                result = TOOLS[name](**reply["arguments"])
-            except Exception as e:  # error observation, not a crash
-                result = f"error: {e}"
-        messages.append({"role": "tool", "tool_call_id": reply.get("id"),
-                         "content": str(result)})
-    return "stopped: step budget used up", messages
+def fetch_json(url: str) -> dict:
+    with urllib.request.urlopen(url, timeout=10) as response:
+        return json.load(response)
 
-script = iter([
-    {"id": "call_1", "name": "search",
-     "arguments": {"query": "Eiffel Tower completion year"}},
-    {"id": "call_2", "name": "search",
-     "arguments": {"query": "Statue of Liberty dedication year"}},
-    {"id": "call_3", "name": "subtract",
-     "arguments": {"a": 1889, "b": 1886}},
-    {"final": "3 years."},
-])
-goal = ("How many years separate the Statue of Liberty's dedication "
-        "from the Eiffel Tower's completion?")
-answer, transcript = run_agent(lambda messages: next(script), goal)
 
-print(answer)
-for m in transcript:
-    print(m["role"], "->", m["content"])
+def get_weather(city: str) -> str:
+    """Current temperature for a city, from the free Open-Meteo API."""
+    try:
+        query = urllib.parse.urlencode({"name": city, "count": 1})
+        geo = fetch_json(f"https://geocoding-api.open-meteo.com/v1/search?{query}")
+        if not geo.get("results"):
+            return f"Could not find {city}."
+        lat = geo["results"][0]["latitude"]
+        lon = geo["results"][0]["longitude"]
+        forecast = fetch_json(
+            "https://api.open-meteo.com/v1/forecast"
+            f"?latitude={lat}&longitude={lon}&current=temperature_2m,weather_code"
+        )
+    except (urllib.error.URLError, TimeoutError) as error:
+        return f"The weather service could not be reached: {error}"
+    temp = forecast["current"]["temperature_2m"]
+    code = forecast["current"]["weather_code"]
+    return f"The current temperature in {city} is {temp} deg C (weather code: {code})."
+
+
+TOOL_FUNCTIONS = {"get_weather": get_weather}   # the allowlist
+
+TOOLS = [{
+    "type": "function",
+    "function": {
+        "name": "get_weather",
+        "description": "Get the current weather for a city",
+        "parameters": {
+            "type": "object",
+            "properties": {"city": {"type": "string",
+                                      "description": "The city name"}},
+            "required": ["city"],
+        },
+    },
+}]
+
+
+def run_tool_call(call) -> str:
+    """Execute one requested call; unknown name or bad arguments become text."""
+    function = TOOL_FUNCTIONS.get(call.function.name)
+    if function is None:
+        return f"Unknown tool: {call.function.name}"
+    try:
+        args = json.loads(call.function.arguments)  # arrives as a JSON string
+        return function(**args)
+    except (json.JSONDecodeError, TypeError) as error:
+        return f"Bad arguments for {call.function.name}: {error}"
+
+
+def main() -> None:
+    client = OpenAI(base_url="http://localhost:11434/v1", api_key="ollama")
+    messages = [{"role": "user",
+                 "content": "What is the weather in Bengaluru right now?"}]
+
+    # Turn 1: the model decides whether to request a tool call.
+    response = client.chat.completions.create(
+        model=MODEL, messages=messages, tools=TOOLS, temperature=0.6, top_p=0.95)
+    message = response.choices[0].message
+    if not message.tool_calls:
+        print(message.content)
+        return
+
+    messages.append(message)   # the model must see the request beside the result
+    for call in message.tool_calls:
+        print(f"Model requested: {call.function.name}({call.function.arguments})")
+        result = run_tool_call(call)
+        print(f"Tool result: {result}")
+        messages.append({"role": "tool", "tool_call_id": call.id,
+                         "content": result})
+
+    # Turn 2: no tools offered; the model answers from the result.
+    prompt = ("Act as a helpful assistant. The tool result above is real, "
+              "live data fetched from a weather API. Answer directly and "
+              "concisely from the result. No claim of unavailable external "
+              "access. No code.")
+    final = client.chat.completions.create(
+        model=MODEL, temperature=0.3,
+        messages=[{"role": "system", "content": prompt}, *messages])
+    print(final.choices[0].message.content)
+
+
+if __name__ == "__main__":
+    main()
 ```
 
 Recall prompts, stated as topics:
 
 * Workflow versus agent, with one task suited to each.
-* Executor identity for a tool call: model, API, or harness — and the evidence in the loop diagram.
-* Token-arithmetic variant: a 3,000-token start and 1,000 tokens added per step, total read after 6 steps, and the cost implication.
-* Reliability variant: 97% per step across 20 steps without recovery.
-* Prompt injection mechanism in attention terms: one token channel, no trust split.
-* EchoLeak leg removal: private-data partitioning versus external-image rendering, with the cost of each.
-* Crash timing variant: process death after a tool ran but before journaling of the outcome, versus death after journaling — restart behaviour in each case.
+* Executor identity for a tool call: model or surrounding code — and the boundary in `run_tool_call`.
+* Argument handling: JSON-string arrival, parsing, allowlist dispatch, and the error text returned for unknown names or malformed arguments.
+* Result linking: the role of `tool_call_id` when one reply carries several calls.
+* Observed failure from the repository: humidity, wind, and sunset invented beyond the tool result, and weather code 53 misread as sunny rather than drizzle — the implication for output validation and evaluation.
 
 ### Sources
 

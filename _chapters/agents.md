@@ -40,7 +40,7 @@ The [Sequence Models]({{ '/sequence-models/' | relative_url }}) comparison is ex
 
 ### How the loop idea arrived
 
-The loop itself has a short history. The conceptual step is ReAct (Yao et al., 2022) [in short →]({{ '/extras/paper-gists/' | relative_url }}#yao2022): reasoning interleaved with action and observation in ordinary completion text. ReAct is a historical precursor. Current models perform the same cycle implicitly, through native tool calling and thinking between tool calls, and no harness parses `Thought:` lines from raw text.
+ReAct (Yao et al., 2022) [in short →]({{ '/extras/paper-gists/' | relative_url }}#yao2022) put reasoning and action in one prompted text loop: thought, action, observation, repeated.
 
 | Period | Development | Effect on agents |
 |---|---|---|
@@ -49,6 +49,8 @@ The loop itself has a short history. The conceptual step is ReAct (Yao et al., 2
 | 2024 | Reasoning models with test-time compute; MCP (Anthropic, November); computer use | Thinking between tool calls improves multi-step decisions; a standard transport for tools appears |
 | 2025 | Production coding, research, and support agents; context engineering named as a discipline; the multi-agent debate | Verifiable domains lead; context curation replaces prompt-only tuning as the central craft |
 | 2025–26 | MCP stewardship under the Agentic AI Foundation (Linux Foundation); A2A for agent-to-agent work (v1.0); programmatic tool calling and tool search in provider APIs | Protocols consolidate; tool surfaces grow beyond what fits in a context window on every call |
+
+The cycle survived; the representation changed: structured tool requests in provider APIs replaced parsed Thought/Action text.
 
 ### Tools: the request in standard shape
 

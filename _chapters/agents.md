@@ -36,7 +36,7 @@ Goal plus tool list enters an assembled context. The model returns either a tool
 
 The figure separates deciding from doing. The model writes a request or a final answer; the harness checks the request and runs the requested tool. The Tools section shows a request in concrete form, and the Exercise runs the same cycle in code.
 
-The [Sequence Models]({{ '/sequence-models/' | relative_url }}) comparison is exact at system level: an RNN carried a hidden state from step to step, and an agent loop carries a transcript. The difference is legibility. The passed-forward state is assembled text — instructions, goal, tool schemas, transcript so far, retrieved passages, summaries. The transcript is the persistent record; the context window is the assembled view presented on a given step. Instructions and schemas are re-sent with each step; the readable history grows with every observation.
+The transcript is the persistent record; the context window is the assembled view presented on a given step — instructions and schemas re-sent each step, readable history growing with every observation.
 
 ### How the loop idea arrived
 

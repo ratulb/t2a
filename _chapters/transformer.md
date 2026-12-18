@@ -86,6 +86,8 @@ Say "cat" has the embedding [0.2, -0.1, 0.4, 0.3] and sits at position 1. The bl
 
 **A caution.** Some heads learn recognizable jobs, such as attending to the previous token. Many are hard to interpret, and some are redundant. Do not expect a clean "this head does grammar" story.
 
+**In code.** [`MultiHeadAttention`](https://github.com/ratulb/chargpt/blob/749c6af5128f75e74367c30d8bde2af187c46438/chargpt.mojo#L175-L267) - fused QKV in one matmul, the causal `tril` mask, and `inv_scale = 1/√head_dim`.
+
 ### Feed-forward, residuals and layer norm
 
 **Feed-forward network (FFN).** Two linear layers with a nonlinearity between them. The first expands each token's vector from *d* to *4d* numbers. The second shrinks it back.
@@ -139,9 +141,13 @@ The loss is cross-entropy. If the model gave the correct next token probability 
 
 This loop is **autoregressive generation**: each token the model produces is appended to the input, and the enlarged sequence is fed back in. One pass, one new token - so a 300-token answer takes 300 passes. That is why the KV cache matters.
 
+**In code.** [`CharGPT.generate`](https://github.com/ratulb/chargpt/blob/749c6af5128f75e74367c30d8bde2af187c46438/chargpt.mojo#L655-L743) - the loop that runs the model, samples with `temperature`/`top_k`, and appends.
+
 Training gets its parallelism inside one forward pass, across positions. Generation cannot be parallelized the same way, because each token depends on the last.
 
 **KV cache.** In a given pass, the keys and values of earlier tokens do not change. So they are stored. Each new step computes only the new token's query, key and value, and reuses the cache for the rest. This makes generation fast, and it makes memory the bottleneck: the cache grows with every token.
+
+**In code.** [`KVCache`](https://github.com/ratulb/chargpt/blob/749c6af5128f75e74367c30d8bde2af187c46438/kvcache.mojo#L6-L69) (`append`/`get`/`is_full`) - and `generate_cached` rebuilds a full window instead of evicting, because positions are absolute.
 
 ### A sanity check: counting parameters
 

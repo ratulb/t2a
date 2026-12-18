@@ -328,3 +328,27 @@ One section per paper linked from the topics, in the order they first appear —
 * Grounded in the actual tool landscape, not invented from scratch.
 
 **Worth remembering.** Agents need ops with *more* uncertainty than ordinary software - the framing of Agents.
+
+## Model Context Protocol (MCP, Anthropic 2024; specification 2026-07-28) {#mcp}
+
+*[Specification 2026-07-28](https://modelcontextprotocol.io/specification/2026-07-28); stewardship: Agentic AI Foundation (Linux Foundation).*
+
+**In short:** One standard transport between an LLM application and external tools, data, and prompts — a Language Server Protocol for agent capabilities. N applications × M tools becomes N + M integrations.
+
+* Roles over JSON-RPC 2.0: a **host** (the LLM application), a **client** connector inside the host, and a **server** exposing capabilities. Servers offer **tools** (model-called functions), **resources** (context and data), and **prompts** (templated workflows); clients offer elicitation — asking the user mid-task.
+* The 2026-07-28 revision makes the core **stateless**: no handshake, no session header, self-contained requests with per-request capability negotiation, `server/discover` for capability listing, and long-running **Tasks** as an extension. Any instance behind a load balancer can serve any request; application state travels as explicit handles.
+* Security stays at the application layer: consent and authorization flows, OAuth 2.1 at protected HTTP servers, and treatment of tool descriptions as untrusted unless the server is trusted. MCP standardises communication; it is not a safety gate.
+
+**Worth remembering.** MCP is vertical — agent to tools and data. Integration cost drops from product to sum; auth, versioning, and safety work remain.
+
+## Agent2Agent Protocol (A2A, Google 2025; specification v1.0) {#a2a}
+
+*[Specification](https://a2a-protocol.org/latest/specification/); [launch announcement](https://developers.googleblog.com/en/a2a-a-new-era-of-agent-interoperability/); stewardship: Linux Foundation, now Agentic AI Foundation.*
+
+**In short:** One standard way for agents from different vendors and frameworks to discover each other and delegate work — without sharing memory, tools, or internal reasoning.
+
+* Discovery through an **Agent Card**: a self-describing JSON document naming identity, skills, endpoint, supported interfaces, and authentication schemes.
+* Work proceeds as a **Task** with a lifecycle (submitted, working, input-required, completed, failed, canceled, rejected), exchanged as Messages made of typed Parts, producing Artifacts. Streaming and push notifications cover long-running tasks.
+* Execution is opaque by design: collaboration happens through declared capabilities and exchanged data, with security schemes declared in the Agent Card. A2A is designed for coordination across organizational boundaries, not as an adversarial-safety mechanism.
+
+**Worth remembering.** MCP is vertical (agent to tools); A2A is horizontal (agent to agent). The two compose: tools through MCP, delegation through A2A.

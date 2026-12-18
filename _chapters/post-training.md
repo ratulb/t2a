@@ -267,14 +267,14 @@ Then answer without looking back:
 
 ### Sources
 
-* Schulman et al., [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (PPO, 2017) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#schulman2017)
-* Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (InstructGPT, 2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ouyang2022)
-* Rafailov et al., [Direct Preference Optimization](https://arxiv.org/abs/2305.18290) (2023) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#rafailov2023)
-* Bai et al., [Constitutional AI: Harmlessness from AI Feedback](https://arxiv.org/abs/2212.08073) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#bai2022)
-* DeepSeek-AI, [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)
-* Shao et al., [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300) (GRPO, 2024) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#shao2024)
-* Liu et al., [Understanding R1-Zero-Like Training: A Critical Perspective](https://arxiv.org/abs/2503.20783) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#liu2025r1)
-* Hu et al., [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685) (2021) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#hu2021lora)
-* Lambert, [Reinforcement Learning from Human Feedback](https://arxiv.org/abs/2504.12501) (a book-length overview, 2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#lambert2025)
+* Schulman et al., [Proximal Policy Optimization Algorithms](https://arxiv.org/abs/1707.06347) (PPO, 2017) [In short →]({{ '/extras/paper-gists/' | relative_url }}#schulman2017)
+* Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (InstructGPT, 2022) [In short →]({{ '/extras/paper-gists/' | relative_url }}#ouyang2022)
+* Rafailov et al., [Direct Preference Optimization](https://arxiv.org/abs/2305.18290) (2023) [In short →]({{ '/extras/paper-gists/' | relative_url }}#rafailov2023)
+* Bai et al., [Constitutional AI: Harmlessness from AI Feedback](https://arxiv.org/abs/2212.08073) (2022) [In short →]({{ '/extras/paper-gists/' | relative_url }}#bai2022)
+* DeepSeek-AI, [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948) (2025) [In short →]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)
+* Shao et al., [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300) (GRPO, 2024) [In short →]({{ '/extras/paper-gists/' | relative_url }}#shao2024)
+* Liu et al., [Understanding R1-Zero-Like Training: A Critical Perspective](https://arxiv.org/abs/2503.20783) (2025) [In short →]({{ '/extras/paper-gists/' | relative_url }}#liu2025r1)
+* Hu et al., [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685) (2021) [In short →]({{ '/extras/paper-gists/' | relative_url }}#hu2021lora)
+* Lambert, [Reinforcement Learning from Human Feedback](https://arxiv.org/abs/2504.12501) (a book-length overview, 2025) [In short →]({{ '/extras/paper-gists/' | relative_url }}#lambert2025)
 
 ---

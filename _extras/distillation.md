@@ -231,7 +231,7 @@ The techniques compose: a 70B model can be distilled into a 3B model, the 3B mod
 ## Part 13: Real-World Examples
 
 - **Gemma (Google).** Google has described Gemma as benefiting from the research and technology behind Gemini: capabilities developed in larger models inform smaller ones. Gemma's documentation describes this lineage.
-- **DeepSeek-R1 (DeepSeek).** The DeepSeek-R1 research describes transferring reasoning capability into smaller models through generated reasoning data and distillation (see the reasoning-models gist in [Paper Gists]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)).
+- **DeepSeek-R1 (DeepSeek).** The DeepSeek-R1 research describes transferring reasoning capability into smaller models through generated reasoning data and distillation (see the reasoning-models summary in [Paper Summaries]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)).
 - **Phi (Microsoft).** The Phi research ("Textbooks Are All You Need") demonstrates that carefully curated synthetic and educational data can give relatively small models strong results.
 
 These examples do not all use the same recipe: small-model training can combine synthetic data, distillation, specialized pretraining, and other techniques.
@@ -263,4 +263,4 @@ A final systems observation: distillation couples two expensive processes with o
 ## Sources
 
 * Hinton, Vinyals and Dean, [Distilling the Knowledge in a Neural Network](https://arxiv.org/abs/1503.02531) (2015) — soft targets, temperature, and the $$T^2$$ gradient correction.
-* DeepSeek-AI, [DeepSeek-R1](https://arxiv.org/abs/2501.12948) (2025) — reasoning distillation into smaller models; see also the [reasoning-models gist]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models).
+* DeepSeek-AI, [DeepSeek-R1](https://arxiv.org/abs/2501.12948) (2025) — reasoning distillation into smaller models; see also the [reasoning-models summary]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models).

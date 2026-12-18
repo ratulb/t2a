@@ -156,12 +156,12 @@ Each could be added as a topic.
 ### Key sources to cite
 
 * Hochreiter and Schmidhuber, *Long Short-Term Memory* (1997)
-* Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (2014) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#bahdanau2014)
-* Vaswani et al., [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#vaswani2017)
-* Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ho2020)
-* Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ouyang2022)
-* Yao et al., [ReAct](https://arxiv.org/abs/2210.03629) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#yao2022)
-* DeepSeek-AI, [DeepSeek-R1](https://arxiv.org/abs/2501.12948) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)
+* Bahdanau, Cho and Bengio, [Neural Machine Translation by Jointly Learning to Align and Translate](https://arxiv.org/abs/1409.0473) (2014) [In short →]({{ '/extras/paper-gists/' | relative_url }}#bahdanau2014)
+* Vaswani et al., [Attention Is All You Need](https://arxiv.org/abs/1706.03762) (2017) [In short →]({{ '/extras/paper-gists/' | relative_url }}#vaswani2017)
+* Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) [In short →]({{ '/extras/paper-gists/' | relative_url }}#ho2020)
+* Ouyang et al., [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155) (2022) [In short →]({{ '/extras/paper-gists/' | relative_url }}#ouyang2022)
+* Yao et al., [ReAct](https://arxiv.org/abs/2210.03629) (2022) [In short →]({{ '/extras/paper-gists/' | relative_url }}#yao2022)
+* DeepSeek-AI, [DeepSeek-R1](https://arxiv.org/abs/2501.12948) (2025) [In short →]({{ '/extras/paper-gists/' | relative_url }}#reasoning-models)
 * Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents)
 
 Each topic lists its own sources where it has them.

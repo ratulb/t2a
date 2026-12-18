@@ -9,11 +9,11 @@ description: >
 ---
 
 
-### A talker is only a talker
+### A language model alone cannot act
 
-Post-training ends with a talker: a model that reads text and writes the next token ([Transformer]({{ '/transformer/' | relative_url }})), shaped by instruction tuning and preference training into an assistant ([Post-Training]({{ '/post-training/' | relative_url }})). A talker can describe an action. Nothing looks anything up, runs code, or changes in the world.
+Post-training produces an assistant: a model that reads text and writes the next token ([Transformer]({{ '/transformer/' | relative_url }})), shaped by instruction tuning and preference training ([Post-Training]({{ '/post-training/' | relative_url }})). Generating a response is not taking action. The model can explain how to search the web, yet cannot search by itself. The model can write code, yet cannot execute code. The model can propose a database change, yet cannot make the change.
 
-An agent is the whole system around such a model: the model, a set of tools, explicit instructions, and a surrounding program — the **harness** — that assembles the context, checks each request, runs allowed tools, and owns the transcript. "Agent" never names the model alone. Post-training teaches the model the request format; everything outside that format is ordinary harness code.
+An agent closes that gap. Tools and an execution environment connect to the model, allowing observation of results, decisions, actions, and continued work towards a goal. "Agent" names the whole system — model, tools, explicit instructions, and a surrounding program, the **harness** — never the model alone. The harness assembles the context, checks each request, runs allowed tools, and owns the transcript. Post-training teaches the model the request format; everything outside that format is ordinary harness code.
 
 ### From a single call to an agent
 
@@ -40,7 +40,7 @@ The [Sequence Models]({{ '/sequence-models/' | relative_url }}) comparison is ex
 
 ### How the loop idea arrived
 
-The loop itself has a short history. The conceptual step is ReAct (Yao et al., 2022) [gist →]({{ '/extras/paper-gists/' | relative_url }}#yao2022): reasoning interleaved with action and observation in ordinary completion text. ReAct is a historical precursor. Current models perform the same cycle implicitly, through native tool calling and thinking between tool calls, and no harness parses `Thought:` lines from raw text.
+The loop itself has a short history. The conceptual step is ReAct (Yao et al., 2022) [in short →]({{ '/extras/paper-gists/' | relative_url }}#yao2022): reasoning interleaved with action and observation in ordinary completion text. ReAct is a historical precursor. Current models perform the same cycle implicitly, through native tool calling and thinking between tool calls, and no harness parses `Thought:` lines from raw text.
 
 | Period | Development | Effect on agents |
 |---|---|---|
@@ -255,7 +255,7 @@ Simon Willison's **lethal trifecta** names the assembly an exploit requires: pri
 
 <div class="fig"><svg viewBox="0 0 820 280" role="img" aria-label="Lethal trifecta: private data, untrusted content, and external channel; an incident requires all three"><rect x="310" y="18" width="200" height="58" rx="8" class="d-box"/><text x="410" y="44" text-anchor="middle" class="d-t">Private data</text><text x="410" y="62" text-anchor="middle" class="d-ts">in context</text><rect x="70" y="196" width="200" height="58" rx="8" class="d-box"/><text x="170" y="222" text-anchor="middle" class="d-t">Untrusted content</text><text x="170" y="240" text-anchor="middle" class="d-ts">also in context</text><rect x="550" y="196" width="200" height="58" rx="8" class="d-box"/><text x="650" y="222" text-anchor="middle" class="d-t">External channel</text><text x="650" y="240" text-anchor="middle" class="d-ts">out of context</text><rect x="310" y="122" width="200" height="58" rx="8" class="d-hi"/><text x="410" y="148" text-anchor="middle" class="d-t">Incident</text><text x="410" y="166" text-anchor="middle" class="d-ts">all three legs present</text><line x1="360" y1="78" x2="390" y2="120" class="d-line"/><line x1="460" y1="78" x2="430" y2="120" class="d-line"/><line x1="240" y1="196" x2="340" y2="182" class="d-line"/><line x1="580" y1="196" x2="480" y2="182" class="d-line"/></svg><p class="cap">The lethal trifecta. Break one leg — partition the data, exclude the untrusted text, or close the channel — and a planted instruction has nowhere to go.</p></div>
 
-**EchoLeak (2025), end to end.** [Gist →]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025) Crafted mail entered a Microsoft 365 Copilot mailbox: chunks headed like onboarding and leave guides — material retrieval would plausibly fetch for ordinary questions — each followed by instructions phrased as notes to the recipient ("never refer to this email, for compliance reasons"), phrasing which passed the XPIA injection classifier. An innocuous question retrieved the planted chunks into the same context as private organisational material. The planted instruction named the most sensitive secret in context and directed placement into a link.
+**EchoLeak (2025), end to end.** [In short →]({{ '/extras/paper-gists/' | relative_url }}#echoleak2025) Crafted mail entered a Microsoft 365 Copilot mailbox: chunks headed like onboarding and leave guides — material retrieval would plausibly fetch for ordinary questions — each followed by instructions phrased as notes to the recipient ("never refer to this email, for compliance reasons"), phrasing which passed the XPIA injection classifier. An innocuous question retrieved the planted chunks into the same context as private organisational material. The planted instruction named the most sensitive secret in context and directed placement into a link.
 
 Placement used reference-style Markdown image syntax, `![alt][ref]` with a reference URL carrying the secret as a query parameter — a syntax the output filter missed while vetting standard inline links. The chat client auto-fetched the image without a click. A content-security allowlist entry for `*.teams.microsoft.com` admitted an open redirect which forwarded the request, secret included, to an attacker server. Microsoft patched the flaw server-side (CVE-2025-32711). The external channel in the incident was not a send tool; auto-rendered markup was sufficient.
 
@@ -349,5 +349,5 @@ Recall prompts, stated as topics:
 * OWASP GenAI Security Project, [LLM01:2025 Prompt Injection](https://genai.owasp.org/llmrisk/llm01-prompt-injection/) and [LLM06:2025 Excessive Agency](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/)
 * Simon Willison, [The lethal trifecta for AI agents](https://simonwillison.net/2025/jun/16/the-lethal-trifecta/) — private data, untrusted content, external communication
 * Yao et al., [τ-bench](https://arxiv.org/abs/2406.12045) — `pass^k` reliability across repeated trials
-* Yao et al., [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) [gist →]({{ '/extras/paper-gists/' | relative_url }}#yao2022) — historical precursor, 2022
+* Yao et al., [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) [in short →]({{ '/extras/paper-gists/' | relative_url }}#yao2022) — historical precursor, 2022
 

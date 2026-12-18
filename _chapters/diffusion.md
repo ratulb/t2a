@@ -162,15 +162,15 @@ Diffusion is a way of generating by removing uncertainty. The Transformer is one
 <details markdown="block">
 <summary>Sources</summary>
 
-* Ronneberger, Fischer and Brox, [U-Net: Convolutional Networks for Biomedical Image Segmentation](https://arxiv.org/abs/1505.04597) (2015) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ronneberger2015)
-* Kingma and Welling, [Auto-Encoding Variational Bayes](https://arxiv.org/abs/1312.6114) (2013) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#kingma2013)
-* Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ho2020)
-* Rombach et al., [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752) (2021) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#rombach2021)
-* Peebles and Xie, [Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#peebles2022)
-* Lipman et al., [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#lipman2022)
-* Ho and Salimans, [Classifier-Free Diffusion Guidance](https://arxiv.org/abs/2207.12598) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ho2022cfg)
-* Nie et al., [Large Language Diffusion Models (LLaDA)](https://arxiv.org/abs/2502.09992) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#nie2025)
-* Inception Labs, [Mercury: Ultra-Fast Language Models Based on Diffusion](https://arxiv.org/abs/2506.17298) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#mercury2025)
+* Ronneberger, Fischer and Brox, [U-Net: Convolutional Networks for Biomedical Image Segmentation](https://arxiv.org/abs/1505.04597) (2015) [In short →]({{ '/extras/paper-gists/' | relative_url }}#ronneberger2015)
+* Kingma and Welling, [Auto-Encoding Variational Bayes](https://arxiv.org/abs/1312.6114) (2013) [In short →]({{ '/extras/paper-gists/' | relative_url }}#kingma2013)
+* Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) [In short →]({{ '/extras/paper-gists/' | relative_url }}#ho2020)
+* Rombach et al., [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752) (2021) [In short →]({{ '/extras/paper-gists/' | relative_url }}#rombach2021)
+* Peebles and Xie, [Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748) (2022) [In short →]({{ '/extras/paper-gists/' | relative_url }}#peebles2022)
+* Lipman et al., [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747) (2022) [In short →]({{ '/extras/paper-gists/' | relative_url }}#lipman2022)
+* Ho and Salimans, [Classifier-Free Diffusion Guidance](https://arxiv.org/abs/2207.12598) (2022) [In short →]({{ '/extras/paper-gists/' | relative_url }}#ho2022cfg)
+* Nie et al., [Large Language Diffusion Models (LLaDA)](https://arxiv.org/abs/2502.09992) (2025) [In short →]({{ '/extras/paper-gists/' | relative_url }}#nie2025)
+* Inception Labs, [Mercury: Ultra-Fast Language Models Based on Diffusion](https://arxiv.org/abs/2506.17298) (2025) [In short →]({{ '/extras/paper-gists/' | relative_url }}#mercury2025)
 
 </details>
 

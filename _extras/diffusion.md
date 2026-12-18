@@ -398,8 +398,8 @@ The difficulty table worth remembering:
 
 ### 10.6 The models
 
-- **LLaDA** (Large Language Diffusion Models, Nie et al., 2025). An 8B model trained from scratch as a diffusion LM, with the standard pretraining plus SFT recipe. It reports results competitive with LLaMA3 8B on in-context learning and instruction following, and bidirectionality helps on tasks like reversal-poem completion. [Gist →]({{ '/extras/paper-gists/' | relative_url }}#nie2025)
-- **Mercury** (Inception Labs, 2025). Commercial-scale diffusion LLMs built for speed. Mercury Coder Mini and Small hit 1,109 and 737 tokens per second on H100 GPUs in independent evaluation, up to 10× faster on average than speed-optimized frontier models at comparable quality. [Gist →]({{ '/extras/paper-gists/' | relative_url }}#mercury2025)
+- **LLaDA** (Large Language Diffusion Models, Nie et al., 2025). An 8B model trained from scratch as a diffusion LM, with the standard pretraining plus SFT recipe. It reports results competitive with LLaMA3 8B on in-context learning and instruction following, and bidirectionality helps on tasks like reversal-poem completion. [In short →]({{ '/extras/paper-gists/' | relative_url }}#nie2025)
+- **Mercury** (Inception Labs, 2025). Commercial-scale diffusion LLMs built for speed. Mercury Coder Mini and Small hit 1,109 and 737 tokens per second on H100 GPUs in independent evaluation, up to 10× faster on average than speed-optimized frontier models at comparable quality. [In short →]({{ '/extras/paper-gists/' | relative_url }}#mercury2025)
 - **Gemini Diffusion** (Google). A demonstrated diffusion text model. Details are limited.
 
 ### 10.7 Autoregressive versus diffusion for language
@@ -501,10 +501,10 @@ A diffusion model learns to generate data by reversing a fixed corruption proces
 
 ## Sources
 
-* Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ho2020)
-* Rombach et al., [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752) (2021) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#rombach2021)
-* Peebles and Xie, [Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#peebles2022)
-* Lipman et al., [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#lipman2022)
-* Ho and Salimans, [Classifier-Free Diffusion Guidance](https://arxiv.org/abs/2207.12598) (2022) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#ho2022cfg)
-* Nie et al., [Large Language Diffusion Models (LLaDA)](https://arxiv.org/abs/2502.09992) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#nie2025)
-* Inception Labs, [Mercury: Ultra-Fast Language Models Based on Diffusion](https://arxiv.org/abs/2506.17298) (2025) [Gist →]({{ '/extras/paper-gists/' | relative_url }}#mercury2025)
+* Ho, Jain and Abbeel, [Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239) (2020) [In short →]({{ '/extras/paper-gists/' | relative_url }}#ho2020)
+* Rombach et al., [High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752) (2021) [In short →]({{ '/extras/paper-gists/' | relative_url }}#rombach2021)
+* Peebles and Xie, [Scalable Diffusion Models with Transformers](https://arxiv.org/abs/2212.09748) (2022) [In short →]({{ '/extras/paper-gists/' | relative_url }}#peebles2022)
+* Lipman et al., [Flow Matching for Generative Modeling](https://arxiv.org/abs/2210.02747) (2022) [In short →]({{ '/extras/paper-gists/' | relative_url }}#lipman2022)
+* Ho and Salimans, [Classifier-Free Diffusion Guidance](https://arxiv.org/abs/2207.12598) (2022) [In short →]({{ '/extras/paper-gists/' | relative_url }}#ho2022cfg)
+* Nie et al., [Large Language Diffusion Models (LLaDA)](https://arxiv.org/abs/2502.09992) (2025) [In short →]({{ '/extras/paper-gists/' | relative_url }}#nie2025)
+* Inception Labs, [Mercury: Ultra-Fast Language Models Based on Diffusion](https://arxiv.org/abs/2506.17298) (2025) [In short →]({{ '/extras/paper-gists/' | relative_url }}#mercury2025)

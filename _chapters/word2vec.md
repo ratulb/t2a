@@ -147,5 +147,5 @@ The random vectors become useful because the training signal repeatedly tells th
 
 ### Sources
 
-* Mikolov, Chen, Corrado and Dean, [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781) (2013) - the word2vec paper: CBOW, skip-gram and the training tricks. [Gist →]({{ '/extras/paper-gists/' | relative_url }}#mikolov2013a)
-* Mikolov, Sutskever, Chen, Corrado and Dean, [Distributed Representations of Words and Phrases and their Compositionality](https://arxiv.org/abs/1310.4546) (2013) - negative sampling, frequent-word subsampling and phrase vectors. [Gist →]({{ '/extras/paper-gists/' | relative_url }}#mikolov2013b)
+* Mikolov, Chen, Corrado and Dean, [Efficient Estimation of Word Representations in Vector Space](https://arxiv.org/abs/1301.3781) (2013) - the word2vec paper: CBOW, skip-gram and the training tricks. [In short →]({{ '/extras/paper-gists/' | relative_url }}#mikolov2013a)
+* Mikolov, Sutskever, Chen, Corrado and Dean, [Distributed Representations of Words and Phrases and their Compositionality](https://arxiv.org/abs/1310.4546) (2013) - negative sampling, frequent-word subsampling and phrase vectors. [In short →]({{ '/extras/paper-gists/' | relative_url }}#mikolov2013b)

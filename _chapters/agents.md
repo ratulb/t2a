@@ -97,15 +97,22 @@ Current provider APIs extend the basic shape in four directions:
 * **Tool search.** Tool definitions load on demand instead of occupying every context. The mechanism matters once tool surfaces reach dozens or hundreds of entries.
 * **Programmatic tool calling.** The model writes code that composes tool calls inside a sandbox, loops and filters intermediate results locally, and returns a smaller result to the context. Predictable multi-call work benefits; adaptive work, where each result should change the next decision, and approval-sensitive writes remain better as direct calls.
 
-**Cost of the loop.** Every step re-sends the whole history. A run starting at 2,000 tokens and adding 500 tokens of observation per step reads as follows:
+**Cost of the loop.** Each step starts from a base of 2,000 tokens (system prompt, goal, tool schemas) and adds 500 tokens of new observation per step. Because the model is stateless, every step re-sends everything accumulated so far:
 
 | Step | Tokens read in this step | Total read so far |
 |---|---|---|
 | 1 | 2,000 | 2,000 |
+| 2 | 2,500 | 4,500 |
+| 3 | 3,000 | 7,500 |
+| 4 | 3,500 | 11,000 |
 | 5 | 4,000 | 15,000 |
+| 6 | 4,500 | 19,500 |
+| 7 | 5,000 | 24,500 |
+| 8 | 5,500 | 30,000 |
+| 9 | 6,000 | 36,000 |
 | 10 | 6,500 | 42,500 |
 
-The final context holds 6,500 tokens; the run read 42,500 in total, about 6.5 times more. Cumulative input grows roughly with the square of the step count because each step re-reads a longer history (2,000 + 2,500 + 3,000 + …). The repeated-reading quadratic is distinct from attention's own n² compute growth within a single call ([Attention]({{ '/attention/' | relative_url }})): one is volume across steps, the other is computation per call. Prefix caching at a lower price softens the first; neither disappears.
+Step *k* reads `2,000 + 500 × (k−1)` tokens. The total after *n* steps is `2000n + 500 · n(n−1)/2`, hence 42,500 at *n* = 10: the final context holds 6,500 tokens, yet 42,500 were read — early tokens re-read at every step, the initial 2,000 alone ten times over. Cumulative reads grow with the square of the step count. Prefix caching at a lower price softens the billed volume. This is the "repeated-reading" quadratic — distinct from attention's own n² compute cost within a single call ([Attention]({{ '/attention/' | relative_url }})).
 
 **Tools as a standard transport: MCP.** Custom adapters scale as *N × M* — *N* applications against *M* tools: 5 applications and 20 tools imply 100 adapters. The **Model Context Protocol (MCP)** replaces the product with a sum. A tool is wrapped once as an MCP *server* exposing tools, data resources, and prompt templates; any MCP-capable application acts as the *client*. The count becomes *N + M*: 25 adapters. Authentication, compatibility, and versioning work remains per integration. MCP standardises communication; implementation work persists. The 2026-07-28 specification revision also makes the protocol core stateless — requests are self-contained, capability discovery is a separate call, and long-running operations move to an extension — so a server can scale behind an ordinary load balancer.
 

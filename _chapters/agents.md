@@ -13,7 +13,7 @@ description: >
 
 Post-training produces an assistant: a model that reads text and writes the next token ([Transformer]({{ '/transformer/' | relative_url }})), shaped by instruction tuning and preference training ([Post-Training]({{ '/post-training/' | relative_url }})). Generating a response is not taking action. The model can explain how to search the web, yet cannot search by itself. The model can write code, yet cannot execute code. The model can propose a database change, yet cannot make the change.
 
-An agent closes that gap. Tools and an execution environment connect to the model, allowing observation of results, decisions, actions, and continued work towards a goal. "Agent" names the whole system — model, tools, explicit instructions, and a surrounding program, the **harness** — never the model alone. The harness assembles the context, checks each request, runs allowed tools, and owns the transcript. Post-training teaches the model the request format; everything outside that format is ordinary harness code.
+An agent closes that gap. Tools and an execution environment connect to the model, allowing observation of results, decisions, actions, and continued work towards a goal. "Agent" names the whole system — model, tools, explicit instructions, and a surrounding program, the **harness** — never the model alone. The harness assembles the context, checks each request, runs allowed tools, and owns the transcript. Post-training teaches the model the tool-call format; everything outside that format is ordinary harness code.
 
 ### Step 1 — Decide: who chooses the next step
 

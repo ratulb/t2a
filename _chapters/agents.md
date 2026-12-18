@@ -15,7 +15,7 @@ Post-training produces an assistant: a model that reads text and writes the next
 
 An agent closes that gap. Tools and an execution environment connect to the model, allowing observation of results, decisions, actions, and continued work towards a goal. "Agent" names the whole system — model, tools, explicit instructions, and a surrounding program, the **harness** — never the model alone. The harness assembles the context, checks each request, runs allowed tools, and owns the transcript. Post-training teaches the model the request format; everything outside that format is ordinary harness code.
 
-### From a single call to an agent
+### Step 1 — Decide: who chooses the next step
 
 The systems form a spectrum. Most useful systems sit in the middle.
 
@@ -28,7 +28,32 @@ The systems form a spectrum. Most useful systems sit in the middle.
 
 Anthropic's *Building effective agents* gives the governing rule: the simplest system that works, with autonomy added only when flexibility matters more than predictability. Agency buys flexibility and pays in cost, latency, and risk.
 
-### The loop
+Anthropic's *Building effective agents* decomposes agentic systems into five workflow patterns — fixed shapes under program control — plus the agent proper.
+
+| Pattern | Idea | Fit condition |
+|---|---|---|
+| **Prompt chaining** | A fixed sequence of calls. Each feeds the next | The task splits cleanly into steps |
+| **Routing** | Classify the input, then send it down a specialist path | There are distinct categories |
+| **Parallelization** | Independent subtasks or several attempts run at once, then combine | Subtasks are independent, or a vote across attempts is wanted |
+| **Orchestrator-workers** | A lead model splits the task as it goes and delegates | Subtasks are not predictable in advance |
+| **Evaluator-optimizer** | One call produces, another critiques, repeat | Quality criteria are clear and revision helps |
+
+Patterns compose. Orchestrator-workers already contains an agent inside a workflow; evaluator-optimizer contains a verification loop. Provider SDKs implement the same loop with tool execution, handoffs, and guardrails packaged; direct API implementations run in a few lines and expose the underlying prompts and responses for debugging. OpenAI's agent guidance recommends maximizing a single agent's tools and instructions first, splitting only when prompt complexity or tool overlap degrades performance — a conclusion which agrees with the Anthropic account despite different vocabulary.
+
+An agent earns the added complexity under specific conditions: the path to the goal cannot be written down in advance; steps depend on intermediate results; the environment returns ground truth at each step; success is checkable; a human can review or intervene; and the value of the task covers many model calls. Anthropic's *Building effective agents* identifies two domains where production value appeared first, and both properties generalize: conversation combined with action, and a cheap verifier.
+
+| Domain | Why an agent fits | Verification |
+|---|---|---|
+| Coding | Steps depend on compiler and test results; files touched vary per issue | Test suites, builds, linters — automated and immediate |
+| Customer support | Conversation interleaved with lookups and actions such as refunds or ticket updates | Resolution measured against recorded outcomes |
+| Research | Breadth-first questions decompose into parallel lines of search | Citations against retrieved sources; synthesis review |
+| Operations automation | Diagnosis depends on live system state, step by step | Probes, health checks, observed fault clearance |
+
+Computer-use and browser agents occupy the residual case: no API exists, so screenshots and keystrokes substitute for tool calls, at higher fragility and cost.
+
+Poor fits follow from the same criteria. A fixed sequence of steps belongs in a workflow or a single call. Millisecond latency budgets exclude multi-call loops. Irreversible actions without review exclude autonomy. A task with no checkable success criterion excludes dependable evaluation, and without evaluation there is no trustworthy agent. Many single calls with retrieval and examples already suffice — a point both Anthropic's and OpenAI's agent guidance repeat.
+
+### Step 2 — Loop: from ReAct to structured calls
 
 Goal plus tool list enters an assembled context. The model returns either a tool request or a final answer. The harness runs a valid request and appends the result — an **observation** — to the transcript. The cycle repeats until a final answer, an error, or a step budget ends the run.
 
@@ -38,21 +63,22 @@ The figure separates deciding from doing. The model writes a request or a final 
 
 The transcript is the persistent record; the context window is the assembled view presented on a given step — instructions and schemas re-sent each step, readable history growing with every observation.
 
-### How the loop idea arrived
-
 ReAct (Yao et al., 2022) [in short →]({{ '/extras/paper-gists/' | relative_url }}#yao2022) put reasoning and action in one prompted text loop: thought, action, observation, repeated.
 
 | Period | Development | Effect on agents |
 |---|---|---|
 | 2022 | ReAct; instruction tuning at scale | Interleaved reasoning and acting enters practice; assistants become reliable enough to steer |
 | 2023 | Native function calling and structured outputs | Tool requests become machine-readable fields instead of parsed prose — the pivotal engineering unlock |
-| 2024 | Reasoning models with test-time compute; MCP (Anthropic, November); computer use | Thinking between tool calls improves multi-step decisions; a standard transport for tools appears |
-| 2025 | Production coding, research, and support agents; context engineering named as a discipline; the multi-agent debate | Verifiable domains lead; context curation replaces prompt-only tuning as the central craft |
-| 2025–26 | MCP stewardship under the Agentic AI Foundation (Linux Foundation); A2A for agent-to-agent work (v1.0); programmatic tool calling and tool search in provider APIs | Protocols consolidate; tool surfaces grow beyond what fits in a context window on every call |
 
 The cycle survived; the representation changed: structured tool requests in provider APIs replaced parsed Thought/Action text.
 
-### Tools: the request in standard shape
+An agent differs from the patterns in one respect: the model chooses the next step. Inside the loop, current practice relies on capabilities trained during post-training ([Post-Training]({{ '/post-training/' | relative_url }})):
+
+* **Thinking between tool calls.** Reasoning models allocate test-time compute to planning before a call and to assessing a result after the call. Interleaved thinking, not a separate reflection module, carries most of the benefit.
+* **Plan as external state.** A plan written to a notes file or to-do list survives resets and stays inspectable; revision happens in that file rather than in a frozen opening prompt.
+* **Reflection against an external signal.** Self-critique without ground truth tends to agree with itself. Tests, validators, and tool results supply the signal that makes revision corrective rather than decorative.
+
+### Step 3 — Tools: embrace the contract
 
 A tool declaration precedes every call: a name, a description, and a schema for the arguments. The declaration below comes from [tool_call_loop](https://github.com/ratulb/tool_call_loop), a minimal real loop carried through the rest of the section:
 
@@ -122,26 +148,11 @@ Step *k* reads `2,000 + 500 × (k−1)` tokens. The total after *n* steps is `20
 
 **Tools as a standard transport: MCP.** Custom adapters scale as *N × M* — *N* applications against *M* tools: 5 applications and 20 tools imply 100 adapters. The **Model Context Protocol (MCP)** [In short →]({{ '/extras/paper-gists/' | relative_url }}#mcp) replaces the product with a sum. A tool is wrapped once as an MCP *server* exposing tools, data resources, and prompt templates; any MCP-capable application acts as the *client*. The count becomes *N + M*: 25 adapters. Authentication, compatibility, and versioning work remains per integration. MCP standardises communication; implementation work persists. The 2026-07-28 specification revision also makes the protocol core stateless — requests are self-contained, capability discovery is a separate call, and long-running operations move to an extension — so a server can scale behind an ordinary load balancer.
 
-Anthropic released MCP in 2024; stewardship now sits with the Agentic AI Foundation under the Linux Foundation. A concrete instance is [kubemcp](https://github.com/ratulb/kubemcp), exposing Kubernetes cluster provisioning as five MCP tools (`write_config`, `create_cluster`, `destroy_cluster`, `get_cluster_status`, `read_config`). The transport standardises the crossing; the server still validates configuration and runs local scripts, including a destructive teardown. Interface and safety gate are different layers, a distinction the security section returns to.
+Anthropic released MCP in November 2024; stewardship now sits with the Agentic AI Foundation under the Linux Foundation. A concrete instance is [kubemcp](https://github.com/ratulb/kubemcp), exposing Kubernetes cluster provisioning as five MCP tools (`write_config`, `create_cluster`, `destroy_cluster`, `get_cluster_status`, `read_config`). The transport standardises the crossing; the server still validates configuration and runs local scripts, including a destructive teardown. Interface and safety gate are different layers, a distinction the security section returns to.
 
 MCP is vertical — agent to tools and data. **A2A** [In short →]({{ '/extras/paper-gists/' | relative_url }}#a2a) is horizontal — agent to agent. The A2A specification (v1.0, Linux Foundation) defines discovery through an Agent Card and work through managed tasks, without shared memory, tools, or internal state. A research agent reaches documents through MCP and delegates a sub-task through A2A; the two protocols compose rather than compete.
 
-### Where an agent earns its cost
-
-An agent earns the added complexity under specific conditions: the path to the goal cannot be written down in advance; steps depend on intermediate results; the environment returns ground truth at each step; success is checkable; a human can review or intervene; and the value of the task covers many model calls. Anthropic's *Building effective agents* identifies two domains where production value appeared first, and both properties generalize: conversation combined with action, and a cheap verifier.
-
-| Domain | Why an agent fits | Verification |
-|---|---|---|
-| Coding | Steps depend on compiler and test results; files touched vary per issue | Test suites, builds, linters — automated and immediate |
-| Customer support | Conversation interleaved with lookups and actions such as refunds or ticket updates | Resolution measured against recorded outcomes |
-| Research | Breadth-first questions decompose into parallel lines of search | Citations against retrieved sources; synthesis review |
-| Operations automation | Diagnosis depends on live system state, step by step | Probes, health checks, observed fault clearance |
-
-Computer-use and browser agents occupy the residual case: no API exists, so screenshots and keystrokes substitute for tool calls, at higher fragility and cost.
-
-Poor fits follow from the same criteria. A fixed sequence of steps belongs in a workflow or a single call. Millisecond latency budgets exclude multi-call loops. Irreversible actions without review exclude autonomy. A task with no checkable success criterion excludes dependable evaluation, and without evaluation there is no trustworthy agent. Many single calls with retrieval and examples already suffice — a point both Anthropic's and OpenAI's agent guidance repeat.
-
-### Building an agent that works: context first
+### Step 4 — Memory: context, persistence, long-term
 
 Effective agents are mostly effective context management plus a short loop. Anthropic's context-engineering account (2025) states the constraint plainly: context is a finite attention budget, additional tokens carry diminishing returns, and accuracy of recall degrades on long contexts — a phenomenon named context rot. The engineering target is the smallest set of high-signal tokens per step. Four kinds of state serve that target, and the distinctions matter because lifetimes, storage, and trust differ:
 
@@ -170,31 +181,13 @@ RAG limits are structural: chunks cut meaning at fixed boundaries, the nearest v
 * **Just-in-time retrieval.** Documents fetch at the moment of need rather than occupying the window from the start.
 * **Trimming.** Expired tool outputs drop out; stable prefixes stay fixed so provider prompt caching applies.
 
-### Choosing the shape: workflows, one agent, several agents
-
-Anthropic's *Building effective agents* decomposes agentic systems into five workflow patterns — fixed shapes under program control — plus the agent proper.
-
-| Pattern | Idea | Fit condition |
-|---|---|---|
-| **Prompt chaining** | A fixed sequence of calls. Each feeds the next | The task splits cleanly into steps |
-| **Routing** | Classify the input, then send it down a specialist path | There are distinct categories |
-| **Parallelization** | Independent subtasks or several attempts run at once, then combine | Subtasks are independent, or a vote across attempts is wanted |
-| **Orchestrator-workers** | A lead model splits the task as it goes and delegates | Subtasks are not predictable in advance |
-| **Evaluator-optimizer** | One call produces, another critiques, repeat | Quality criteria are clear and revision helps |
-
-Patterns compose. Orchestrator-workers already contains an agent inside a workflow; evaluator-optimizer contains a verification loop. Provider SDKs implement the same loop with tool execution, handoffs, and guardrails packaged; direct API implementations run in a few lines and expose the underlying prompts and responses for debugging. OpenAI's agent guidance recommends maximizing a single agent's tools and instructions first, splitting only when prompt complexity or tool overlap degrades performance — a conclusion which agrees with the Anthropic account despite different vocabulary.
-
-An agent differs from the patterns in one respect: the model chooses the next step. Inside the loop, current practice relies on capabilities trained during post-training ([Post-Training]({{ '/post-training/' | relative_url }})):
-
-* **Thinking between tool calls.** Reasoning models allocate test-time compute to planning before a call and to assessing a result after the call. Interleaved thinking, not a separate reflection module, carries most of the benefit.
-* **Plan as external state.** A plan written to a notes file or to-do list survives resets and stays inspectable; revision happens in that file rather than in a frozen opening prompt.
-* **Reflection against an external signal.** Self-critique without ground truth tends to agree with itself. Tests, validators, and tool results supply the signal that makes revision corrective rather than decorative.
+### Step 5 — Team: orchestrator + specialists
 
 **Multiple agents.** Two arrangements dominate. A manager pattern keeps one agent in control and exposes specialists as tools. A handoff pattern transfers control and conversation state to a specialist agent, which then faces the user. Parallel sub-agents form a third shape under orchestrator-workers: fresh contexts, independent exploration, summary-only returns.
 
 Anthropic's multi-agent research report attributes a large internal-evaluation gain to the parallel shape on breadth-first questions, at roughly 4× the tokens of a chat interaction for a single agent and 15× for the multi-agent system. The same report marks the boundary: tasks requiring one shared context or tightly coupled steps — much coding work — fit poorly, while parallel, read-heavy, information-exceeding-one-window tasks fit well. Token expenditure explains most of the variance in the reported result; architecture is a way to spend tokens in parallel, and the bill is the price of the gain.
 
-### Reliability over long chains
+### Step 6 — Reliability: compounding failure and crashes
 
 Long runs fail in a specific mathematical way before any engineering enters the picture.
 
@@ -221,7 +214,7 @@ The model of independent steps is a simplification — verification and repair b
 
 Crash mid-task, duplicate delivery, and prompt injection are different failure kinds, each with a dedicated treatment in the sections which follow. The common structure is worth stating once: an agent failure is rarely a bad prediction — a bad plan, executed.
 
-### Surviving a crash mid-task
+**Surviving a crash mid-task.**
 
 A transcript held only in process memory is fragile in a specific way: a model call takes seconds and costs money, a tool may already have changed external state, and the process can die between any two steps. Restart then has no record of what was paid for, what already ran, or which reply was ready.
 
@@ -235,7 +228,7 @@ The guarantee has a precise scope: *effectively-once recorded effects*, never ex
 
 Two implementations of the discipline are public. [mxcore's case study](https://github.com/ratulb/mxcore/blob/main/docs/CASE_STUDY.md) documents journal, lease, request identities, and all-or-nothing finish, tested by killing the server at observed moments. The [k8s-chaos-harness](https://github.com/ratulb/k8s-chaos-harness) carries the same round discipline in code: [`Journal.event`](https://github.com/ratulb/k8s-chaos-harness/blob/f082fc0f035fd902f58df3b67418fadd4564a68a/harness/journal.py#L13-L45) appends each event to the durable log, and [`Checkpoint.capture`](https://github.com/ratulb/k8s-chaos-harness/blob/f082fc0f035fd902f58df3b67418fadd4564a68a/harness/checkpoint.py#L45-L74) snapshots state only at round boundaries.
 
-### Evaluation: outcome, trajectory, repetition
+### Step 7 — Evals: test, score, trace
 
 Non-determinism makes a single successful run weak evidence. Three measurements, taken together, carry the evidentiary load: **outcome** (task completed, checked automatically where possible — test suites are the coding instance), **trajectory** (steps, tools, errors, cost), and **repetition** (the same task across many runs, reported as a rate). A fixed task suite re-run after every prompt, tool, or model change converts the three measurements into a regression gate. The τ-bench `pass^k` metric formalizes repetition: the chance that all of *k* trials succeed, complementing `pass@k` (at least one success) and separating reliability from best-case discovery.
 
@@ -253,7 +246,19 @@ Outcome and trajectory diverge in a concrete case: a correct status reported aft
 
 Measurement requires one exact success definition, checked by the harness rather than claimed by the model. The [k8s-chaos-harness](https://github.com/ratulb/k8s-chaos-harness) benchmark supplies a strict instance: [`strict_loop_success`](https://github.com/ratulb/k8s-chaos-harness/blob/f082fc0f035fd902f58df3b67418fadd4564a68a/common/scoring.py#L107-L175) requires the fault observed before the model ran, a correct first-attempt diagnosis, approved and acceptable repair, no policy violation, and independent post-loop verification of clearance — with infrastructure and provider failures excluded from the agent score.
 
-### Security: untrusted text in a trusted channel
+**Benchmark names by domain** (full map and caveats in the Agents Guide, [Part 11]({{ '/extras/agents-guide/' | relative_url }}#part-11--evaluation-and-benchmarks)):
+
+| Domain | Benchmark | Task shape | Grading |
+|---|---|---|---|
+| Coding | SWE-bench Verified / SWE-bench Pro | Real GitHub issues | Hidden tests |
+| Shell and operations | Terminal-Bench 2.0 | Builds, debugging, scripting in a terminal | Final container state |
+| Tool use under policy | τ-bench family | Simulated user, written policy, API tools | Database diff, `pass^k` |
+| Computer use | OSWorld | Desktop GUI, files, and CLI | VM state |
+| Research | GAIA | Multi-step browsing, files, and code questions | Exact match |
+
+Names only, deliberately: scores saturate, tasks leak into training data, and published numbers combine model and harness, so comparisons hold only like-for-like.
+
+### Step 8 — Deploy: guardrails, budgets, approvals, monitoring
 
 Prompt injection is structural, not a wording problem. Every item in the context arrives as tokens; attention ([Attention]({{ '/attention/' | relative_url }})) carries no built-in distinction between trusted instruction and untrusted data. A sentence inside a web page, email, or document therefore reads as an instruction candidate. The parallel with SQL injection is exact: trusted and untrusted material share one channel.
 
@@ -277,7 +282,11 @@ OWASP's LLM Top 10 (2025) generalizes the pattern into two risks: LLM01, prompt 
 * **Layered guardrails and logging.** Input/output filters, relevance and safety classifiers, rate limits, and full run traces form backstops. Trace completeness matters because detection after an incident depends on the record.
 * **Adversarial testing.** Red-team exercises treat the model as an untrusted principal and probe boundaries before deployment does.
 
+Deployment adds the operating envelope around the defences above: step, time, and cost budgets per run; tracing of every model call, tool call, and approval; and staged exposure — shadow operation beside human operators first, then assisted suggestions, then a defined slice of work under monitoring. [Ops]({{ '/ops-landscape/' | relative_url }}) carries the release machinery (bundles, retention, rollout, rollback) which makes the stages safe to widen.
+
 A closing transition to operations is natural: agents act in the world, so observation, budgets, and release discipline become first-order concerns — the subject of the Ops chapter.
+
+<div class="fig"><svg viewBox="0 0 830 240" role="img" aria-label="Build sequence: 1 decide who chooses the next step, 2 loop reason act observe, 3 tools contract and MCP, 4 memory context and persistence, 5 team orchestrator and specialists, 6 reliability compounding failure and crash survival, 7 evals test score trace, 8 deploy guardrails budgets approvals monitoring"><rect x="10" y="12" width="180" height="64" rx="8" class="d-box"/><text x="48" y="42" text-anchor="middle" class="d-h">01</text><text x="118" y="40" text-anchor="middle" class="d-t">DECIDE</text><text x="118" y="58" text-anchor="middle" class="d-ts">who chooses</text><rect x="220" y="12" width="180" height="64" rx="8" class="d-box"/><text x="258" y="42" text-anchor="middle" class="d-h">02</text><text x="328" y="40" text-anchor="middle" class="d-t">LOOP</text><text x="328" y="58" text-anchor="middle" class="d-ts">reason–act–observe</text><rect x="430" y="12" width="180" height="64" rx="8" class="d-box"/><text x="468" y="42" text-anchor="middle" class="d-h">03</text><text x="538" y="40" text-anchor="middle" class="d-t">TOOLS</text><text x="538" y="58" text-anchor="middle" class="d-ts">contract + MCP</text><rect x="640" y="12" width="180" height="64" rx="8" class="d-box"/><text x="678" y="42" text-anchor="middle" class="d-h">04</text><text x="748" y="40" text-anchor="middle" class="d-t">MEMORY</text><text x="748" y="58" text-anchor="middle" class="d-ts">context · persist</text><rect x="640" y="140" width="180" height="64" rx="8" class="d-box"/><text x="678" y="170" text-anchor="middle" class="d-h">05</text><text x="748" y="168" text-anchor="middle" class="d-t">TEAM</text><text x="748" y="186" text-anchor="middle" class="d-ts">orchestrator + workers</text><rect x="430" y="140" width="180" height="64" rx="8" class="d-box"/><text x="468" y="170" text-anchor="middle" class="d-h">06</text><text x="538" y="168" text-anchor="middle" class="d-t">RELIABILITY</text><text x="538" y="186" text-anchor="middle" class="d-ts">compound · crash</text><rect x="220" y="140" width="180" height="64" rx="8" class="d-box"/><text x="258" y="170" text-anchor="middle" class="d-h">07</text><text x="328" y="168" text-anchor="middle" class="d-t">EVALS</text><text x="328" y="186" text-anchor="middle" class="d-ts">test · score · trace</text><rect x="10" y="140" width="180" height="64" rx="8" class="d-box"/><text x="48" y="170" text-anchor="middle" class="d-h">08</text><text x="118" y="168" text-anchor="middle" class="d-t">DEPLOY</text><text x="118" y="186" text-anchor="middle" class="d-ts">guardrails · budgets</text><line x1="192" y1="44" x2="216" y2="44" class="d-line"/><line x1="402" y1="44" x2="426" y2="44" class="d-line"/><line x1="612" y1="44" x2="636" y2="44" class="d-line"/><line x1="730" y1="80" x2="730" y2="136" class="d-line"/><line x1="636" y1="172" x2="614" y2="172" class="d-line"/><line x1="426" y1="172" x2="404" y2="172" class="d-line"/><line x1="216" y1="172" x2="194" y2="172" class="d-line"/><rect x="315" y="96" width="200" height="34" rx="8" class="d-hi"/><text x="415" y="118" text-anchor="middle" class="d-t">model + harness</text></svg><p class="cap">The build sequence in one view. Each step adds one capability — and one new way to fail, handled by the steps after it.</p></div>
 
 ### Exercise
 
@@ -405,4 +414,3 @@ Recall prompts, stated as topics:
 * Simon Willison, [The lethal trifecta for AI agents](https://simonwillison.net/2025/jun/16/the-lethal-trifecta/) — private data, untrusted content, external communication
 * Yao et al., [τ-bench](https://arxiv.org/abs/2406.12045) — `pass^k` reliability across repeated trials
 * Yao et al., [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629) [in short →]({{ '/extras/paper-gists/' | relative_url }}#yao2022) — historical precursor, 2022
-

@@ -257,6 +257,9 @@ th { background: var(--code); }
 .fig { margin: 1.5rem 0; text-align: center; }
 .fig svg { max-width: 100%; height: auto; }
 .figcap { color: var(--muted); font-size: .88rem; margin-top: .5rem; }
+/* Wide figures (dense diagrams): break out beyond the text measure, centred
+   on the page, never wider than the viewport. */
+.fig-wide { width: min(72rem, calc(100vw - 2.5rem)); margin-left: calc(50% - min(36rem, calc((100vw - 2.5rem) / 2))); }
 .d-box { fill: var(--code); stroke: var(--line); stroke-width: 1.5; }
 .d-hi { fill: var(--accent); fill-opacity: .16; stroke: var(--accent); stroke-width: 1.5; }
 .d-t { fill: var(--fg); font-size: 14px; }

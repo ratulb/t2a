@@ -441,6 +441,14 @@ Around these controls sits the operating envelope:
 
 [Ops]({{ '/ops-landscape/' | relative_url }}) covers the release machinery (bundles, retention, rollout, rollback) that makes it safe to widen each stage. Because agents act in the world, observation, budgets, and release discipline are first-order concerns, and they are the subject of the next chapter.
 
+### The end state: an agent in production
+
+Steps 2 to 6 built the inside of that envelope; Step 7 gates it; Step 8 bounds it. Assembled, a deployed agent looks like this.
+
+A trigger enters the harness: an orchestrator delegating scoped briefs to workers, durable rounds carrying the reason–request–run–observe loop, and memory held beneath. The harness calls tools over an MCP-style interface and receives results back as untrusted data, never as instructions. The report passes a human approval gate before anything acts. Around all of it sits the deployment envelope of budgets and permissions, and an eval and trace plane gates every release.
+
+<div class="fig fig-wide fig-harness">{% include harness.svg %}<div class="figcap">The end state, assembled: blue is where the model decides, green where code runs, purple the human gate, amber the untrusted data that tool results always are. <a href="{{ '/assets/harness.svg' | relative_url }}" target="_blank" rel="noopener">View full size</a></div></div>
+
 ## Exercise
 
 The loop in [tool_call_loop](https://github.com/ratulb/tool_call_loop) runs locally with Ollama and one real HTTP tool. It uses a 3B tool-tuned model on CPU, with no account and no API key. Weather comes live from the Open-Meteo API.
